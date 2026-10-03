@@ -65,3 +65,7 @@ Apps Script を修正したら、「デプロイ」→「デプロイを管理�
 
 リポジトリの Settings → Pages → Build and deployment で、
 Source「Deploy from a branch」、Branch「main」「/ (root)」を選んで Save。
+
+## 更新のしかた
+
+`index.html` を直したら、公開（push）の前に `./stamp.sh` を実行して版番号（`APP_VER`）を更新する。開いているゲームは公開中のページと版番号を比べ、ちがえば「新しい版があります」と表示する（スマホが古い版を保存していても気づける）。
