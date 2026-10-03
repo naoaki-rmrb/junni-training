@@ -144,6 +144,10 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .hist .day small{font-weight:500;color:var(--ink-soft)}
 .lsum{font-size:14px;color:var(--ink-soft);margin:0 0 8px}
 .qlist{list-style:none;padding:0;margin:0 0 28px}
+.pickbtn{margin:2px 0 6px;font-size:14px}
+.qlist .q.pick{cursor:pointer}
+.qlist .q.pick:active{background:var(--grid)}
+.qlist .q .cat2{grid-column:2;font-size:11px;color:var(--ink-soft)}
 .qlist .cathead{font-weight:700;font-size:14px;padding:12px 2px 4px;border-bottom:1.5px solid var(--ink)}
 .qlist .q{display:grid;grid-template-columns:1.6em 1fr auto;gap:0 8px;align-items:baseline;padding:7px 2px;border-bottom:1px dotted var(--line)}
 .qlist .mk{font-weight:700;text-align:center;font-size:17px}
@@ -215,6 +219,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
       <div class="pickmain">
         <p class="label">場面をえらぶ</p>
         <div class="chips" id="chips"></div>
+        <button class="btn ghost small pickbtn" id="pickBtn">📋 問題一覧から開始地点を選ぶ</button>
       </div>
       <button class="btn startv" id="startBtn"><span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span></button>
     </div>
@@ -256,12 +261,24 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
         <p class="label" id="glabel">品詞をえらぶ</p>
         <div class="chips" id="vchips"></div>
         <p class="note hidden" id="gnote"></p>
+        <button class="btn ghost small pickbtn" id="vPickBtn">📋 問題一覧から開始地点を選ぶ</button>
       </div>
       <button class="btn startv" id="vStartBtn"><span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span></button>
     </div>
   </div>
   <button class="btn ghost small" id="testBtn" style="margin-top:14px">🔊 音のテスト</button>
   <p class="label" id="soundStatus" style="margin-top:8px;min-height:1.4em"></p>
+</section>
+
+<section id="pickScreen" class="hidden">
+  <div class="bar" style="align-items:center">
+    <button class="btn ghost small" id="pickBack">← もどる</button>
+    <span id="pickTitle" style="font-size:13px;text-align:right"></span>
+  </div>
+  <p class="label">問題をタップすると、そこから10問はじめます（並びの順に出題）</p>
+  <div class="chips" id="pfilter" style="margin-bottom:10px"></div>
+  <p class="lsum" id="psum"></p>
+  <ul class="qlist" id="plist"></ul>
 </section>
 
 <section id="gameScreen" class="hidden">
@@ -1183,12 +1200,12 @@ function renderWho(){
   w.classList.toggle("unset", !n);
 }
 function show(id){
-  ["startScreen","gameScreen","vocabScreen","endScreen"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
+  ["startScreen","pickScreen","gameScreen","vocabScreen","endScreen"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
   window.scrollTo(0,0);
 }
 
-function nextRound(list){
-  if(list){ round = shuffle(list); }
+function nextRound(list, keepOrder){
+  if(list){ round = keepOrder ? list.slice() : shuffle(list); }
   else if(ORDERED.includes(cat)){
     // テストの順番どおりに10問ずつ。最後まで行ったら最初に戻る
     if(!deck.length) deck = DATA.filter(d=>d.cat===cat);
@@ -1953,9 +1970,9 @@ function setTab(t){
   if(t==="log") drawLog();
 }
 
-function nextVocab(list){
+function nextVocab(list, keepOrder){
   mode = "vocab";
-  if(list){ round = shuffle(list); }
+  if(list){ round = keepOrder ? list.slice() : shuffle(list); }
   else{
     if(vdeck.length < 10){ vdeck = vdeck.concat(shuffle(curGroup().words.filter(v=>!vdeck.includes(v)))); }
     round = vdeck.splice(0, Math.min(10, vdeck.length));
@@ -2085,6 +2102,56 @@ const _home = $("homeBtn").onclick;
 $("homeBtn").onclick = ()=>{ renderChips(); renderVChips(); setTab(mode); show("startScreen"); };
 $("tabRank").onclick = ()=>setTab("rank");
 $("tabLog").onclick = ()=>setTab("log");
+
+/* ===== 問題一覧から開始地点を選ぶ ===== */
+let pickMode = "sent", pickFilter = "all";
+const PFILTERS = [["all","すべて"],["new","未学習"],["done","学習済み"],["ng","まちがえたことがある"],["last","最後にまちがえた"]];
+function pickItems(){
+  if(pickMode==="sent"){
+    const list = cat==="すべて" ? DATA : DATA.filter(d=>d.cat===cat);
+    return list.map(q=>({q, key:"sent:"+q.en, t1:q.ja, t2:q.en, sub: cat==="すべて" ? shortCat(q.cat) + (q.role ? "｜" + q.role : "") : (q.role || "")}));
+  }
+  return curGroup().words.map(q=>({q, key:"vocab:"+q.en, t1:q.en, t2:q.ja, sub:q.pos}));
+}
+function openPick(m){ pickMode = m; pickFilter = "all"; drawPick(); show("pickScreen"); }
+function drawPick(){
+  const st = qStats(), all = pickItems();
+  $("pickTitle").textContent = (pickMode==="sent" ? "ならべかえ｜" + (cat==="すべて" ? "すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
+  chipRow("pfilter", PFILTERS, pickFilter, v=>{ pickFilter = v; drawPick(); });
+  const done = all.filter(x=>st[x.key]);
+  $("psum").textContent = "全" + all.length + "問　学習済み " + done.length + "　未学習 " + (all.length-done.length)
+    + "　まちがえたことがある " + done.filter(x=>st[x.key].ng>0).length;
+  const list = all.filter(x=>{
+    const s2 = st[x.key];
+    return pickFilter==="all" || (pickFilter==="new" ? !s2 : !!s2 && (pickFilter==="done" || (pickFilter==="ng" ? s2.ng>0 : s2.last!=="正解")));
+  });
+  const ul = $("plist"); ul.innerHTML = "";
+  if(!list.length){ const li = document.createElement("li"); li.textContent = "あてはまる問題はありません。"; li.style.padding = "8px 2px"; ul.appendChild(li); return; }
+  list.forEach((x,i)=>{
+    const s2 = st[x.key];
+    const li = document.createElement("li"); li.className = "q pick";
+    li.innerHTML = '<span class="mk"></span><span class="t1"></span><span class="cnt"></span><span class="t2 en"></span><span class="cat2"></span>';
+    const mk = li.querySelector(".mk");
+    if(!s2){ mk.textContent = "・"; mk.classList.add("n"); }
+    else{ mk.textContent = s2.last==="正解" ? "○" : s2.last==="ヒントで正解" ? "△" : "×"; mk.classList.add(s2.last==="正解" ? "o" : s2.last==="ヒントで正解" ? "h" : "x"); }
+    li.querySelector(".t1").textContent = (i+1) + ". " + x.t1;
+    li.querySelector(".t2").textContent = x.t2;
+    li.querySelector(".cat2").textContent = x.sub;
+    const cnt = li.querySelector(".cnt"); cnt.style.whiteSpace = "pre";
+    cnt.textContent = s2 ? "○" + s2.ok + (s2.hint ? " △" + s2.hint : "") + " ×" + s2.ng + "\n" + fmtDay(s2.at).replace(/（.）/,"") : "未学習";
+    li.onclick = ()=>{
+      // ここから10問。次の10問はこの一覧の続きから
+      const seq = list.slice(i).map(y=>y.q);
+      ac();
+      if(pickMode==="sent"){ mode = "sent"; deck = seq.slice(10); nextRound(seq.slice(0,10), true); }
+      else { vdeck = seq.slice(10); nextVocab(seq.slice(0,10), true); }
+    };
+    ul.appendChild(li);
+  });
+}
+$("pickBtn").onclick = ()=>openPick("sent");
+$("vPickBtn").onclick = ()=>openPick("vocab");
+$("pickBack").onclick = ()=>{ show("startScreen"); };
 $("lvDay").onclick = ()=>setLogView("day");
 $("lvList").onclick = ()=>setLogView("list");
 renderVChips();
