@@ -58,6 +58,16 @@ h1 .q{color:var(--red)}
 .btn.small{width:auto;font-size:14px;padding:9px 14px;border-width:1.5px}
 button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .hidden{display:none!important}
+/* 選ぶ欄の右側に縦長のスタートボタン。一覧をスクロールしても画面に残る */
+.pickrow{display:flex;gap:10px;align-items:flex-start}
+.pickmain{flex:1;min-width:0}
+.pickmain .chips:last-of-type{margin-bottom:8px}
+.btn.startv{flex:0 0 58px;width:58px;padding:14px 0;font-size:19px;position:sticky;top:52px;
+  height:min(calc(100vh - 140px), 460px);min-height:220px;margin-top:26px;display:flex;align-items:center;justify-content:center}
+.startv .vt{display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1}
+.startv .vt .rot{transform:rotate(90deg)}
+.btn.startv:disabled{opacity:.45;cursor:default}
+.tcy{text-combine-upright:all;-webkit-text-combine:horizontal;margin-bottom:.15em}
 /* いまのプレイヤー名（どの画面でも上に表示） */
 .whobar{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:6px 0 4px;margin:-8px 0 0;background:var(--paper)}
 .who{font:inherit;font-size:14px;font-weight:700;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -200,9 +210,13 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   </div>
   <div id="sentPanel">
     <p class="lead">日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。</p>
-    <p class="label">場面をえらぶ</p>
-    <div class="chips" id="chips"></div>
-    <button class="btn" id="startBtn">10問スタート</button>
+    <div class="pickrow">
+      <div class="pickmain">
+        <p class="label">場面をえらぶ</p>
+        <div class="chips" id="chips"></div>
+      </div>
+      <button class="btn startv" id="startBtn"><span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span></button>
+    </div>
   </div>
   <div id="rankPanel" class="hidden">
     <p class="note" id="recStatus">記録の準備中…</p>
@@ -232,14 +246,18 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   </div>
   <div id="vocabPanel" class="hidden">
     <p class="lead">英検準2級レベルの単語を4択で答えます。🔈で発音が聞けます。1回10問。</p>
-    <p class="label">出題形式</p>
-    <div class="chips" id="dchips"></div>
-    <p class="label">えらび方</p>
-    <div class="chips" id="mchips"></div>
-    <p class="label" id="glabel">品詞をえらぶ</p>
-    <div class="chips" id="vchips"></div>
-    <p class="note hidden" id="gnote"></p>
-    <button class="btn" id="vStartBtn">10問スタート</button>
+    <div class="pickrow">
+      <div class="pickmain">
+        <p class="label">出題形式</p>
+        <div class="chips" id="dchips"></div>
+        <p class="label">えらび方</p>
+        <div class="chips" id="mchips"></div>
+        <p class="label" id="glabel">品詞をえらぶ</p>
+        <div class="chips" id="vchips"></div>
+        <p class="note hidden" id="gnote"></p>
+      </div>
+      <button class="btn startv" id="vStartBtn"><span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span></button>
+    </div>
   </div>
   <button class="btn ghost small" id="testBtn" style="margin-top:14px">🔊 音のテスト</button>
   <p class="label" id="soundStatus" style="margin-top:8px;min-height:1.4em"></p>
@@ -1910,7 +1928,7 @@ function renderVChips(){
   $("gnote").classList.toggle("hidden", !g.note);
   $("gnote").textContent = g.note ? g.name + "：" + g.note : "";
   $("vStartBtn").disabled = !g.words.length;
-  $("vStartBtn").textContent = g.words.length ? "10問スタート" : "この中にはまだ単語がありません";
+  $("vStartBtn").innerHTML = g.words.length ? '<span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span>' : '<span class="vt">' + [..."単語なし"].map(c=>"<span>"+c+"</span>").join("") + '</span>';
 }
 function setTab(t){
   if(t==="sent" || t==="vocab") mode = t;
