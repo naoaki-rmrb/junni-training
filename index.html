@@ -103,6 +103,9 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .tabs button{flex:1;font:inherit;font-weight:700;font-size:15px;padding:11px 4px;white-space:nowrap;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .tabs button + button{border-left:2px solid var(--ink)}
+.subtabs{border-width:1.5px;border-radius:10px}
+.subtabs button{font-size:14px;padding:8px 6px}
+.subtabs button + button{border-left-width:1.5px}
 .rank{list-style:none;padding:0;margin:0 0 24px}
 .rank li{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;align-items:baseline;padding:11px 2px;border-bottom:1px solid var(--line)}
 .rank .no{font-size:20px;font-weight:700;color:var(--ink-soft);text-align:center}
@@ -201,13 +204,21 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <ul class="rank" id="rankList"></ul>
   </div>
   <div id="logPanel" class="hidden">
-    <p class="label">問題一覧（この端末で解いた結果）</p>
-    <div class="chips" id="lchips" style="margin-bottom:10px"></div>
-    <div class="chips" id="lfilter" style="margin-bottom:12px"></div>
-    <p class="lsum" id="lsum"></p>
-    <ul class="qlist" id="qlist"></ul>
-    <p class="label" id="histLabel">日付ごとの学習の記録（最近30回。タップで1問ずつの結果）</p>
-    <ul class="hist" id="histList"></ul>
+    <div class="tabs subtabs" role="group" aria-label="きろくの表示">
+      <button id="lvDay" aria-pressed="true">日付ごと</button>
+      <button id="lvList" aria-pressed="false">問題一覧</button>
+    </div>
+    <div id="logDay">
+      <p class="label" id="histLabel">日付ごとの学習の記録（最近30回。タップで1問ずつの結果）</p>
+      <ul class="hist" id="histList"></ul>
+    </div>
+    <div id="logList" class="hidden">
+      <p class="label">問題一覧（この端末で解いた結果）</p>
+      <div class="chips" id="lchips" style="margin-bottom:10px"></div>
+      <div class="chips" id="lfilter" style="margin-bottom:12px"></div>
+      <p class="lsum" id="lsum"></p>
+      <ul class="qlist" id="qlist"></ul>
+    </div>
   </div>
   <div id="vocabPanel" class="hidden">
     <p class="lead">英検準2級レベルの単語を4択で答えます。🔈で発音が聞けます。1回10問。</p>
@@ -1473,6 +1484,8 @@ const _home = $("homeBtn").onclick;
 $("homeBtn").onclick = ()=>{ renderChips(); renderVChips(); setTab(mode); show("startScreen"); };
 $("tabRank").onclick = ()=>setTab("rank");
 $("tabLog").onclick = ()=>setTab("log");
+$("lvDay").onclick = ()=>setLogView("day");
+$("lvList").onclick = ()=>setLogView("list");
 renderVChips();
 
 /* ===================== 成績の記録・ランキング =====================
@@ -1627,7 +1640,17 @@ function saveStats(m, at){
 
 let lmode = "sent", lfilter = "all";
 const LFILTERS = [["all","すべて"],["ng","まちがえたことがある"],["last","最後にまちがえた"],["new","まだやっていない"]];
+// きろくタブの表示切り替え（日付ごと／問題一覧）。最初は日付ごと
+let lview = "day";
+function setLogView(v){
+  lview = v;
+  $("lvDay").setAttribute("aria-pressed", v==="day");
+  $("lvList").setAttribute("aria-pressed", v==="list");
+  $("logDay").classList.toggle("hidden", v!=="day");
+  $("logList").classList.toggle("hidden", v!=="list");
+}
 function drawLog(){
+  setLogView(lview);
   chipRow("lchips", [["sent","ならべかえ"],["vocab","単語"]], lmode, v=>{ lmode = v; drawLog(); });
   chipRow("lfilter", LFILTERS, lfilter, v=>{ lfilter = v; drawLog(); });
   const st = qStats();
