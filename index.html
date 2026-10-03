@@ -911,12 +911,18 @@ const fmtDate = iso => { const d = new Date(iso); return (d.getMonth()+1) + "月
 function myHistory(){ try{ return JSON.parse(lsGet(LS.hist) || "[]"); }catch(e){ return []; } }
 
 // GET はランキング取得、POST は記録。POST は text/plain で送ると事前確認（CORS preflight）が起きない
+// Googleのログイン情報（クッキー）は送らない。複数アカウントでログインしているとApps Scriptが開けないことがあるため
 async function api(payload){
+  const opt = {credentials:"omit", cache:"no-store", redirect:"follow"};
   const r = payload
-    ? await fetch(GAS_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)})
-    : await fetch(GAS_URL + "?action=ranking&me=" + encodeURIComponent(UID));
-  return r.json();
+    ? await fetch(GAS_URL, Object.assign(opt, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)}))
+    : await fetch(GAS_URL + "?action=ranking&me=" + encodeURIComponent(UID) + "&t=" + Date.now(), opt);
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  const text = await r.text();
+  try{ return JSON.parse(text); }
+  catch(e){ throw new Error("応答がJSONではありません：" + text.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,60)); }
 }
+const errText = e => (e && e.message ? e.message : String(e)).slice(0,120);
 
 function initRecords(){
   $("nickInput").value = lsGet(LS.nick) || "";
@@ -930,8 +936,8 @@ function takeRanking(d){
 }
 async function loadRanking(){
   if(!GAS_URL) return;
-  try{ const d = await api(); if(d && d.ok) takeRanking(d); else rankErr = true; }
-  catch(e){ rankErr = true; }
+  try{ const d = await api(); if(d && d.ok) takeRanking(d); else rankErr = "ok=false " + (d && d.error || ""); }
+  catch(e){ rankErr = errText(e); }
   drawRanking();
 }
 function renderRanking(){ drawRanking(); loadRanking(); }
@@ -941,7 +947,7 @@ function drawRanking(){
   if(!rankRows.length){
     const li = document.createElement("li"); li.style.display = "block";
     li.textContent = !GAS_URL ? "ランキングは準備中です。"
-      : rankErr ? "ランキングを読み込めませんでした。通信状態を確認してください。"
+      : rankErr ? "ランキングを読み込めませんでした。通信状態を確認してください。（" + rankErr + "）"
       : rankLoaded ? "まだ記録がありません。10問やると載ります。" : "読み込み中…";
     ul.appendChild(li);
   }
@@ -1100,7 +1106,7 @@ async function saveRecord(ok, n, avg){
     takeRanking(d);
     msg.textContent = "記録しました。累計 " + d.totalOk + " 問正解" + (d.myRank ? "（ランキング " + d.myRank + " 位）" : "");
   }catch(e){
-    msg.textContent = "記録できませんでした。通信状態を確認してください。";
+    msg.textContent = "記録できませんでした。通信状態を確認してください。（" + errText(e) + "）";
   }
 }
 
