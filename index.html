@@ -287,6 +287,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 </main>
 <script>
+const JR = "Wアカ Jr 文法・作文総合演習";
 const DATA = [
 ["イベント","どこで開かれたの？","Where was it held?"],
 ["イベント","いつだったの？","When was it?"],
@@ -419,6 +420,207 @@ const DATA = [
 ["make up one's mind","もう決心した？","Have you made up your mind?","make up one's mind（決心する）","Have you made your mind up?"],
 ["make up one's mind","私は毎日英語を勉強すると決心した。","I made up my mind to study English every day.","make up one's mind（決心する）","I made my mind up to study English every day."],
 ["make up one's mind","私たちは新しい家を買うことに決めた。","We made up our minds to buy a new house.","make up one's mind（決心する）。主語が複数なら minds","We made our minds up to buy a new house."],
+// 塾の定着度確認テストJr 文法・作文総合演習1〜10（テストの順に出題）
+[JR+"1","（同じ意味に）How many seconds does a minute have?","How many seconds are there in a minute?","【1】(1) have → There are ～ in"],
+[JR+"1","（同じ意味に）He was a careful driver.","He drove a car carefully.","【1】(2) 名詞 driver → 動詞＋副詞"],
+[JR+"1","（同じ意味に）Kate is as pretty as Mary, but they are not as pretty as Jane.","Jane is the prettiest of the three.","【1】(3) 最上級 the -est of"],
+[JR+"1","（同じ意味に）She is the tallest of all the girls in her class.","She is taller than any other girl in her class.","【1】(4) 比較級＋than any other 単数"],
+[JR+"1","（同じ意味に）I will visit my uncle tomorrow.","I am going to visit my uncle tomorrow.","【1】(5) will → be going to"],
+[JR+"1","（同じ意味に）Let's have lunch under that tree.","Shall we have lunch under that tree?","【1】(6) Let's → Shall we"],
+[JR+"1","（同じ意味に）You need not clean the blackboard.","You don't have to clean the blackboard.","【1】(7) need not → don't have to"],
+[JR+"1","（同じ意味に）He was able to sleep soon.","He could sleep soon.","【1】(8) was able to → could"],
+[JR+"1","（同じ意味に）What a good speaker of French she is!","How well she speaks French!","【1】(9) 感嘆文 What → How"],
+[JR+"1","（同じ意味に）If you start at once, you won't be late.","Start at once, and you will be in time.","【1】(10) 命令文, and ～／in time"],
+[JR+"1","僕たちと一緒に蔵王へスキーに行くんでしょ。","You'll go skiing in Zao with us, won't you?","【2】(1) 付加疑問 won't you"],
+[JR+"1","彼は年のわりにはとても若く見える。","He looks very young for his age.","【2】(2) for one's age"],
+[JR+"1","横浜駅へ行く道を教えてください。","Please tell me the way to Yokohama Station.","【2】(3) the way to ～"],
+[JR+"1","その話を聞いて彼らは悲しくなりました。","The story made them sad.","【2】(4) make＋人＋形容詞"],
+[JR+"1","私は何も筆記用具を持っていません。","I have nothing to write with.","【2】(5) to write with（道具）"],
+[JR+"1","彼らは放課後野球をして楽しんだ。","They enjoyed playing baseball after school.","【3】(1) enjoy doing"],
+[JR+"1","私に何か冷たい飲み物をください。","Please give me something cold to drink.","【3】(2) something＋形容詞＋to do"],
+[JR+"1","これらの部屋はその生徒たちによって使われる。","These rooms are used by the students.","【3】(3) 受け身"],
+[JR+"1","誰がこのケーキを作ったのですか。","Who made this cake?","【3】(4) 疑問詞が主語"],
+[JR+"1","もしあなたが音楽が好きなら、あなたにこの本をあげましょう。","I will give you this book if you like music.","【3】(5) if ～"],
+[JR+"2","（同じ意味に）There are some shops in this building.","This building has some shops.","【1】(1) There are → have"],
+[JR+"2","（同じ意味に）This room is lighter than mine.","This room is not as dark as mine.","【1】(2) not as ～ as（反対の形容詞）"],
+[JR+"2","（同じ意味に）Taro is the tallest boy in his class.","No other boy in his class is taller than Taro.","【1】(3) No other ～ 比較級 than"],
+[JR+"2","（同じ意味に）Write a letter to me, please.","Could you write a letter to me?","【1】(4) 依頼 Could you ～?"],
+[JR+"2","（同じ意味に）How fast he runs!","What a fast runner he is!","【1】(5) 感嘆文 How → What"],
+[JR+"2","（同じ意味に）Don't open the window.","You must not open the window.","【1】(6) Don't → must not"],
+[JR+"2","（同じ意味に）If you don't study hard, you won't succeed.","Study hard, or you'll fail.","【1】(7) 命令文, or ～"],
+[JR+"2","（同じ意味に）John works hard, doesn't he?","John is a hard worker, isn't he?","【1】(8) 動詞＋副詞 → 形容詞＋名詞"],
+[JR+"2","（同じ意味に）It rained a lot in Kyoto last year.","We had much rain in Kyoto last year.","【1】(9) rain（動詞）→ have much rain"],
+[JR+"2","（同じ意味に）Who is your English teacher?","Who teaches you English?","【1】(10) teacher → teach"],
+[JR+"2","彼はその小説で有名になりました。","The novel made him famous.","【2】(1) make＋人＋形容詞"],
+[JR+"2","ジミーには夕食後にすることがたくさんあります。","Jimmy always has many things to do after dinner.","【2】(2) things to do"],
+[JR+"2","私はそのニュースを聞いて驚いた。","I was surprised to hear the news.","【2】(3) 感情の原因 to do"],
+[JR+"2","写真をとることはケイトにとって容易なことだ。","Taking pictures is easy for Kate.","【2】(4) 動名詞が主語"],
+[JR+"2","私は寝る前に顔を洗った。","I washed my face before going to bed.","【2】(5) 前置詞＋動名詞"],
+[JR+"2","この本は多くの学生に読まれると思います。（that）","I think that this book will be read by many students.","【3】(1) 未来の受け身 will be done"],
+[JR+"2","私は少年のころ、犬を飼うのが好きでした。","I liked to have a dog when I was a boy.","【3】(2) when I was ～"],
+[JR+"2","私のパーティーへ来てくれてありがとう。","Thank you for coming to my party.","【3】(3) Thank you for doing"],
+[JR+"2","彼女はピアノを弾くのが得意だ。（動名詞を使って）","She is good at playing the piano.","【3】(4) be good at doing"],
+[JR+"2","私はお母さんより早く起きたかった。","I wanted to get up earlier than my mother.","【3】(5) 比較級 earlier than"],
+[JR+"3","（同じ意味に）Many people visit the library.","There are many visitors at the library.","【1】(1) visit → visitors"],
+[JR+"3","（同じ意味に）We went from New York to London by plane.","We flew from New York to London.","【1】(2) by plane → fly（flew）"],
+[JR+"3","（同じ意味に）My swimming suit is not as colorful as yours.","Your swimming suit is more colorful than mine.","【1】(3) more ～ than"],
+[JR+"3","（同じ意味に）She is the most famous pianist in the world.","She is more famous than any other pianist in the world.","【1】(4) more ～ than any other"],
+[JR+"3","（同じ意味に）Must I go there by car?","Do I have to go there by car?","【1】(5) must → have to"],
+[JR+"3","（同じ意味に）He is a very honest boy.","What an honest boy he is!","【1】(6) 感嘆文（母音の前は an）"],
+[JR+"3","（同じ意味に）If you run as fast as you can, you will catch the train.","Run as fast as you can, and you will catch the train.","【1】(7) 命令文, and ～"],
+[JR+"3","（同じ意味に）She showed me the album.","She showed her album to me.","【1】(8) show A to 人"],
+[JR+"3","（同じ意味に）His name was Sam.","People called him Sam.","【1】(9) call A B"],
+[JR+"3","（同じ意味に）If she hears this news, she'll be happy.","This news will make her happy.","【1】(10) make＋人＋形容詞"],
+[JR+"3","またお目にかかるのを楽しみにしています。","I am looking forward to seeing you again.","【2】(1) look forward to doing"],
+[JR+"3","この手紙は彼女が書いたのですか。","Was this letter written by her?","【2】(2) 受け身の疑問文"],
+[JR+"3","書類には黒いインクで記入しなさい。","Write your paper in black ink.","【2】(3) in ink（インクで）"],
+[JR+"3","暗くならないうちに戻りなさい。","You had better come home before it gets dark.","【2】(4) had better／before it gets dark"],
+[JR+"3","何事も起こらなかった。","Nothing happened.","【2】(5) Nothing が主語"],
+[JR+"3","私が帰宅したとき、母は台所で料理をしていました。","My mother was cooking in the kitchen when I got home.","【3】(1) 過去進行形"],
+[JR+"3","公園に野球をしに行きましょう。","Let's go to the park to play baseball.","【3】(2) 目的の to do"],
+[JR+"3","京都には訪れるところがたくさんあります。","There are many places to visit in Kyoto.","【3】(3) places to visit"],
+[JR+"3","私は何か食べるものを買いたい。","I want to buy something to eat.","【3】(4) something to eat"],
+[JR+"3","お年寄りには親切にしなさい。","Be kind to old people.","【3】(5) Be kind to ～"],
+[JR+"4","（同じ意味に）What language do you speak in that country?","What language is spoken in that country?","【1】(1) 受け身"],
+[JR+"4","（同じ意味に）He ran as fast as possible.","He ran as fast as he could.","【1】(2) as ～ as possible → as ～ as he could"],
+[JR+"4","（同じ意味に）Mary is the tallest girl in the class.","Mary is taller than any other girl in the class.","【1】(3) 比較級＋than any other"],
+[JR+"4","（同じ意味に）These dresses were too small for Mary to wear.","These dresses were so small that Mary couldn't wear them.","【1】(4) too ～ to → so ～ that"],
+[JR+"4","（同じ意味に）Shall we go fishing next Sunday?","Let's go fishing next Sunday.","【1】(5) Shall we → Let's"],
+[JR+"4","（同じ意味に）He is so tall that he can touch the top of the wall.","He is tall enough to touch the top of the wall.","【1】(6) so ～ that → enough to"],
+[JR+"4","（同じ意味に）What a good speaker of English Hanako is!","How well Hanako speaks English!","【1】(7) 感嘆文 What → How"],
+[JR+"4","（同じ意味に）My father bought me some books.","My father bought some books for me.","【1】(8) buy A for 人"],
+[JR+"4","（同じ意味に）She was sad to know his death.","His death made her sad.","【1】(9) make＋人＋形容詞"],
+[JR+"4","（同じ意味に）I am free this afternoon.","I have nothing to do this afternoon.","【1】(10) nothing to do"],
+[JR+"4","私たちは昨日の午後音楽を聴いて楽しみました。","We enjoyed listening to music yesterday afternoon.","【2】(1) enjoy doing"],
+[JR+"4","私は歴史を勉強するのに興味がある。","I am interested in studying history.","【2】(2) be interested in doing"],
+[JR+"4","テレビ塔はここから見えない。","The TV tower can't be seen from here.","【2】(3) 助動詞＋受け身"],
+[JR+"4","この部屋にあるベッドはすべて木製です。","The beds in this room are all made of wood.","【2】(4) be made of（材料）"],
+[JR+"4","悲しそうですね。どうかしたのですか。","You look sad. What is the matter with you?","【2】(5) What is the matter with ～?"],
+[JR+"4","英語は世界で最も重要な言語の一つです。","English is one of the most important languages in the world.","【3】(1) one of the 最上級＋複数名詞"],
+[JR+"4","あの箱の中には何が入っていますか。","What is in that box?","【3】(2) What is in ～?"],
+[JR+"4","彼女はそこへ一人で行かないほうがよい。","She had better not go there alone.","【3】(3) had better not"],
+[JR+"4","私は（できれば）もう1杯コーヒーを飲みたいものだ。","I would like to drink another cup of coffee.","【3】(4) would like to do／another"],
+[JR+"4","駅までの道を教えてくれませんか。","Will you tell me the way to the station?","【3】(5) Will you ～?"],
+[JR+"5","（同じ意味に）Goro came home. It was five o'clock.","Goro came home at five o'clock.","【1】(1) at＋時刻"],
+[JR+"5","（同じ意味に）I have never seen such a pretty doll.","This is the prettiest doll I have ever seen.","【1】(2) 最上級＋I have ever seen"],
+[JR+"5","（同じ意味に）How well he swims!","What a good swimmer he is!","【1】(3) 感嘆文 How → What"],
+[JR+"5","（同じ意味に）I cannot finish my homework if you don't help me.","I cannot finish my homework without your help.","【1】(4) if ～ not → without"],
+[JR+"5","（同じ意味に）I have letters. I have to read them.","I have letters to read.","【1】(5) 形容詞的用法 to do"],
+[JR+"5","（同じ意味に）Let's go shopping, shall we?","How about going shopping?","【1】(6) How about doing?"],
+[JR+"5","（同じ意味に）Mr. Saito began to study English at the age of seven.","Mr. Saito began to study English when he was seven years old.","【1】(7) at the age of → when ～ was"],
+[JR+"5","（同じ意味に）Please pass me the sugar.","Pass me the sugar, will you?","【1】(8) 命令文の付加疑問 will you"],
+[JR+"5","（同じ意味に）She got to the museum in ten minutes.","It took her ten minutes to get to the museum.","【1】(9) It takes 人 時間 to do"],
+[JR+"5","（同じ意味に）Tokyo is the largest city in Japan.","Tokyo is larger than any other city in Japan.","【1】(10) 比較級＋than any other"],
+[JR+"5","あなたに何かよいものをあげましょう。","I'll give you something good.","【2】(1) something＋形容詞"],
+[JR+"5","彼はドイツ語は話せません。私も話せません。","He can't speak German and I can't, either.","【2】(2) 否定文の「〜も」は either"],
+[JR+"5","討論する時間がほとんどありません。","There is little time for discussion.","【2】(3) little＋数えられない名詞"],
+[JR+"5","この時計は正確に動いていない。","This watch does not keep good time.","【2】(4) keep good time"],
+[JR+"5","テレビによると、明日は晴れだそうです。","The TV says it will be fine tomorrow.","【2】(5) ～ says（〜によると）"],
+[JR+"5","彼は弟たちを幸福にするために一生懸命働かなければならなかった。","He had to work hard to make his brothers happy.","【3】(1) had to／make＋人＋形容詞"],
+[JR+"5","彼はその部屋を掃除する必要がありませんでした。","He didn't have to clean the room.","【3】(2) didn't have to"],
+[JR+"5","私たちの国は日本ほど大きくはありません。","Our country isn't as large as Japan.","【3】(3) not as ～ as"],
+[JR+"5","宿題を手伝ってくれてありがとう。","Thank you for helping me with my homework.","【3】(4) help 人 with ～"],
+[JR+"5","彼女は疲れているようだね。","She looks tired, doesn't she?","【3】(5) look＋形容詞／付加疑問"],
+[JR+"6","（同じ意味に）He kept silent when he met her.","He didn't say anything when he met her.","【1】(1) keep silent → not say anything"],
+[JR+"6","（同じ意味に）He is five years younger than she.","She is older than he by five years.","【1】(2) 差を表す by"],
+[JR+"6","（同じ意味に）If you are not careful, you'll be late for school.","Be careful, or you'll be late for school.","【1】(3) 命令文, or ～"],
+[JR+"6","（同じ意味に）Did she take the pictures?","Were the pictures taken by her?","【1】(4) 受け身の疑問文"],
+[JR+"6","（同じ意味に）Tom can run fastest of all the boys in his class.","Tom can run faster than any other boy in his class.","【1】(5) 比較級＋than any other"],
+[JR+"6","（選ぶ：ア other／イ it／ウ another／エ one）I don't like this one. Please show me (　).","I don't like this one. Please show me another.","【2】(1) another（別のもう1つ）"],
+[JR+"6","（選ぶ：ア late／イ lately／ウ slow／エ slowly）This watch is five minutes (　).","This watch is five minutes slow.","【2】(2) 時計が遅れている＝slow"],
+[JR+"6","（選ぶ：ア much happier／イ more happy／ウ happiest／エ very happier）Mike is (　) than he was.","Mike is much happier than he was.","【2】(3) 比較級の強め much"],
+[JR+"6","（選ぶ：ア isn't／イ is／ウ will be／エ won't be）If it (　) rainy tomorrow, we will go on a picnic.","If it isn't rainy tomorrow, we will go on a picnic.","【2】(4) 条件の if は未来でも現在形"],
+[JR+"6","（選ぶ：ア talks／イ talk／ウ talking／エ to be talked）I am looking forward to (　) with you.","I am looking forward to talking with you.","【2】(5) look forward to doing"],
+[JR+"6","彼女は今朝いつもより早く来た。","She came earlier than usual this morning.","【3】(1) than usual（いつもより）"],
+[JR+"6","ニューヨークは世界で最も大きな都市の一つです。","New York is one of the largest cities in the world.","【3】(2) one of the 最上級＋複数名詞"],
+[JR+"6","それを見るのはよいが手を触れてはいけません。","You can look at it, but you must not touch it.","【3】(3) can（許可）／must not（禁止）"],
+[JR+"6","母はそれが本当のはずがないと私に言った。","Mother said to me, \"It can't be true.\"","【3】(4) can't be（〜のはずがない）"],
+[JR+"6","一生懸命勉強しないと、試験に受かりませんよ。","Study hard, or you won't pass the exam.","【3】(5) 命令文, or ～"],
+[JR+"6","私には遊ぶ友達がいません。","I have no friends to play with.","【4】(1) friends to play with"],
+[JR+"6","ここから駅までどのくらい（の距離が）ありますか。","How far is it from here to the station?","【4】(2) How far ～?"],
+[JR+"6","彼はすぐにフランス語が話せるようになるでしょう。（soon）","He will be able to speak French soon.","【4】(3) will be able to"],
+[JR+"6","彼女はさようならも言わずにその部屋から出ていった。","She went out of the room without saying goodbye.","【4】(4) without doing"],
+[JR+"6","彼は貧しいけれども、幸せだ。（though）","Though he is poor, he is happy.","【4】(5) though ～"],
+[JR+"7","（同じ意味に）All the children in the family watch TV.","Every child in the family watches TV.","【1】(1) every＋単数名詞＋3単現"],
+[JR+"7","（同じ意味に）They got to the park in thirty minutes.","They got to the park in half an hour.","【1】(2) half an hour"],
+[JR+"7","（同じ意味に）Viki didn't know anything about the news.","Viki knew nothing about the news.","【1】(3) not anything → nothing"],
+[JR+"7","（同じ意味に）What do you call this flower in English?","What is this flower called in English?","【1】(4) 受け身 be called"],
+[JR+"7","（同じ意味に）He always keeps that door open.","That door is always kept open by him.","【1】(5) keep O C の受け身"],
+[JR+"7","（同じ意味に）Do you like to ride a bike?","Are you fond of riding a bike?","【1】(6) be fond of doing"],
+[JR+"7","（同じ意味に）He opened the door and went into the room.","After opening the door, he went into the room.","【1】(7) 前置詞＋動名詞"],
+[JR+"7","（同じ意味に）I was surprised when I heard the news.","I was surprised to hear the news.","【1】(8) 感情の原因 to do"],
+[JR+"7","（同じ意味に）Must I go there by car?","Do I have to go there by car?","【1】(9) must → have to"],
+[JR+"7","（同じ意味に）You do not need to go there.","You don't have to go there.","【1】(10) don't need to → don't have to"],
+[JR+"7","駅へ行く道を教えてくれませんか。","Will you tell me the way to the station?","【2】(1) Will you ～?／the way to ～"],
+[JR+"7","私は弟よりずっと体重があります。","I am much heavier than my brother.","【2】(2) 比較級の強め much"],
+[JR+"7","博子は彼女のクラスの中で一番足が速い。","No other student runs faster than Hiroko in her class.","【2】(3) No other ～ 比較級 than"],
+[JR+"7","あなたが留守の間お子さんの面倒を見ましょうか。","Shall I take care of your children while you are out?","【2】(4) Shall I ～?／while"],
+[JR+"7","傘を持っていったほうがいいですよ。","You had better take an umbrella with you.","【2】(5) had better／take ～ with you"],
+[JR+"7","私が今朝起きたときは、雨が降っていた。","It was raining when I got up this morning.","【3】(1) 過去進行形／when"],
+[JR+"7","私は疲れていたので、いつもより早く寝た。","I went to bed earlier than usual because I was tired.","【3】(2) than usual／because"],
+[JR+"7","あなたはお茶とコーヒーのどちらが好きですか。","Which do you like better, tea or coffee?","【3】(3) Which ～ better, A or B?"],
+[JR+"7","この橋はあの橋の3倍の長さです。","This bridge is three times as long as that one.","【3】(4) ～ times as … as"],
+[JR+"7","ここから駅までどのくらいかかりますか。（所要時間を聞く場合）","How long does it take from here to the station?","【3】(5) How long does it take ～?"],
+[JR+"8","（同じ意味に）Miss White is my music teacher.","Miss White teaches music to me.","【1】(1) teacher → teach"],
+[JR+"8","（同じ意味に）There are a lot of books to read in the library.","The library has a lot of books to read.","【1】(2) There are → have"],
+[JR+"8","（同じ意味に）You don't have to go at once.","You need not go at once.","【1】(3) don't have to → need not"],
+[JR+"8","（同じ意味に）Your book is not as difficult as this one.","Your book is easier than this one.","【1】(4) not as ～ as → 反対の比較級"],
+[JR+"8","（同じ意味に）Be quiet in the library.","Don't be noisy in the library.","【1】(5) 否定の命令文 Don't be"],
+[JR+"8","（同じ意味に）March 5 is my birthday.","I was born on March 5.","【1】(6) be born on＋日付"],
+[JR+"8","（同じ意味に）The book interests me.","I am interested in the book.","【1】(7) be interested in"],
+[JR+"8","（同じ意味に）Everybody knows the name of the city.","The name of the city is known to everybody.","【1】(8) be known to"],
+[JR+"8","（同じ意味に）What language do they speak in that country?","What language is spoken in that country?","【1】(9) 受け身"],
+[JR+"8","（同じ意味に）I must do a lot of work tomorrow.","I have a lot of work to do tomorrow.","【1】(10) work to do"],
+[JR+"8","もし明日晴れたら、私はピクニックに行くつもりです。","If it is fine tomorrow, I will go on a picnic.","【2】(1) 条件の if は現在形"],
+[JR+"8","北海道はこの島の約40倍の広さがあります。","Hokkaido is about forty times as large as this island.","【2】(2) ～ times as … as"],
+[JR+"8","彼女はできるだけ速く歩きました。","She walked as fast as she could.","【2】(3) as ～ as she could"],
+[JR+"8","日に日に段々暖かくなってきています。","It is getting warmer and warmer day by day.","【2】(4) 比較級 and 比較級"],
+[JR+"8","一生懸命勉強すれば試験に合格するでしょう。","Study hard, and you will pass the examination.","【2】(5) 命令文, and ～"],
+[JR+"8","何か冷たい飲み物をください。","Please give me something cold to drink.","【3】(1) something＋形容詞＋to do"],
+[JR+"8","君は子供の頃、何になりたかったのですか。","What did you want to be when you were a child?","【3】(2) want to be ～"],
+[JR+"8","彼は私に会うのを楽しみにしています。","He is looking forward to seeing me.","【3】(3) look forward to doing"],
+[JR+"8","彼はギターを弾くのが得意です。","He is good at playing the guitar.","【3】(4) be good at doing"],
+[JR+"8","あなたが忙しければ手伝ってあげましょう。","I will help you if you are busy.","【3】(5) if ～"],
+[JR+"9","（同じ意味に）Tom likes music, and Mary likes it, too.","Both Tom and Mary like music.","【1】(1) both A and B"],
+[JR+"9","（同じ意味に）No other boy in his class is so tall as John.","John is the tallest of all the boys in his class.","【1】(2) 最上級 the -est of"],
+[JR+"9","（同じ意味に）You must be as careful as you can.","You must be as careful as possible.","【1】(3) as ～ as possible"],
+[JR+"9","（同じ意味に）You must not be afraid of animals.","Don't be afraid of animals.","【1】(4) must not → Don't"],
+[JR+"9","（同じ意味に）Mother made me a cup of tea.","Mother made a cup of tea for me.","【1】(5) make A for 人"],
+[JR+"9","（同じ意味に）I was surprised when I heard the news.","I was surprised to hear the news.","【1】(6) 感情の原因 to do"],
+[JR+"9","（同じ意味に）We swam in the river. We enjoyed it very much.","We enjoyed swimming in the river very much.","【1】(7) enjoy doing"],
+[JR+"9","（同じ意味に）They like to play volleyball.","They are fond of playing volleyball.","【1】(8) be fond of doing"],
+[JR+"9","（同じ意味に）Let's go to the planetarium tomorrow.","How about going to the planetarium with me tomorrow?","【1】(9) How about doing?"],
+[JR+"9","（同じ意味に）I don't use a knife and fork to eat sandwiches.","I eat sandwiches without using a knife and fork.","【1】(10) without doing"],
+[JR+"9","母は、それが本当のはずがないと私に言った。","Mother said to me, \"It can't be true.\"","【2】(1) can't be（〜のはずがない）"],
+[JR+"9","ナンシーは間に合うようにそこへ着くでしょうね。","Nancy will get there in time, won't she?","【2】(2) in time／付加疑問 won't she"],
+[JR+"9","書くものがないので、紙をください。","I have nothing to write on.","【2】(3) to write on（紙）"],
+[JR+"9","彼女は今朝いつもより早く来た。","She came earlier than usual this morning.","【2】(4) than usual"],
+[JR+"9","私は弟よりずっと体重があります。","I am much heavier than my brother.","【2】(5) 比較級の強め much"],
+[JR+"9","雨が降っていなかったので、私たちは歩いて駅へ行きました。","We walked to the station because it wasn't raining.","【3】(1) because／過去進行形の否定"],
+[JR+"9","これは日本で最も美しい湖の一つです。","This is one of the most beautiful lakes in Japan.","【3】(2) one of the most ～＋複数名詞"],
+[JR+"9","父は私に良いカメラを買ってくれた。","My father bought me a good camera.","【3】(3) buy 人 物"],
+[JR+"9","私は弟たちを幸せにするために一生懸命働かなければならなかった。","I had to work hard to make my brothers happy.","【3】(4) had to／make＋人＋形容詞"],
+[JR+"9","（How で始まる感嘆文に）What a good singer Emily is!","How well Emily sings!","【3】(5) 感嘆文 What → How"],
+[JR+"10","（同じ意味に）We had a good time at Henry's birthday party.","We enjoyed ourselves at Henry's birthday party.","【1】(1) have a good time → enjoy oneself"],
+[JR+"10","（同じ意味に）This book was very interesting to me.","I was much interested in this book.","【1】(2) be interested in"],
+[JR+"10","（同じ意味に）Lucy takes care of her sisters.","Lucy's sisters are taken care of by Lucy.","【1】(3) 熟語の受け身 be taken care of"],
+[JR+"10","（同じ意味に）Wine is made from grapes.","Grapes are made into wine.","【1】(4) be made into"],
+[JR+"10","（同じ意味に）He did not say a word and went out.","He went out without saying a word.","【1】(5) without doing"],
+[JR+"10","（同じ意味に）Don't laugh.","Stop laughing.","【1】(6) stop doing"],
+[JR+"10","（同じ意味に）She is the tallest of all the girls in her class.","She is taller than any other girl in her class.","【1】(7) 比較級＋than any other"],
+[JR+"10","（同じ意味に）No other member in her family gets up as early as Jane.","Jane gets up earliest in her family.","【1】(8) 副詞の最上級"],
+[JR+"10","（同じ意味に）Must I go there by car?","Do I have to go there by car?","【1】(9) must → have to"],
+[JR+"10","（同じ意味に）How well your mother cooks!","What a good cook your mother is!","【1】(10) 感嘆文 How → What"],
+[JR+"10","箱の中にはオレンジが少ししかない。","There are few oranges in the box.","【2】(1) few＋複数名詞（ほとんどない）"],
+[JR+"10","ロンとアリスは私の親友です。","Ron and Alice are good friends of mine.","【2】(2) ～ of mine"],
+[JR+"10","暗くならないうちにきっと帰っておいでよ。","Be sure to come home before it gets dark.","【2】(3) be sure to do"],
+[JR+"10","カナダでは何語を話していますか。","What language is spoken in Canada?","【2】(4) 受け身の疑問文"],
+[JR+"10","宇宙船から地球がくっきり見えた。","The earth was seen clearly from the spaceship.","【2】(5) 受け身"],
+[JR+"10","だれがあなたに英語を教えていますか。","Who teaches you English?","【3】(1) 疑問詞が主語（3単現）"],
+[JR+"10","京都には訪れるところがたくさんあります。","Kyoto has many places to visit.","【3】(2) places to visit"],
+[JR+"10","父は私に良いカメラを買ってくれた。","My father bought me a good camera.","【3】(3) buy 人 物"],
+[JR+"10","君はすぐ寝たほうがいい。","You had better go to bed at once.","【3】(4) had better"],
+[JR+"10","これは日本で最も美しい湖の一つです。","This is one of the most beautiful lakes in Japan.","【3】(5) one of the most ～＋複数名詞"],
 // 塾の定着度確認テスト（テストの順に出題）
 ["2026年9月 Wアカ定着度確認テスト 文法・作文総合演習２","（同じ意味に）I can't do the work without your help.","I can't do the work if you don't help me.","【1】(1) 書きかえ：without → if ～ not"],
 ["2026年9月 Wアカ定着度確認テスト 文法・作文総合演習２","（同じ意味に）It is important for you to do your best.","Doing your best is important for you.","【1】(2) 書きかえ：It is ～ to … → 動名詞が主語"],
@@ -718,8 +920,9 @@ function renderSoundBtn(){ ["soundBtn","soundBtn2"].forEach(id=>{ const b=$(id);
 const GRAMMAR = "原形不定詞";
 const TEST1 = "2026年9月 Wアカ定着度確認テスト 文法・作文総合演習２";
 // テストの順番どおりに出題する場面
-const ORDERED = [EMAIL, TEST1];
-const CATS = [...new Set(["すべて", TEST1, EMAIL, "会話表現", "英作文の表現", GRAMMAR, "Would you mind ～?", "make up one's mind", ...DATA.map(d=>d.cat)])];
+const JR_CATS = Array.from({length:10},(_, i)=>JR+(i+1));
+const ORDERED = [EMAIL, TEST1, ...JR_CATS];
+const CATS = [...new Set(["すべて", TEST1, ...JR_CATS, EMAIL, "会話表現", "英作文の表現", GRAMMAR, "Would you mind ～?", "make up one's mind", ...DATA.map(d=>d.cat)])];
 let cat = "すべて";
 let round = [], qi = 0, tiles = [], placed = [], words = [];
 let startT = 0, timerId = null, locked = false, hinted = false;
@@ -727,11 +930,13 @@ let results = [], deck = [];
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
+// 場面ボタンの表示名（長いテスト名を短く）
+const shortCat = c => c.startsWith(JR) ? "Jr 演習" + c.slice(JR.length) : c===TEST1 ? "9月テスト 演習２" : c;
 function renderChips(){
   const box = $("chips"); box.innerHTML = "";
   CATS.forEach(c=>{
     const b = document.createElement("button");
-    b.className = "chip"; b.textContent = c;
+    b.className = "chip"; b.textContent = shortCat(c);
     b.setAttribute("aria-pressed", c===cat);
     b.onclick = ()=>{cat=c; deck=[]; renderChips();};
     box.appendChild(b);
@@ -768,13 +973,15 @@ function nextRound(list){
   loadQ();
 }
 
+// 文頭でも小文字にしない語（人名・地名・言語名・敬称など）
+const PROPER = /^(English|Goro|Hokkaido|Jane|Jimmy|John|Kyoto|Lucy's|Mary|Mike|Miss|Mother|Mr\.?|Nancy|New|Ron|Tokyo|Tom|Viki|Japan|Hanako|Taro|Kate|Ken|Emily|Hiroko)[,.?!]?$/;
 // 英文をカードの単語に分ける。文末記号は独立したカード
 function toWords(en){
   const endP = /[?.!]$/.test(en) ? en.slice(-1) : "";
   const w = (endP ? en.slice(0,-1) : en).split(" ");
   if(endP) w.push(endP);
   // lowercase the first word so its capital letter does not give away the start ("I" stays as is)
-  if(w[0] !== "I" && !/^I'/.test(w[0])) w[0] = w[0].charAt(0).toLowerCase() + w[0].slice(1);
+  if(w[0] !== "I" && !/^I'/.test(w[0]) && !PROPER.test(w[0])) w[0] = w[0].charAt(0).toLowerCase() + w[0].slice(1);
   return w;
 }
 let alts = [];
