@@ -207,7 +207,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <div id="rankPanel" class="hidden">
     <p class="note" id="recStatus">記録の準備中…</p>
     <div id="nickBox" class="hidden">
-      <p class="label">ランキングに出す名前（ニックネーム）</p>
+      <p class="label">名前（ニックネーム）。前と同じ名前を入れると、別の端末でも記録を引き継げます</p>
       <div class="nickrow"><input id="nickInput" maxlength="16" placeholder="例：なおき"><button class="btn small" id="nickSave">保存</button></div>
     </div>
     <p class="label">ランキング（累計正解数）</p>
@@ -2242,6 +2242,15 @@ async function saveRecord(ok, n, avg){
   }
 }
 
+// 見つかった記録を引き継ぐ：端末のIDを切りかえ、学習の記録をサーバーの記録とまとめる
+function adoptRecord(c){
+  UID = c.uid; lsSet(LS.uid, UID);
+  const merged = {};
+  (c.history || []).concat(myHistory()).forEach(h=>{ if(h && h.at) merged[h.at] = merged[h.at] && (merged[h.at].items||[]).length ? merged[h.at] : h; });
+  const hist = Object.values(merged).sort((a,b)=>b.at < a.at ? -1 : 1).slice(0,30);
+  lsSet(LS.hist, JSON.stringify(hist));
+  try{ localStorage.removeItem(QS_KEY); }catch(e){}  // 問題ごとの成績は記録から作り直す
+}
 $("nickSave").onclick = async ()=>{
   const nick = $("nickInput").value.trim().slice(0,16);
   lsSet(LS.nick, nick);
@@ -2249,6 +2258,14 @@ $("nickSave").onclick = async ()=>{
   if(!GAS_URL){ $("nickSave").textContent = "保存済"; setTimeout(()=>{ $("nickSave").textContent = "保存"; }, 1500); return; }
   $("nickSave").textContent = "保存中";
   let r = false;
+  // 同じ名前の記録がほかの端末・ファイルにあれば引き継ぐ
+  try{
+    const c = await api({action:"claim", uid:UID, nick});
+    if(c && c.ok && c.found && c.uid !== UID &&
+       confirm("「" + c.nick + "」の記録（累計 " + c.totalOk + " 問正解・" + c.plays + " 回）が見つかりました。\nこの端末で続きから記録しますか？\n\n※きょうだいなど別の人の名前なら「キャンセル」を押して、ちがう名前にしてください。")){
+      adoptRecord(c);
+    }
+  }catch(e){}
   try{ const d = await api({action:"nick", uid:UID, nick}); r = d && d.ok; if(r) takeRanking(d); }catch(e){}
   $("nickSave").textContent = r ? "保存済" : "失敗";
   drawRanking();

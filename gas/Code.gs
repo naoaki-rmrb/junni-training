@@ -4,6 +4,7 @@
  *   シート「scores」…1人（1端末）1行。ランキングの元データ
  *   シート「log」   …10問ごとの記録を1行ずつ追記（確認用）
  *   シート「answers」…1問ごとの記録（日時・名前・問題・正解・自分の答え・結果・秒数）
+ * 同じニックネームを入れると、別の端末・別のファイルでも記録を引き継げる（action: "claim"）。
  * 不適切なニックネームは、scores シートでその行の nick を消すか、行ごと削除すればよい。
  */
 const SCORES = "scores";
@@ -71,6 +72,29 @@ function ranking_(rows, me){
   return { ranking: shown, myRank: myRank };
 }
 
+// その人の最近30回の記録（1問ごとの結果つき）を log／answers シートから組み立てる
+function history_(uid){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const log = ss.getSheetByName(LOG), ans = ss.getSheetByName(ANSWERS);
+  if(!log || log.getLastRow() < 2) return [];
+  const plays = log.getRange(2, 1, log.getLastRow() - 1, LOG_HEAD.length).getValues()
+    .filter(r => r[1] === uid).slice(-30);
+  const items = {};
+  if(ans && ans.getLastRow() >= 2){
+    ans.getRange(2, 1, ans.getLastRow() - 1, ANS_HEAD.length).getValues().forEach(r => {
+      if(r[8] !== uid || !(r[0] instanceof Date)) return;
+      const k = r[0].getTime();
+      (items[k] = items[k] || []).push({ qs: String(r[3]), cor: String(r[4]), ans: String(r[5]), res: String(r[6]), t: r[7] === "" ? null : Number(r[7]) });
+    });
+  }
+  return plays.reverse().map(r => ({
+    at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]),
+    mode: r[3] === "vocab" ? "vocab" : "sent", ok: Number(r[4]) || 0, n: Number(r[5]) || 0,
+    avg: r[6] === "" ? null : Number(r[6]),
+    items: r[0] instanceof Date ? (items[r[0].getTime()] || []) : []
+  }));
+}
+
 function doGet(e){
   const me = uid_(e && e.parameter && e.parameter.me);
   const r = ranking_(readAll_(sheet_(SCORES, HEAD)), me);
@@ -89,6 +113,16 @@ function doPost(e){
     const rows = readAll_(sh);
     let o = rows.find(x => x.uid === uid);
     const nick = nick_(p.nick);
+
+    if(p.action === "claim"){
+      // ニックネームから記録を探す（同じ名前が複数あれば最後に記録したもの）
+      const want = String(p.nick || "").trim().toLowerCase();
+      const hits = rows.filter(x => want && String(x.nick).trim().toLowerCase() === want)
+        .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+      if(!hits.length) return out_({ ok: true, found: false });
+      const h = hits[0];
+      return out_({ ok: true, found: true, uid: h.uid, nick: String(h.nick), totalOk: Number(h.totalOk) || 0, plays: Number(h.plays) || 0, history: history_(h.uid) });
+    }
 
     if(p.action === "nick"){
       if(o){ sh.getRange(o.row, HEAD.indexOf("nick") + 1).setValue(nick); o.nick = nick.replace(/^'/, ""); }
