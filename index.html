@@ -98,6 +98,9 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tile-edge)}
 .tile.used{visibility:hidden}
 .choice .cmean{display:inline-block;width:100%;font-family:"Zen Maru Gothic",sans-serif;font-size:14px;font-weight:500;color:var(--ink-soft);text-decoration:none;margin-top:2px}
+.choice .csay{pointer-events:auto;position:absolute;right:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;border:1.5px solid var(--line);border-radius:50%;background:var(--paper);cursor:pointer;text-decoration:none}
+#schoices .choice{padding-right:64px}
 .choice.ok .cmean{color:var(--ok);font-weight:700}
 .blank-sp{color:var(--red);font-weight:700;white-space:nowrap}
 #feedback .hl{color:var(--red);font-weight:700}
@@ -1324,9 +1327,15 @@ function pickChoice(btn, i, q){
   chainId++; try{ speechSynthesis.cancel(); }catch(e){}
   const t = (performance.now()-startT)/1000;
   $("timer").textContent = t.toFixed(1);
-  const btns = [...$("schoices").children]; btns.forEach(b=>b.disabled = true);
+  const btns = [...$("schoices").children]; btns.forEach(b=>{ b.style.pointerEvents = "none"; b.onclick = null; });
   // すべての選択肢の横に意味を出す
-  btns.forEach((b,k)=>{ const m = CHOICE_MEAN[q.choices[k]]; if(m){ const sp = document.createElement("span"); sp.className = "cmean"; sp.textContent = m; b.appendChild(sp); } });
+  btns.forEach((b,k)=>{
+    const m = CHOICE_MEAN[q.choices[k]]; if(m){ const sp = document.createElement("span"); sp.className = "cmean"; sp.textContent = m; b.appendChild(sp); }
+    // 選択肢ごとの発音ボタン（答えたあとに表示）
+    const sb = document.createElement("span"); sb.className = "csay"; sb.textContent = "🔈"; sb.setAttribute("role","button"); sb.setAttribute("aria-label", q.choices[k] + " の発音を聞く");
+    sb.onclick = e=>{ e.stopPropagation(); speak(q.choices[k]); };
+    b.appendChild(sb);
+  });
   const ok = i===q.answer;
   results.push({q, ok, t, res: ok ? "正解" : "まちがい", ans: q.choices[i]});
   btns[q.answer].classList.add("ok");
@@ -2547,7 +2556,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004035539";
+const APP_VER = "20261004035815";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
