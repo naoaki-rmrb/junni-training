@@ -710,7 +710,7 @@ const VOCAB = [
 ["名詞","price","価格"],["名詞","product","製品"],["名詞","reason","理由"],["名詞","research","研究"],
 ["名詞","resident","住民"],["名詞","scientist","科学者"],["名詞","sightseeing","観光"],["名詞","skill","技能"],
 ["名詞","society","社会"],["名詞","souvenir","お土産"],["名詞","technology","科学技術"],["名詞","traffic","交通"],
-["名詞","tradition","伝統"],["名詞","trash","ごみ"],["名詞","vehicle","乗り物"],
+["名詞","tradition","伝統"],["名詞","trash","ごみ"],["名詞","vehicle","乗り物"],["名詞","refrigerator","冷蔵庫"],
 ["形容詞・副詞","available","利用できる"],["形容詞・副詞","convenient","便利な"],["形容詞・副詞","dangerous","危険な"],
 ["形容詞・副詞","expensive","高価な"],["形容詞・副詞","familiar","よく知っている"],["形容詞・副詞","healthy","健康的な"],
 ["形容詞・副詞","local","地元の"],["形容詞・副詞","necessary","必要な"],["形容詞・副詞","nervous","緊張した"],
@@ -719,6 +719,8 @@ const VOCAB = [
 ["形容詞・副詞","various","さまざまな"],["形容詞・副詞","especially","特に"],["形容詞・副詞","actually","実は"],
 ["形容詞・副詞","probably","たぶん"],["形容詞・副詞","instead","代わりに"],["形容詞・副詞","finally","ついに"],
 ["形容詞・副詞","abroad","外国へ"],["形容詞・副詞","however","しかしながら"],
+// It is ～ of 人 to …（〜するとは…だ）の形でよく使う、人の性質を表す形容詞
+["性格の形容詞","foolish","愚かな"],["性格の形容詞","wise","賢明な"],["性格の形容詞","polite","礼儀正しい"],["性格の形容詞","rude","失礼な"],["性格の形容詞","kind","親切な"],["性格の形容詞","careless","不注意な"],["性格の形容詞","brave","勇敢な"],["性格の形容詞","generous","気前のよい"],["性格の形容詞","honest","正直な"],["性格の形容詞","selfish","わがままな"],["性格の形容詞","cruel","残酷な"],["性格の形容詞","thoughtful","思いやりのある"],
 ["熟語","take care of","〜の世話をする"],["熟語","look forward to","〜を楽しみに待つ"],["熟語","take part in","〜に参加する"],
 ["熟語","get along with","〜と仲良くやる"],["熟語","give up","あきらめる"],["熟語","put off","延期する"],
 ["熟語","find out","調べてわかる"],["熟語","come up with","〜を思いつく"],["熟語","be proud of","〜を誇りに思う"],
@@ -792,7 +794,7 @@ function loadV(){
   const q = round[qi];
   vlocked = false;
   $("vnum").textContent = qi+1;
-  $("vpos").textContent = q.pos;
+  $("vpos").textContent = q.pos + (q.pos==="性格の形容詞" ? "｜It is ～ of 人 to …（〜するとは…だ）" : "");
   $("vfeedback").innerHTML = "";
   const e2j = vdir==="e2j";
   const qEl = $("vq");
