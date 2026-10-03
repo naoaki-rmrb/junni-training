@@ -1973,7 +1973,7 @@ const VPOS = [...new Set(["すべて", "動詞", "名詞", "形容詞・副詞",
 const VDIR = [["e2j","英語 → 日本語"],["j2e","日本語 → 英語"]];
 
 /* speech: the browser's built-in voice, no network needed */
-let enVoice = null, jaVoice = null;
+let enVoice = null, jaVoice = null, enKey = "", jaKey = "";
 // 声の良さの点数：プレミアム＞拡張＞よく知られた自然な声＞その他。ふざけた声（Novelty）は除く
 const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i;
 function voiceScore(v, natives){
@@ -1986,12 +1986,13 @@ function voiceScore(v, natives){
 }
 function bestVoice(langRe, prefRe, natives, saved){
   const vs = speechSynthesis.getVoices().filter(v=>langRe.test(v.lang) && !NOVELTY.test(v.name));
-  if(saved){ const s = vs.find(v=>v.voiceURI===saved); if(s) return s; }
-  return vs.map(v=>({v, sc: voiceScore(v, natives) + (prefRe.test(v.lang) ? 10 : 0)})).sort((a,b)=>b.sc-a.sc).map(x=>x.v)[0] || null;
+  if(saved){ const s = vs.find(v=>voiceKey(v, vs)===saved) || vs.find(v=>v.voiceURI===saved); if(s){ bestVoice.key = voiceKey(s, vs); return s; } }
+  const r = vs.map(v=>({v, sc: voiceScore(v, natives) + (prefRe.test(v.lang) ? 10 : 0)})).sort((a,b)=>b.sc-a.sc).map(x=>x.v)[0] || null;
+  bestVoice.key = r ? voiceKey(r, vs) : ""; return r;
 }
 function pickVoice(){
   if(!("speechSynthesis" in window)) return;
-  enVoice = bestVoice(/^en[-_]/i, /en[-_]US/i, /Ava|Zoe|Samantha|Allison|Evan|Nathan|Joelle|Google US|Aria|Jenny|Guy/i, lsGet("jt-voice-en"));
+  enVoice = bestVoice(/^en[-_]/i, /en[-_]US/i, /Ava|Zoe|Samantha|Allison|Evan|Nathan|Joelle|Google US|Aria|Jenny|Guy/i, lsGet("jt-voice-en")); enKey = bestVoice.key;
   renderVoicePick();
 }
 if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
@@ -2011,7 +2012,7 @@ function speak(text){
 function pickJaVoice(){
   if(!("speechSynthesis" in window)) return;
   const vs = speechSynthesis.getVoices().filter(v=>/^ja[-_]/i.test(v.lang));
-  jaVoice = bestVoice(/^ja[-_]/i, /ja/i, /Kyoko|O-ren|Otoya|Hattori|Google|Nanami|Keita|キョウコ|オーレン|オトヤ|ハットリ/i, lsGet("jt-voice-ja"));
+  jaVoice = bestVoice(/^ja[-_]/i, /ja/i, /Kyoko|O-ren|Otoya|Hattori|Google|Nanami|Keita|キョウコ|オーレン|オトヤ|ハットリ/i, lsGet("jt-voice-ja")); jaKey = bestVoice.key;
   renderVoicePick();
 }
 if("speechSynthesis" in window){ pickJaVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", pickJaVoice); }
@@ -2023,15 +2024,26 @@ function renderVoicePick(){
     const vs = speechSynthesis.getVoices().filter(v=>langRe.test(v.lang) && !NOVELTY.test(v.name))
       .sort((a,b)=>voiceScore(b,natives)-voiceScore(a,natives));
     sel.innerHTML = "";
-    vs.forEach(v=>{ const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = voiceLabel(v) + "（" + v.lang + "）"; if(cur && v.voiceURI===cur.voiceURI) o.selected = true; sel.appendChild(o); });
+    const curKey = cur;
+    // 同じ名前が何個も来る端末（iPhone の Safari）では ①②③ と番号を付けて、試して選べるようにする
+    const cnt = {}, seen = {}; vs.forEach(v=>{ const k = voiceLabel(v)+v.lang; cnt[k] = (cnt[k]||0)+1; });
+    vs.forEach(v=>{ const o = document.createElement("option"); o.value = voiceKey(v, vs); const k = voiceLabel(v)+v.lang; seen[k] = (seen[k]||0)+1;
+      o.textContent = voiceLabel(v) + (cnt[k]>1 ? " " + "①②③④⑤⑥⑦⑧⑨⑩"[seen[k]-1] : "") + "（" + v.lang + "）"; if(cur && o.value===curKey) o.selected = true; sel.appendChild(o); });
     if(!vs.length){ const o = document.createElement("option"); o.textContent = "この端末に声がありません"; sel.appendChild(o); }
   };
-  fill("voiceEn", /^en[-_]/i, /Ava|Zoe|Samantha|Allison|Evan|Nathan|Joelle|Google US|Aria|Jenny|Guy/i, enVoice);
-  fill("voiceJa", /^ja[-_]/i, /Kyoko|O-ren|Otoya|Hattori|Google|Nanami|Keita|キョウコ|オーレン|オトヤ|ハットリ/i, jaVoice);
+  fill("voiceEn", /^en[-_]/i, /Ava|Zoe|Samantha|Allison|Evan|Nathan|Joelle|Google US|Aria|Jenny|Guy/i, enKey);
+  fill("voiceJa", /^ja[-_]/i, /Kyoko|O-ren|Otoya|Hattori|Google|Nanami|Keita|キョウコ|オーレン|オトヤ|ハットリ/i, jaKey);
   // しらべる用：ブラウザから受け取った声の数
   const all = speechSynthesis.getVoices();
   const n = re=>all.filter(v=>re.test(v.lang)).length;
   if($("voiceDiag")) $("voiceDiag").textContent = "このブラウザが使える声：全部で" + all.length + "（英語" + n(/^en[-_]/i) + "・日本語" + n(/^ja[-_]/i) + "）";
+}
+// 声の見分け用キー。iPhone の Safari は同じ voiceURI を何個も返すことがあるので「何番目か」も付ける
+function voiceKey(v, vs){
+  const same = vs.filter(x=>x.voiceURI===v.voiceURI && x.lang===v.lang);
+  let i = same.indexOf(v);
+  if(i<0) i = same.findIndex(x=>x.name===v.name && x.localService===v.localService);
+  return v.voiceURI + "#" + Math.max(i,0);
 }
 // 名前に「拡張」「プレミアム」が出ない端末でも、voiceURI から見分けて付ける
 function voiceLabel(v){
@@ -2613,7 +2625,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004084529";
+const APP_VER = "20261004084740";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
