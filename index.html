@@ -847,7 +847,7 @@ renderVChips();
    ログインはないので、端末ごとにランダムなIDを発行して localStorage に保存し、
    ニックネームと点数だけを送る（本名・メールアドレスは扱わない）。
    自分の最近の記録はこの端末の localStorage に残す。 */
-const GAS_URL = "https://script.google.com/macros/s/AKfycbywIZ5HwToHTHi_jy2hAEd_Gyh1-KKemSk4WLV0Mb-_XgGw9ORNiZ4nVQJSDCcguu9I/exec";  // Apps Script のウェブアプリのURL
+const GAS_URL = "https://script.google.com/macros/s/AKfycbzv6PpbHZNKuAvzZ2VLn1xYn8kOLqEwQDpH8AVMnxnufuznISw_9BJVDZqS7dDxyEHU/exec";  // Apps Script のウェブアプリのURL
 const LS = { uid:"jt-uid", nick:"jt-nick", hist:"jt-history" };
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
