@@ -77,6 +77,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 /* game */
 .bar{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--ink-soft);margin-bottom:18px}
 .bar b{color:var(--ink);font-size:18px}
+.bar .quit{padding:6px 10px;font-size:13px}
 .timer{font-variant-numeric:tabular-nums}
 .prompt{font-size:26px;font-weight:700;line-height:1.45;margin:6px 0 4px;min-height:2.9em}
 .cat{font-size:13px;color:var(--ink-soft);margin-bottom:18px}
@@ -268,6 +269,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <span>問題 <b id="qnum">1</b> / <span id="qtotal">10</span></span>
     <span class="timer"><b id="timer">0.0</b> 秒</span>
     <span>正解 <b id="okCount">0</b></span>
+    <button class="btn ghost small quit" aria-label="やめて問題選択にもどる">やめる</button>
     <button class="btn ghost small" id="soundBtn" style="padding:6px 10px" aria-label="音のオンオフ">🔊</button>
   </div>
   <div class="prompt" id="prompt"></div>
@@ -287,6 +289,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <span>問題 <b id="vnum">1</b> / <span id="vtotal">10</span></span>
     <span class="timer"><b id="vtimer">0.0</b> 秒</span>
     <span>正解 <b id="vok">0</b></span>
+    <button class="btn ghost small quit" aria-label="やめて問題選択にもどる">やめる</button>
     <button class="btn ghost small" id="soundBtn2" style="padding:6px 10px" aria-label="音のオンオフ">🔊</button>
   </div>
   <div class="cat" id="vpos"></div>
@@ -1403,6 +1406,14 @@ $("againBtn").onclick = ()=> mode==="vocab" ? nextVocab() : nextRound();
 $("homeBtn").onclick = ()=>{renderChips(); show("startScreen");};
 $("clearBtn").onclick = ()=>{ if(locked) return; tiles.forEach(t=>t.used=false); placed=[]; render(); };
 $("hintBtn").onclick = hint;
+// 10問の途中でやめて、問題選択にもどる（この回は記録しない）
+document.querySelectorAll(".quit").forEach(b=>b.onclick = ()=>{
+  if(results.length && !confirm("途中でやめて、問題選択にもどりますか？\n（この回の成績は記録されません）")) return;
+  clearInterval(timerId); clearInterval(vTimer);
+  try{ speechSynthesis.cancel(); }catch(e){}
+  locked = true; vlocked = true;
+  $("homeBtn").onclick();
+});
 $("okBtn").onclick = ()=>{ if(placed.length < words.length){ $("feedback").textContent = "カードをすべて並べてください"; return; } tryCheck(); };
 renderChips();
 
