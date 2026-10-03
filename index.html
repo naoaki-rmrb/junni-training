@@ -1329,6 +1329,25 @@ function speak(text){
   }catch(e){}
 }
 
+// 日本語の読み上げ（日本語→英語の問題文用）。〜・A・B などの記号は読まない
+let jaVoice = null;
+function pickJaVoice(){
+  if(!("speechSynthesis" in window)) return;
+  const vs = speechSynthesis.getVoices().filter(v=>/^ja[-_]/i.test(v.lang));
+  jaVoice = vs.find(v=>/Kyoko|Google|O-ren|Otoya/i.test(v.name)) || vs[0] || null;
+}
+if("speechSynthesis" in window){ pickJaVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", pickJaVoice); }
+function speakJa(text){
+  if(!("speechSynthesis" in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const t = text.replace(/[〜～]/g,"なになに").replace(/（[^）]*）/g,"").replace(/[()]/g,"");
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "ja-JP"; u.rate = 1.0; if(!jaVoice) pickJaVoice(); if(jaVoice) u.voice = jaVoice;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
 function chipRow(boxId, items, current, onPick){
   const box = $(boxId); box.innerHTML = "";
   items.forEach(([val,label])=>{
@@ -1401,7 +1420,7 @@ function loadV(){
   const qEl = $("vq");
   qEl.className = e2j ? "big en" : "bigja";
   qEl.textContent = e2j ? q.en : q.ja;
-  $("speakBtn").classList.toggle("hidden", !e2j);
+  $("speakBtn").setAttribute("aria-label", e2j ? "発音を聞く" : "日本語を聞く");
   // 3 distractors: same part of speech first, different meaning and spelling
   const pool = shuffle(VOCAB.filter(v=>v.en!==q.en && v.ja!==q.ja && !(q.syn && v.syn===q.syn) && !similarJa(v.ja, q.ja)));
   const same = pool.filter(v=>v.pos===q.pos), other = pool.filter(v=>v.pos!==q.pos);
@@ -1426,7 +1445,7 @@ function loadV(){
   startT = performance.now();
   clearInterval(vTimer);
   vTimer = setInterval(()=>{$("vtimer").textContent = ((performance.now()-startT)/1000).toFixed(1);},100);
-  if(e2j && soundOn) speak(q.en);
+  if(soundOn){ if(e2j) speak(q.en); else speakJa(q.ja); }
 }
 
 function pickV(btn, o, q){
@@ -1491,7 +1510,7 @@ function dictCard(q){
 $("tabSent").onclick = ()=>setTab("sent");
 $("tabVocab").onclick = ()=>setTab("vocab");
 $("vStartBtn").onclick = ()=>{ ac(); nextVocab(); };
-$("speakBtn").onclick = ()=>speak(round[qi].en);
+$("speakBtn").onclick = ()=> vdir==="e2j" ? speak(round[qi].en) : speakJa(round[qi].ja);
 const _home = $("homeBtn").onclick;
 $("homeBtn").onclick = ()=>{ renderChips(); renderVChips(); setTab(mode); show("startScreen"); };
 $("tabRank").onclick = ()=>setTab("rank");
