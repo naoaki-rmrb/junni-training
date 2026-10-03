@@ -3,12 +3,17 @@
  * このスクリプトを紐づけたスプレッドシートに、成績を保存する。
  *   シート「scores」…1人（1端末）1行。ランキングの元データ
  *   シート「log」   …10問ごとの記録を1行ずつ追記（確認用）
+ *   シート「answers」…1問ごとの記録（日時・名前・問題・正解・自分の答え・結果・秒数）
  * 不適切なニックネームは、scores シートでその行の nick を消すか、行ごと削除すればよい。
  */
 const SCORES = "scores";
 const LOG = "log";
 const HEAD = ["uid","nick","totalOk","plays","sentPlays","sentOk","sentQ","sentBest","vocabPlays","vocabOk","vocabQ","vocabBest","updatedAt"];
 const LOG_HEAD = ["at","uid","nick","mode","ok","n","avg"];
+const ANSWERS = "answers";
+const ANS_HEAD = ["日時","名前","モード","問題","正解","自分の答え","結果","秒数","uid"];
+const RESULTS = ["正解","ヒントで正解","まちがい"];
+const DATE_FMT = "yyyy/MM/dd HH:mm";
 const TOP = 50;
 
 function sheet_(name, head){
@@ -25,6 +30,13 @@ function uid_(v){ const s = String(v || ""); return /^[A-Za-z0-9-]{8,64}$/.test(
 // 制御文字を除いて16字まで。= + - @ で始まる名前は数式扱いされないよう ' を付ける
 function nick_(v){
   let s = String(v || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 16);
+  if(/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
+
+// 文字列を安全にシートへ（長さ制限・数式扱い防止）
+function text_(v, max){
+  let s = String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max || 200);
   if(/^[=+\-@]/.test(s)) s = "'" + s;
   return s;
 }
@@ -104,7 +116,24 @@ function doPost(e){
     o.updatedAt = new Date();
     sh.getRange(o.row, 1, 1, HEAD.length).setValues([HEAD.map(h => o[h] === undefined ? "" : o[h])]);
     o.nick = String(o.nick).replace(/^'/, "");
-    sheet_(LOG, LOG_HEAD).appendRow([new Date(), uid, nick, mode, ok, n, avg == null ? "" : avg]);
+    const now = new Date();
+    const log = sheet_(LOG, LOG_HEAD);
+    log.appendRow([now, uid, nick, mode, ok, n, avg == null ? "" : avg]);
+    log.getRange(log.getLastRow(), 1).setNumberFormat(DATE_FMT);
+    // 1問ごとの記録
+    const items = Array.isArray(p.items) ? p.items.slice(0, 50) : [];
+    if(items.length){
+      const name = o.nick || "名無し";
+      const modeJa = mode === "vocab" ? "単語" : "並べかえ";
+      const ans = sheet_(ANSWERS, ANS_HEAD);
+      const start = ans.getLastRow() + 1;
+      ans.getRange(start, 1, items.length, ANS_HEAD.length).setValues(items.map(it => [
+        now, text_(name, 20), modeJa, text_(it && it.qs), text_(it && it.cor), text_(it && it.ans),
+        RESULTS.indexOf(it && it.res) >= 0 ? it.res : "まちがい",
+        isFinite(Number(it && it.t)) ? Math.round(Number(it.t) * 10) / 10 : "", uid
+      ]));
+      ans.getRange(start, 1, items.length, 1).setNumberFormat(DATE_FMT);
+    }
     return out_(Object.assign({ ok: true, totalOk: o.totalOk }, ranking_(rows, uid)));
   }finally{
     lock.releaseLock();

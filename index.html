@@ -115,7 +115,19 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .nickrow{display:flex;gap:8px;margin:0 0 22px}
 .nickrow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink)}
 .hist{list-style:none;padding:0;margin:0 0 10px;font-size:14px}
-.hist li{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;border-bottom:1px dotted var(--line)}
+.hist li{padding:7px 2px;border-bottom:1px dotted var(--line)}
+.hist summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}
+.hist summary::-webkit-details-marker{display:none}
+.hist summary::after{content:"▼";font-size:10px;color:var(--ink-soft);align-self:center}
+.hist details[open] summary::after{content:"▲"}
+.hist .items{list-style:none;padding:6px 0 2px;margin:0}
+.hist .items li{display:grid;grid-template-columns:1.6em 1fr;gap:2px 6px;padding:5px 0;border-bottom:0}
+.hist .mk{font-weight:700;text-align:center}
+.hist .mk.o{color:var(--ok)} .hist .mk.x{color:var(--red)} .hist .mk.h{color:var(--orange)}
+.hist .iq{font-size:13px;color:var(--ink-soft)}
+.hist .ia{grid-column:2;font-size:13px}
+.hist .ia .yours{display:block;color:var(--red)}
+.hist .ia .yours:empty{display:none}
 .recmsg{font-size:14px;color:var(--ink-soft);margin:-10px 0 20px;min-height:1.3em}
 .vword{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 6px;min-height:72px}
 .vword .big{font-size:42px;line-height:1.1;word-break:break-word}
@@ -162,7 +174,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     </div>
     <p class="label">ランキング（累計正解数）</p>
     <ul class="rank" id="rankList"></ul>
-    <p class="label" id="histLabel">自分の最近の記録（この端末）</p>
+    <p class="label" id="histLabel">自分の学習の記録（この端末・最近30回。タップで1問ずつの結果）</p>
     <ul class="hist" id="histList"></ul>
   </div>
   <div id="vocabPanel" class="hidden">
@@ -560,7 +572,7 @@ function check(){
   const answer = placed.map(id=>tileById(id).w).join(" ");
   if(answer === words.join(" ")){
     const ok = !hinted;
-    results.push({q, ok, t});
+    results.push({q, ok, t, res: ok ? "正解" : "ヒントで正解", ans:answer});
     $("okCount").textContent = results.filter(r=>r.ok).length;
     const svg = '<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" transform="rotate(-80 50 50)"/></svg>';
     const first = $("answer").querySelector(".tile");
@@ -570,7 +582,7 @@ function check(){
     $("feedback").innerHTML = ok ? '<span class="right">正解</span>' : '正解（ヒントあり）';
     setTimeout(advance, 900);
   }else{
-    results.push({q, ok:false, t});
+    results.push({q, ok:false, t, res:"まちがい", ans:answer});
     play("wrong");
     const a = $("answer"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
     $("feedback").innerHTML = '<div>正しくは</div><div class="en wrongline" style="font-size:26px">'+q.en+'</div>';
@@ -777,7 +789,7 @@ function pickV(btn, o, q){
   const btns = [...$("choices").children];
   btns.forEach(b=>b.disabled = true);
   const ok = o.en===q.en;
-  results.push({q, ok, t});
+  results.push({q, ok, t, res: ok ? "正解" : "まちがい", dir:vdir, ans: vdir==="e2j" ? o.ja : o.en});
   const correctBtn = btns.find(b=>b.textContent === (vdir==="e2j" ? q.ja : q.en));
   correctBtn.classList.add("ok");
   if(ok){
@@ -828,7 +840,7 @@ if(!UID){
 let rankRows = [], rankLoaded = false, rankErr = false;
 
 function setRecStatus(text){ $("recStatus").textContent = text; }
-const fmtDate = iso => { const d = new Date(iso); return (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
+const fmtDate = iso => { const d = new Date(iso); return (d.getMonth()+1) + "月" + d.getDate() + "日 " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
 function myHistory(){ try{ return JSON.parse(lsGet(LS.hist) || "[]"); }catch(e){ return []; } }
 
 // GET はランキング取得、POST は記録。POST は text/plain で送ると事前確認（CORS preflight）が起きない
@@ -885,24 +897,56 @@ function drawRanking(){
   const hist = myHistory();
   const hl = $("histList"); hl.innerHTML = "";
   $("histLabel").classList.toggle("hidden", !hist.length);
-  hist.slice(0,10).forEach(h=>{
+  hist.forEach(h=>{
+    // 1回分（10問）を1行で表示し、タップで1問ごとの ○×（正解／ヒントで正解／まちがい）を開く
     const li = document.createElement("li");
+    const det = document.createElement("details"), sum = document.createElement("summary");
     const a = document.createElement("span"), b = document.createElement("span");
     a.textContent = fmtDate(h.at) + "　" + (h.mode==="vocab" ? "単語" : "並べかえ");
     b.textContent = h.ok + " / " + h.n + (h.avg ? "　平均" + h.avg.toFixed(1) + "秒" : "");
-    li.append(a,b); hl.appendChild(li);
+    sum.append(a,b); det.appendChild(sum);
+    const items = document.createElement("ul"); items.className = "items";
+    (h.items||[]).forEach(it=>{
+      const r = document.createElement("li");
+      r.innerHTML = '<span class="mk"></span><span class="iq"></span><span class="ia"><span class="en"></span><span class="yours"></span></span>';
+      const mk = r.querySelector(".mk");
+      mk.textContent = it.res==="正解" ? "○" : it.res==="ヒントで正解" ? "△" : "×";
+      mk.classList.add(it.res==="正解" ? "o" : it.res==="ヒントで正解" ? "h" : "x");
+      r.querySelector(".iq").textContent = it.qs;
+      r.querySelector(".ia .en").textContent = it.cor;
+      if(it.res==="まちがい" && it.ans) r.querySelector(".yours").textContent = "あなたの答え：" + it.ans;
+      items.appendChild(r);
+    });
+    if(!(h.items||[]).length){ const r = document.createElement("li"); r.textContent = "（この回はくわしい記録がありません）"; r.style.display = "block"; items.appendChild(r); }
+    det.appendChild(items); li.appendChild(det); hl.appendChild(li);
   });
+}
+
+// "where was it held ?" -> "Where was it held?"
+function sentenceText(s){
+  s = String(s || "").replace(/ ([?.!])$/, "$1");
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 async function saveRecord(ok, n, avg){
   const msg = $("recMsg");
   const m = mode === "vocab" ? "vocab" : "sent";
   const a = avg != null ? Math.round(avg*10)/10 : null;
-  lsSet(LS.hist, JSON.stringify([{at:new Date().toISOString(), mode:m, ok, n, avg:a}].concat(myHistory()).slice(0,30)));
+  const items = results.map(r=>{
+    const e2j = r.dir === "e2j";
+    return {
+      qs: m === "vocab" ? (e2j ? r.q.en : r.q.ja) : r.q.ja,   // 出題
+      cor: m === "vocab" ? (e2j ? r.q.ja : r.q.en) : r.q.en,  // 正解
+      ans: m === "vocab" ? r.ans : sentenceText(r.ans),       // 自分の答え
+      res: r.res, t: Math.round(r.t*10)/10
+    };
+  });
+  const at = new Date().toISOString();
+  lsSet(LS.hist, JSON.stringify([{at, mode:m, ok, n, avg:a, items}].concat(myHistory()).slice(0,30)));
   if(!GAS_URL){ msg.textContent = "この端末に記録しました。"; return; }
   msg.textContent = "成績を記録中…";
   try{
-    const d = await api({action:"score", uid:UID, nick:lsGet(LS.nick) || "", mode:m, ok, n, avg:a});
+    const d = await api({action:"score", uid:UID, nick:lsGet(LS.nick) || "", mode:m, ok, n, avg:a, items});
     if(!d || !d.ok) throw new Error(d && d.error);
     takeRanking(d);
     msg.textContent = "記録しました。累計 " + d.totalOk + " 問正解" + (d.myRank ? "（ランキング " + d.myRank + " 位）" : "");
