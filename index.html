@@ -370,6 +370,22 @@ const DATA = [
 ["原形不定詞","私は誰かが私の名前を呼ぶのを聞いた。","I heard someone call my name.","hear＋人＋原形（〜するのを聞く）"],
 ["原形不定詞","私たちは子どもたちがサッカーをするのを見た。","We watched the children play soccer.","watch＋人＋原形（〜するのを見る）"],
 ["原形不定詞","私は地面がゆれるのを感じた。","I felt the ground shake.","feel＋物＋原形（〜するのを感じる）"],
+["Would you mind ～?","窓を開けていただけますか？","Would you mind opening the window?","Would you mind ～ing?（〜していただけますか）"],
+["Would you mind ～?","もう一度言っていただけますか？","Would you mind saying that again?","Would you mind ～ing?（〜していただけますか）"],
+["Would you mind ～?","私たちの写真を撮っていただけますか？","Would you mind taking a picture of us?","Would you mind ～ing?（〜していただけますか）"],
+["Would you mind ～?","少し待っていただけますか？","Would you mind waiting a moment?","Would you mind ～ing?（〜していただけますか）"],
+["Would you mind ～?","宿題を手伝っていただけますか？","Would you mind helping me with my homework?","Would you mind ～ing?（〜していただけますか）"],
+["Would you mind ～?","音楽の音を小さくしていただけますか？","Would you mind turning down the music?","Would you mind ～ing?（〜していただけますか）","Would you mind turning the music down?"],
+["Would you mind ～?","ここに座ってもいいですか？","Do you mind if I sit here?","Do you mind if I ～?（〜してもいいですか）"],
+["Would you mind ～?","窓を閉めてもいいですか？","Would you mind if I closed the window?","Would you mind if I ～（過去形）?（〜してもいいですか）"],
+["Would you mind ～?","（答え）ええ、いいですよ。","Not at all.","答え方：mind は「いやだと思う」なので、OKのときは Not at all."],
+["Would you mind ～?","（答え）もちろん、いいですよ。","Of course not.","答え方：OKのときは not を使う"],
+["make up one's mind","私は留学すると決心した。","I made up my mind to study abroad.","make up one's mind（決心する）","I made my mind up to study abroad."],
+["make up one's mind","彼は医者になると決心した。","He made up his mind to become a doctor.","make up one's mind（決心する）","He made his mind up to become a doctor."],
+["make up one's mind","彼女はまだ決心していない。","She hasn't made up her mind yet.","make up one's mind（決心する）","She hasn't made her mind up yet."],
+["make up one's mind","もう決心した？","Have you made up your mind?","make up one's mind（決心する）","Have you made your mind up?"],
+["make up one's mind","私は毎日英語を勉強すると決心した。","I made up my mind to study English every day.","make up one's mind（決心する）","I made my mind up to study English every day."],
+["make up one's mind","私たちは新しい家を買うことに決めた。","We made up our minds to buy a new house.","make up one's mind（決心する）。主語が複数なら minds","We made our minds up to buy a new house."],
 ["メール返信の型","それはすてきなイベントですね！","That sounds like a great event!","感想"],
 ["メール返信の型","誰が主催したのですか？","Who organized it?","質問1"],
 ["メール返信の型","それから、どのくらいの頻度で開催されていますか？","Also, how often is it held?","質問2"],
@@ -379,7 +395,7 @@ const DATA = [
 ["メール返信の型","ところで、あなたのイベントはすてきですね！","By the way, your event sounds great!","話題の切りかえ"],
 ["メール返信の型","何か持っていく必要はありましたか？","Did you need to bring anything?","質問"],
 ["メール返信の型","参加するのは無料でしたか？","Was it free to join?","質問"]
-].map(([cat,ja,en,role])=>({cat,ja,en,role}));
+].map(([cat,ja,en,role,alt])=>({cat,ja,en,role,alt}));  // alt：別の正しい語順（| 区切り）
 const EMAIL = "メール返信の型";
 
 const $ = id => document.getElementById(id);
@@ -515,7 +531,7 @@ function soundTest(){
 }
 function renderSoundBtn(){ ["soundBtn","soundBtn2"].forEach(id=>{ const b=$(id); if(b) b.textContent = soundOn ? "🔊" : "🔇"; }); }
 const GRAMMAR = "原形不定詞";
-const CATS = [...new Set(["すべて", EMAIL, GRAMMAR, ...DATA.map(d=>d.cat)])];
+const CATS = [...new Set(["すべて", EMAIL, GRAMMAR, "Would you mind ～?", "make up one's mind", ...DATA.map(d=>d.cat)])];
 let cat = "すべて";
 let round = [], qi = 0, tiles = [], placed = [], words = [];
 let startT = 0, timerId = null, locked = false, hinted = false;
@@ -554,13 +570,21 @@ function nextRound(list){
   loadQ();
 }
 
+// 英文をカードの単語に分ける。文末記号は独立したカード
+function toWords(en){
+  const endP = /[?.!]$/.test(en) ? en.slice(-1) : "";
+  const w = (endP ? en.slice(0,-1) : en).split(" ");
+  if(endP) w.push(endP);
+  // lowercase the first word so its capital letter does not give away the start ("I" stays as is)
+  if(w[0] !== "I") w[0] = w[0].charAt(0).toLowerCase() + w[0].slice(1);
+  return w;
+}
+let alts = [];
+
 function loadQ(){
   const q = round[qi];
-  const endP = /[?.!]$/.test(q.en) ? q.en.slice(-1) : "";
-  words = (endP ? q.en.slice(0,-1) : q.en).split(" ");
-  if(endP) words.push(endP);
-  // lowercase the first word so its capital letter does not give away the start ("I" stays as is)
-  if(words[0] !== "I") words[0] = words[0].charAt(0).toLowerCase() + words[0].slice(1);
+  words = toWords(q.en);
+  alts = (q.alt || "").split("|").filter(Boolean).map(a=>toWords(a).join(" "));
   tiles = words.map((w,i)=>({id:i,w,used:false}));
   let order;
   do{ order = shuffle(tiles); } while(words.length>1 && order.map(t=>t.w).join(" ")===words.join(" "));
@@ -606,7 +630,7 @@ function check(){
   $("timer").textContent = t.toFixed(1);
   const q = round[qi];
   const answer = placed.map(id=>tileById(id).w).join(" ");
-  if(answer === words.join(" ")){
+  if(answer === words.join(" ") || alts.includes(answer)){
     const ok = !hinted;
     results.push({q, ok, t, res: ok ? "正解" : "ヒントで正解", ans:answer});
     $("okCount").textContent = results.filter(r=>r.ok).length;
@@ -692,7 +716,7 @@ const VOCAB = [
 ["動詞","achieve","達成する"],["動詞","allow","許す"],["動詞","announce","発表する"],["動詞","apply","申し込む"],
 ["動詞","arrange","手配する"],["動詞","avoid","避ける"],["動詞","borrow","借りる"],["動詞","lend","貸す"],
 ["動詞","celebrate","祝う"],["動詞","collect","集める"],["動詞","compare","比べる"],["動詞","complain","不満を言う"],
-["動詞","continue","続ける"],["動詞","decide","決める"],["動詞","deliver","配達する"],["動詞","describe","描写する"],
+["動詞","continue","続ける"],["動詞","decide","決める","decide"],["動詞","deliver","配達する"],["動詞","describe","描写する"],
 ["動詞","explain","説明する"],["動詞","develop","発達させる"],["動詞","disappear","消える"],["動詞","discover","発見する"],
 ["動詞","encourage","励ます"],["動詞","feed","えさをやる"],["動詞","graduate","卒業する"],["動詞","improve","改善する"],
 ["動詞","include","含む"],["動詞","increase","増える"],["動詞","introduce","紹介する"],["動詞","invent","発明する"],
@@ -723,7 +747,7 @@ const VOCAB = [
 ["性格の形容詞","foolish","愚かな"],["性格の形容詞","wise","賢明な"],["性格の形容詞","polite","礼儀正しい"],["性格の形容詞","rude","失礼な"],["性格の形容詞","kind","親切な"],["性格の形容詞","careless","不注意な"],["性格の形容詞","brave","勇敢な"],["性格の形容詞","generous","気前のよい"],["性格の形容詞","honest","正直な"],["性格の形容詞","selfish","わがままな"],["性格の形容詞","cruel","残酷な"],["性格の形容詞","thoughtful","思いやりのある"],
 // 独立不定詞：文の頭などに置いて文全体にかかる決まった言い方。4つ目の値が同じものは意味が近いので、4択に一緒に出さない
 ["独立不定詞","to be honest","正直に言うと","honest"],["独立不定詞","to be frank with you","率直に言うと","honest"],["独立不定詞","to tell the truth","実を言うと","honest"],["独立不定詞","to begin with","まず第一に"],["独立不定詞","needless to say","言うまでもなく"],["独立不定詞","so to speak","いわば"],["独立不定詞","to make matters worse","さらに悪いことに"],
-["熟語","take care of","〜の世話をする"],["熟語","look forward to","〜を楽しみに待つ"],["熟語","take part in","〜に参加する"],
+["熟語","make up one's mind","決心する","decide"],["熟語","take care of","〜の世話をする"],["熟語","look forward to","〜を楽しみに待つ"],["熟語","take part in","〜に参加する"],
 ["熟語","get along with","〜と仲良くやる"],["熟語","give up","あきらめる"],["熟語","put off","延期する"],
 ["熟語","find out","調べてわかる"],["熟語","come up with","〜を思いつく"],["熟語","be proud of","〜を誇りに思う"],
 ["熟語","such as","〜のような"],["熟語","according to","〜によると"],["熟語","instead of","〜の代わりに"],
