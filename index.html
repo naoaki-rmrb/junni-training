@@ -1215,6 +1215,7 @@ function loadQ(){
   $("okBtn").classList.toggle("hidden", blankIdx < 0);
   $("qnum").textContent = qi+1;
   $("prompt").textContent = q.ja;
+  if(soundOn) speakSeq(splitJaEn(q.ja));
   $("cat").textContent = q.role ? q.cat + "｜" + q.role : q.cat;
   $("feedback").innerHTML = "";
   render();
@@ -1300,7 +1301,12 @@ function check(){
     $("answer").insertAdjacentHTML("beforeend", svg);
     play(ok ? "correct" : "hintOk");
     $("feedback").innerHTML = ok ? '<span class="right">正解</span>' : '正解（ヒントあり）';
-    setTimeout(advance, 900);
+    // ピンポンのあとに正解文を読み上げ、読み終わったら次の問題へ
+    const myQi = qi;
+    const go = ()=>{ if(qi===myQi && locked) advance(); };
+    if(soundOn && "speechSynthesis" in window){
+      setTimeout(()=>speakSeq([{text:q.en, lang:"en"}], ()=>setTimeout(go, 400)), 700);
+    }else setTimeout(go, 900);
   }else{
     results.push({q, ok:false, t, res:"まちがい", ans:answer});
     play("wrong");
@@ -1839,6 +1845,40 @@ function speakJa(text){
     u.lang = "ja-JP"; u.rate = 1.0; if(!jaVoice) pickJaVoice(); if(jaVoice) u.voice = jaVoice;
     speechSynthesis.speak(u);
   }catch(e){}
+}
+
+// 日本語と英語がまざった文を順に読み上げる。全部読み終わったら onend
+function speakSeq(parts, onend){
+  let done = false;
+  const finish = ()=>{ if(done) return; done = true; if(onend) onend(); };
+  if(!("speechSynthesis" in window) || !parts.length){ finish(); return; }
+  try{
+    speechSynthesis.cancel();
+    if(!jaVoice) pickJaVoice();
+    parts.forEach((pt,i)=>{
+      const u = new SpeechSynthesisUtterance(pt.text);
+      if(pt.lang==="en"){ u.lang = "en-US"; u.rate = 0.9; if(enVoice) u.voice = enVoice; }
+      else { u.lang = "ja-JP"; u.rate = 1.0; if(jaVoice) u.voice = jaVoice; }
+      if(i===parts.length-1){ u.onend = finish; u.onerror = finish; }
+      speechSynthesis.speak(u);
+    });
+    // 読み上げが終わった合図が来ない端末への保険
+    const len = parts.reduce((a,pt)=>a+pt.text.length,0);
+    setTimeout(finish, 2500 + len*120);
+  }catch(e){ finish(); }
+}
+// 出題文（例：「（同じ意味に）How many …?」）を日本語の部分と英語の部分に分ける
+function splitJaEn(text){
+  const t = text.replace(/[〜～]/g,"なになに").replace(/[□]/g,"");
+  const parts = [];
+  t.split(/([A-Za-z][A-Za-z0-9 ,.'’"?!;:\-]*)/).forEach(seg=>{
+    if(!seg || !seg.trim()) return;
+    const en = /^[A-Za-z]/.test(seg);
+    const clean = en ? seg.trim() : seg.replace(/[（）()]/g," ").trim();
+    if(!clean.replace(/[、。．・—\s]/g,"")) return;
+    parts.push({text:clean, lang: en ? "en" : "ja"});
+  });
+  return parts;
 }
 
 function chipRow(boxId, items, current, onPick){
