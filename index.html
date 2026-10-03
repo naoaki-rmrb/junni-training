@@ -147,6 +147,9 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .rank .sub{grid-column:2 / 4;font-size:13px;color:var(--ink-soft)}
 .note{font-size:14px;line-height:1.7;color:var(--ink-soft);background:var(--tile);border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;margin:0 0 18px}
 .nickrow{display:flex;gap:8px;margin:0 0 22px}
+.voicebox{margin-top:10px;font-size:14px}
+.voicebox summary{cursor:pointer;color:var(--ink-soft)}
+.nickrow select{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink)}
 .nickrow input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink)}
 .hist{list-style:none;padding:0;margin:0 0 10px;font-size:14px}
 .hist li{padding:7px 2px;border-bottom:1px dotted var(--line)}
@@ -281,6 +284,11 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   </div>
   <button class="btn ghost small" id="testBtn" style="margin-top:14px">🔊 音のテスト</button>
   <p class="label" id="soundStatus" style="margin-top:8px;min-height:1.4em"></p>
+  <details class="voicebox"><summary>🗣 読み上げの声を選ぶ</summary>
+    <p class="label">英語の声</p><div class="nickrow"><select id="voiceEn"></select><button class="btn small" id="voiceEnTest">試す</button></div>
+    <p class="label">日本語の声</p><div class="nickrow"><select id="voiceJa"></select><button class="btn small" id="voiceJaTest">試す</button></div>
+    <p class="label">「プレミアム」「拡張」と付いた声が自然です。iPhone は「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」で追加できます。</p>
+  </details>
 </section>
 
 <section id="pickScreen" class="hidden">
@@ -1963,12 +1971,26 @@ const VPOS = [...new Set(["すべて", "動詞", "名詞", "形容詞・副詞",
 const VDIR = [["e2j","英語 → 日本語"],["j2e","日本語 → 英語"]];
 
 /* speech: the browser's built-in voice, no network needed */
-let enVoice = null;
+let enVoice = null, jaVoice = null;
+// 声の良さの点数：プレミアム＞拡張＞よく知られた自然な声＞その他。ふざけた声（Novelty）は除く
+const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i;
+function voiceScore(v, natives){
+  let sc = 0;
+  if(/premium/i.test(v.name)) sc += 100; else if(/enhanced|拡張/i.test(v.name)) sc += 60;
+  if(/Neural|Natural|Online/i.test(v.name)) sc += 80;   // Edge・Chrome の自然な声
+  if(natives.test(v.name)) sc += 20;
+  if(v.localService === false) sc += 5;
+  return sc;
+}
+function bestVoice(langRe, prefRe, natives, saved){
+  const vs = speechSynthesis.getVoices().filter(v=>langRe.test(v.lang) && !NOVELTY.test(v.name));
+  if(saved){ const s = vs.find(v=>v.voiceURI===saved); if(s) return s; }
+  return vs.map(v=>({v, sc: voiceScore(v, natives) + (prefRe.test(v.lang) ? 10 : 0)})).sort((a,b)=>b.sc-a.sc).map(x=>x.v)[0] || null;
+}
 function pickVoice(){
   if(!("speechSynthesis" in window)) return;
-  const vs = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
-  enVoice = vs.find(v=>/en[-_]US/i.test(v.lang) && /Samantha|Google|Alex|Ava|Allison/i.test(v.name))
-         || vs.find(v=>/en[-_]US/i.test(v.lang)) || vs[0] || null;
+  enVoice = bestVoice(/^en[-_]/i, /en[-_]US/i, /Ava|Zoe|Samantha|Allison|Evan|Nathan|Joelle|Google US|Aria|Jenny|Guy/i, lsGet("jt-voice-en"));
+  renderVoicePick();
 }
 if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 let chainId = 0;  // 読み上げの連続（speakChain）を止めるための番号
@@ -1984,13 +2006,27 @@ function speak(text){
 }
 
 // 日本語の読み上げ（日本語→英語の問題文用）。〜・A・B などの記号は読まない
-let jaVoice = null;
 function pickJaVoice(){
   if(!("speechSynthesis" in window)) return;
   const vs = speechSynthesis.getVoices().filter(v=>/^ja[-_]/i.test(v.lang));
-  jaVoice = vs.find(v=>/Kyoko|Google|O-ren|Otoya/i.test(v.name)) || vs[0] || null;
+  jaVoice = bestVoice(/^ja[-_]/i, /ja/i, /Kyoko|O-ren|Otoya|Hattori|Google|Nanami|Keita/i, lsGet("jt-voice-ja"));
+  renderVoicePick();
 }
 if("speechSynthesis" in window){ pickJaVoice(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", pickJaVoice); }
+// 声の選択欄（よい順に並べる）
+function renderVoicePick(){
+  if(!("speechSynthesis" in window) || !$("voiceEn")) return;
+  const fill = (id, langRe, natives, cur)=>{
+    const sel = $(id);
+    const vs = speechSynthesis.getVoices().filter(v=>langRe.test(v.lang) && !NOVELTY.test(v.name))
+      .sort((a,b)=>voiceScore(b,natives)-voiceScore(a,natives));
+    sel.innerHTML = "";
+    vs.forEach(v=>{ const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name + "（" + v.lang + "）"; if(cur && v.voiceURI===cur.voiceURI) o.selected = true; sel.appendChild(o); });
+    if(!vs.length){ const o = document.createElement("option"); o.textContent = "この端末に声がありません"; sel.appendChild(o); }
+  };
+  fill("voiceEn", /^en[-_]/i, /Ava|Zoe|Samantha|Allison|Evan|Nathan|Joelle|Google US|Aria|Jenny|Guy/i, enVoice);
+  fill("voiceJa", /^ja[-_]/i, /Kyoko|O-ren|Otoya|Hattori|Google|Nanami|Keita/i, jaVoice);
+}
 function speakJa(text){
   if(!("speechSynthesis" in window)) return;
   try{
@@ -2277,6 +2313,11 @@ function drawPick(){
   });
 }
 $("pickBtn").onclick = ()=>openPick("sent");
+$("voiceEn").onchange = ()=>{ lsSet("jt-voice-en", $("voiceEn").value); pickVoice(); speak("Hello. This is my voice for the English test."); };
+$("voiceJa").onchange = ()=>{ lsSet("jt-voice-ja", $("voiceJa").value); pickJaVoice(); speakJa("こんにちは。日本語はこの声で読み上げます。"); };
+$("voiceEnTest").onclick = ()=>speak("Jenny didn't like Tim's attitude because he was very rude to the waiter.");
+$("voiceJaTest").onclick = ()=>speakJa("ジェニーはティムの態度が気に入らなかった。");
+renderVoicePick();
 // この端末の記録を消す（確認つき）。サーバーの記録とは切りはなすため、端末のIDも新しくする
 $("wipeBtn").onclick = ()=>{
   if(!confirm("本当に消しますか？\n\nこの端末の名前・学習の記録・問題ごとの○×が消えます。元には戻せません。\n（スプレッドシートのランキングの記録は消えません）")) return;
@@ -2557,7 +2598,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004040115";
+const APP_VER = "20261004040421";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
