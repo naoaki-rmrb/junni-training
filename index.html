@@ -721,13 +721,15 @@ const VOCAB = [
 ["形容詞・副詞","abroad","外国へ"],["形容詞・副詞","however","しかしながら"],
 // It is ～ of 人 to …（〜するとは…だ）の形でよく使う、人の性質を表す形容詞
 ["性格の形容詞","foolish","愚かな"],["性格の形容詞","wise","賢明な"],["性格の形容詞","polite","礼儀正しい"],["性格の形容詞","rude","失礼な"],["性格の形容詞","kind","親切な"],["性格の形容詞","careless","不注意な"],["性格の形容詞","brave","勇敢な"],["性格の形容詞","generous","気前のよい"],["性格の形容詞","honest","正直な"],["性格の形容詞","selfish","わがままな"],["性格の形容詞","cruel","残酷な"],["性格の形容詞","thoughtful","思いやりのある"],
+// 独立不定詞：文の頭などに置いて文全体にかかる決まった言い方。4つ目の値が同じものは意味が近いので、4択に一緒に出さない
+["独立不定詞","to be honest","正直に言うと","honest"],["独立不定詞","to be frank with you","率直に言うと","honest"],["独立不定詞","to tell the truth","実を言うと","honest"],["独立不定詞","to begin with","まず第一に"],["独立不定詞","needless to say","言うまでもなく"],["独立不定詞","so to speak","いわば"],["独立不定詞","to make matters worse","さらに悪いことに"],
 ["熟語","take care of","〜の世話をする"],["熟語","look forward to","〜を楽しみに待つ"],["熟語","take part in","〜に参加する"],
 ["熟語","get along with","〜と仲良くやる"],["熟語","give up","あきらめる"],["熟語","put off","延期する"],
 ["熟語","find out","調べてわかる"],["熟語","come up with","〜を思いつく"],["熟語","be proud of","〜を誇りに思う"],
 ["熟語","such as","〜のような"],["熟語","according to","〜によると"],["熟語","instead of","〜の代わりに"],
 ["熟語","thanks to","〜のおかげで"],["熟語","run out of","〜を使い果たす"],["熟語","depend on","〜に頼る"],
 ["熟語","deal with","〜に対処する"],["熟語","because of","〜のために（理由）"],["熟語","for example","例えば"]
-].map(([pos,en,ja])=>({pos,en,ja}));
+].map(([pos,en,ja,syn])=>({pos,en,ja,syn}));
 
 let mode = "sent", vpos = "すべて", vdir = "e2j", vdeck = [], vlocked = false, vTimer = null;
 const VPOS = ["すべて", ...new Set(VOCAB.map(v=>v.pos))];
@@ -794,7 +796,7 @@ function loadV(){
   const q = round[qi];
   vlocked = false;
   $("vnum").textContent = qi+1;
-  $("vpos").textContent = q.pos + (q.pos==="性格の形容詞" ? "｜It is ～ of 人 to …（〜するとは…だ）" : "");
+  $("vpos").textContent = q.pos + (q.pos==="性格の形容詞" ? "｜It is ～ of 人 to …（〜するとは…だ）" : q.pos==="独立不定詞" ? "｜文の頭に置いて、文全体にかかる決まった言い方" : "");
   $("vfeedback").innerHTML = "";
   const e2j = vdir==="e2j";
   const qEl = $("vq");
@@ -802,7 +804,7 @@ function loadV(){
   qEl.textContent = e2j ? q.en : q.ja;
   $("speakBtn").classList.toggle("hidden", !e2j);
   // 3 distractors: same part of speech first, different meaning and spelling
-  const pool = shuffle(VOCAB.filter(v=>v.en!==q.en && v.ja!==q.ja));
+  const pool = shuffle(VOCAB.filter(v=>v.en!==q.en && v.ja!==q.ja && !(q.syn && v.syn===q.syn)));
   const same = pool.filter(v=>v.pos===q.pos), other = pool.filter(v=>v.pos!==q.pos);
   const opts = shuffle([q, ...same.concat(other).slice(0,3)]);
   const box = $("choices"); box.innerHTML = "";
