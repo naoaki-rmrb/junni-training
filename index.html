@@ -287,6 +287,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <details class="voicebox" open><summary>🗣 読み上げの声を選ぶ</summary>
     <p class="label">英語の声</p><div class="nickrow"><select id="voiceEn"></select><button class="btn small" id="voiceEnTest">試す</button></div>
     <p class="label">日本語の声</p><div class="nickrow"><select id="voiceJa"></select><button class="btn small" id="voiceJaTest">試す</button></div>
+    <p class="label" id="voiceDiag" style="font-size:12px"></p>
     <p class="label">ここには、この端末に入っている声だけが出ます。「プレミアム」「拡張」と付いた声が自然です。</p>
     <p class="label">iPhone で最初から入っている日本語の声はキョウコだけです。「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「日本語」で、オーレン・オトヤ・ハットリ（「拡張」がおすすめ）をダウンロードしてから、このページを開き直してください。Siri の声はブラウザでは使えません。</p>
   </details>
@@ -1976,8 +1977,8 @@ let enVoice = null, jaVoice = null;
 // 声の良さの点数：プレミアム＞拡張＞よく知られた自然な声＞その他。ふざけた声（Novelty）は除く
 const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i;
 function voiceScore(v, natives){
-  let sc = 0;
-  if(/premium|プレミアム/i.test(v.name)) sc += 100; else if(/enhanced|拡張|高品質/i.test(v.name)) sc += 60;
+  let sc = 0; const id = v.name + " " + v.voiceURI;
+  if(/premium|プレミアム/i.test(id)) sc += 100; else if(/enhanced|拡張|高品質/i.test(id)) sc += 60;
   if(/Neural|Natural|Online/i.test(v.name)) sc += 80;   // Edge・Chrome の自然な声
   if(natives.test(v.name)) sc += 20;
   if(v.localService === false) sc += 5;
@@ -2022,12 +2023,25 @@ function renderVoicePick(){
     const vs = speechSynthesis.getVoices().filter(v=>langRe.test(v.lang) && !NOVELTY.test(v.name))
       .sort((a,b)=>voiceScore(b,natives)-voiceScore(a,natives));
     sel.innerHTML = "";
-    vs.forEach(v=>{ const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = v.name + "（" + v.lang + "）"; if(cur && v.voiceURI===cur.voiceURI) o.selected = true; sel.appendChild(o); });
+    vs.forEach(v=>{ const o = document.createElement("option"); o.value = v.voiceURI; o.textContent = voiceLabel(v) + "（" + v.lang + "）"; if(cur && v.voiceURI===cur.voiceURI) o.selected = true; sel.appendChild(o); });
     if(!vs.length){ const o = document.createElement("option"); o.textContent = "この端末に声がありません"; sel.appendChild(o); }
   };
   fill("voiceEn", /^en[-_]/i, /Ava|Zoe|Samantha|Allison|Evan|Nathan|Joelle|Google US|Aria|Jenny|Guy/i, enVoice);
   fill("voiceJa", /^ja[-_]/i, /Kyoko|O-ren|Otoya|Hattori|Google|Nanami|Keita|キョウコ|オーレン|オトヤ|ハットリ/i, jaVoice);
+  // しらべる用：ブラウザから受け取った声の数
+  const all = speechSynthesis.getVoices();
+  const n = re=>all.filter(v=>re.test(v.lang)).length;
+  if($("voiceDiag")) $("voiceDiag").textContent = "このブラウザが使える声：全部で" + all.length + "（英語" + n(/^en[-_]/i) + "・日本語" + n(/^ja[-_]/i) + "）";
 }
+// 名前に「拡張」「プレミアム」が出ない端末でも、voiceURI から見分けて付ける
+function voiceLabel(v){
+  let t = v.name;
+  if(/premium/i.test(v.voiceURI) && !/premium|プレミアム/i.test(t)) t += "（プレミアム）";
+  else if(/enhanced/i.test(v.voiceURI) && !/enhanced|拡張/i.test(t)) t += "（拡張）";
+  return t;
+}
+// iPhone では声の一覧があとから届くことがあるので、少し待って何回か読み直す
+if("speechSynthesis" in window) [300, 1000, 2500, 5000].forEach(ms=>setTimeout(()=>{ pickVoice(); pickJaVoice(); }, ms));
 function speakJa(text){
   if(!("speechSynthesis" in window)) return;
   try{
@@ -2599,7 +2613,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004084128";
+const APP_VER = "20261004084529";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
