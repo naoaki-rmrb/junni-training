@@ -1,0 +1,112 @@
+/**
+ * 準2級トレーニング ランキング用 Apps Script
+ * このスクリプトを紐づけたスプレッドシートに、成績を保存する。
+ *   シート「scores」…1人（1端末）1行。ランキングの元データ
+ *   シート「log」   …10問ごとの記録を1行ずつ追記（確認用）
+ * 不適切なニックネームは、scores シートでその行の nick を消すか、行ごと削除すればよい。
+ */
+const SCORES = "scores";
+const LOG = "log";
+const HEAD = ["uid","nick","totalOk","plays","sentPlays","sentOk","sentQ","sentBest","vocabPlays","vocabOk","vocabQ","vocabBest","updatedAt"];
+const LOG_HEAD = ["at","uid","nick","mode","ok","n","avg"];
+const TOP = 50;
+
+function sheet_(name, head){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if(!sh){ sh = ss.insertSheet(name); sh.appendRow(head); sh.setFrozenRows(1); }
+  return sh;
+}
+function out_(obj){
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function int_(v){ const x = Math.floor(Number(v)); return isFinite(x) && x > 0 ? x : 0; }
+function uid_(v){ const s = String(v || ""); return /^[A-Za-z0-9-]{8,64}$/.test(s) ? s : ""; }
+// 制御文字を除いて16字まで。= + - @ で始まる名前は数式扱いされないよう ' を付ける
+function nick_(v){
+  let s = String(v || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 16);
+  if(/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
+
+function readAll_(sh){
+  const last = sh.getLastRow();
+  if(last < 2) return [];
+  return sh.getRange(2, 1, last - 1, HEAD.length).getValues().map((r, i) => {
+    const o = { row: i + 2 }; HEAD.forEach((h, j) => o[h] = r[j]); return o;
+  }).filter(o => o.uid);
+}
+
+function ranking_(rows, me){
+  const sorted = rows.slice().sort((a, b) => (Number(b.totalOk) || 0) - (Number(a.totalOk) || 0));
+  let myRank = null;
+  const list = sorted.map(o => {
+    // 同点は同順位
+    const rank = 1 + sorted.filter(x => (Number(x.totalOk) || 0) > (Number(o.totalOk) || 0)).length;
+    if(me && o.uid === me) myRank = rank;
+    return {
+      rank: rank,
+      nick: String(o.nick || ""),
+      totalOk: Number(o.totalOk) || 0,
+      plays: Number(o.plays) || 0,
+      sent: { plays: Number(o.sentPlays) || 0, ok: Number(o.sentOk) || 0, q: Number(o.sentQ) || 0, bestAvg: o.sentBest === "" ? null : Number(o.sentBest) },
+      vocab: { plays: Number(o.vocabPlays) || 0, ok: Number(o.vocabOk) || 0, q: Number(o.vocabQ) || 0, bestAvg: o.vocabBest === "" ? null : Number(o.vocabBest) },
+      me: !!me && o.uid === me
+    };
+  });
+  // 上位TOP件＋自分（圏外でも自分の行は返す）。uid は返さない
+  const shown = list.filter((o, i) => i < TOP || o.me);
+  return { ranking: shown, myRank: myRank };
+}
+
+function doGet(e){
+  const me = uid_(e && e.parameter && e.parameter.me);
+  const r = ranking_(readAll_(sheet_(SCORES, HEAD)), me);
+  return out_(Object.assign({ ok: true }, r));
+}
+
+function doPost(e){
+  let p;
+  try{ p = JSON.parse(e.postData.contents); }catch(err){ return out_({ ok: false, error: "bad_json" }); }
+  const uid = uid_(p.uid);
+  if(!uid) return out_({ ok: false, error: "bad_uid" });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try{
+    const sh = sheet_(SCORES, HEAD);
+    const rows = readAll_(sh);
+    let o = rows.find(x => x.uid === uid);
+    const nick = nick_(p.nick);
+
+    if(p.action === "nick"){
+      if(o){ sh.getRange(o.row, HEAD.indexOf("nick") + 1).setValue(nick); o.nick = nick.replace(/^'/, ""); }
+      return out_(Object.assign({ ok: true, saved: !!o }, ranking_(rows, uid)));
+    }
+    if(p.action !== "score") return out_({ ok: false, error: "bad_action" });
+
+    const mode = p.mode === "vocab" ? "vocab" : "sent";
+    const n = int_(p.n), ok = int_(p.ok);
+    const avg = p.avg == null || !isFinite(Number(p.avg)) ? null : Math.round(Number(p.avg) * 10) / 10;
+    if(!o){
+      o = { row: sh.getLastRow() + 1, uid: uid, nick: "", totalOk: 0, plays: 0,
+            sentPlays: 0, sentOk: 0, sentQ: 0, sentBest: "", vocabPlays: 0, vocabOk: 0, vocabQ: 0, vocabBest: "" };
+      rows.push(o);
+    }
+    if(nick) o.nick = nick;
+    o.totalOk = (Number(o.totalOk) || 0) + ok;
+    o.plays = (Number(o.plays) || 0) + 1;
+    o[mode + "Plays"] = (Number(o[mode + "Plays"]) || 0) + 1;
+    o[mode + "Ok"] = (Number(o[mode + "Ok"]) || 0) + ok;
+    o[mode + "Q"] = (Number(o[mode + "Q"]) || 0) + n;
+    // ベスト＝全問正解かつ5問以上の回の、正解した問題の平均秒数の最小
+    const best = o[mode + "Best"];
+    if(ok === n && n >= 5 && avg != null && (best === "" || best == null || avg < Number(best))) o[mode + "Best"] = avg;
+    o.updatedAt = new Date();
+    sh.getRange(o.row, 1, 1, HEAD.length).setValues([HEAD.map(h => o[h] === undefined ? "" : o[h])]);
+    o.nick = String(o.nick).replace(/^'/, "");
+    sheet_(LOG, LOG_HEAD).appendRow([new Date(), uid, nick, mode, ok, n, avg == null ? "" : avg]);
+    return out_(Object.assign({ ok: true, totalOk: o.totalOk }, ranking_(rows, uid)));
+  }finally{
+    lock.releaseLock();
+  }
+}
