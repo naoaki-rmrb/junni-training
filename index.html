@@ -1089,7 +1089,8 @@ const SFX = {
   correct(){ tone(1046,0,0.18,"sine",0.25); tone(1568,0.12,0.35,"sine",0.25); },
   hintOk(){ tone(880,0,0.2,"sine",0.18); },
   wrong(){ tone(190,0,0.38,"sawtooth",0.12,140); tone(196,0,0.38,"square",0.05,146); },
-  finish(){ [523,659,784,1046].forEach((f,i)=>tone(f,i*0.12,i===3?0.5:0.16,"triangle",0.18)); }
+  finish(){ [523,659,784,1046].forEach((f,i)=>tone(f,i*0.12,i===3?0.5:0.16,"triangle",0.18)); },
+  pon(){ tone(784,0,0.9,"sine",0.25); }
 };
 /* WAV versions of the same sounds, played with <audio>. On iPhone this route
    ignores the silent switch and works in more in-app browsers. Web Audio is the fallback. */
@@ -1100,7 +1101,8 @@ const TONES = {
   correct:[[1046,0,0.2,"sine",0.6],[1568,0.12,0.4,"sine",0.6]],
   hintOk:[[880,0,0.22,"sine",0.5]],
   wrong:[[190,0,0.4,"sawtooth",0.35,140],[196,0,0.4,"square",0.15,146]],
-  finish:[[523,0,0.16,"triangle",0.5],[659,0.12,0.16,"triangle",0.5],[784,0.24,0.16,"triangle",0.5],[1046,0.36,0.55,"triangle",0.5]]
+  finish:[[523,0,0.16,"triangle",0.5],[659,0.12,0.16,"triangle",0.5],[784,0.24,0.16,"triangle",0.5],[1046,0.36,0.55,"triangle",0.5]],
+  pon:[[784,0,0.9,"sine",0.6]]
 };
 function synth(list){
   const end = Math.max(...list.map(t=>t[1]+t[2]));
@@ -1297,13 +1299,24 @@ function loadChoiceQ(q){
     b.onclick = ()=>pickChoice(b, i, q);
     box.appendChild(b);
   });
-  if(soundOn) speakSeq([{text:q.ja.replace("（　　）"," blank "), lang:"en"}]);
+  // 空所は長めの「ポン」。そのあと「選択肢」と言って1〜4を読む
+  if(soundOn){
+    const [before, after] = q.ja.split("（　　）");
+    const steps = [];
+    if(before.trim()) steps.push({text:before.trim(), lang:"en"});
+    steps.push({tone:"pon"});
+    if(after && after.trim().replace(/[.?!]/g,"")) steps.push({text:after.trim(), lang:"en"});
+    steps.push({text:"選択肢", lang:"ja"});
+    steps.push({text:q.choices.map((c,i)=>(i+1)+". "+c+".").join(" "), lang:"en"});
+    speakChain(steps);
+  }
   startT = performance.now();
   clearInterval(timerId);
   timerId = setInterval(()=>{$("timer").textContent = ((performance.now()-startT)/1000).toFixed(1);},100);
 }
 function pickChoice(btn, i, q){
   if(locked) return; locked = true; clearInterval(timerId);
+  chainId++; try{ speechSynthesis.cancel(); }catch(e){}
   const t = (performance.now()-startT)/1000;
   $("timer").textContent = t.toFixed(1);
   const btns = [...$("schoices").children]; btns.forEach(b=>b.disabled = true);
@@ -1941,7 +1954,9 @@ function pickVoice(){
          || vs.find(v=>/en[-_]US/i.test(v.lang)) || vs[0] || null;
 }
 if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+let chainId = 0;  // 読み上げの連続（speakChain）を止めるための番号
 function speak(text){
+  chainId++;
   if(!("speechSynthesis" in window)) return;
   try{
     speechSynthesis.cancel();
@@ -1971,7 +1986,32 @@ function speakJa(text){
 }
 
 // 日本語と英語がまざった文を順に読み上げる。全部読み終わったら onend
+// 読み上げと効果音を順番に流す。steps：{text, lang} または {tone:"pon"}
+function speakChain(steps){
+  const id = ++chainId;
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if(!jaVoice) pickJaVoice();
+  let i = 0;
+  const next = ()=>{
+    if(id !== chainId || i >= steps.length) return;
+    const st = steps[i++];
+    if(st.tone){ play(st.tone); setTimeout(next, 1100); return; }
+    if(!("speechSynthesis" in window)){ next(); return; }
+    let done = false;
+    const fin = ()=>{ if(done) return; done = true; setTimeout(next, 150); };
+    try{
+      const u = new SpeechSynthesisUtterance(st.text);
+      if(st.lang==="en"){ u.lang = "en-US"; u.rate = 0.9; if(enVoice) u.voice = enVoice; }
+      else { u.lang = "ja-JP"; u.rate = 1.0; if(jaVoice) u.voice = jaVoice; }
+      u.onend = fin; u.onerror = fin;
+      speechSynthesis.speak(u);
+      setTimeout(fin, 2000 + st.text.length*110);  // 終わりの合図が来ない端末への保険
+    }catch(e){ fin(); }
+  };
+  next();
+}
 function speakSeq(parts, onend){
+  chainId++;
   let done = false;
   const finish = ()=>{ if(done) return; done = true; if(onend) onend(); };
   if(!("speechSynthesis" in window) || !parts.length){ finish(); return; }
@@ -2499,7 +2539,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004034239";
+const APP_VER = "20261004035053";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
