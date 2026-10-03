@@ -586,8 +586,11 @@ function loadQ(){
   words = toWords(q.en);
   alts = (q.alt || "").split("|").filter(Boolean).map(a=>toWords(a).join(" "));
   tiles = words.map((w,i)=>({id:i,w,used:false}));
+  // 文末記号（? . !）のカードは、いつも選択肢の最後（右下）に置く
+  const isP = t => /^[?.!]$/.test(t.w);
+  const body = tiles.filter(t=>!isP(t)), punct = tiles.filter(isP);
   let order;
-  do{ order = shuffle(tiles); } while(words.length>1 && order.map(t=>t.w).join(" ")===words.join(" "));
+  do{ order = shuffle(body).concat(punct); } while(body.length>1 && order.map(t=>t.w).join(" ")===words.join(" "));
   tiles = order;
   placed = []; locked = false; hinted = false;
   $("qnum").textContent = qi+1;
