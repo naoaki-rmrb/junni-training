@@ -1301,12 +1301,18 @@ function check(){
     $("answer").insertAdjacentHTML("beforeend", svg);
     play(ok ? "correct" : "hintOk");
     $("feedback").innerHTML = ok ? '<span class="right">正解</span>' : '正解（ヒントあり）';
-    // ピンポンのあとに正解文を読み上げ、読み終わったら次の問題へ
-    const myQi = qi;
-    const go = ()=>{ if(qi===myQi && locked) advance(); };
-    if(soundOn && "speechSynthesis" in window){
-      setTimeout(()=>speakSeq([{text:q.en, lang:"en"}], ()=>setTimeout(go, 400)), 700);
-    }else setTimeout(go, 900);
+    // ピンポンのあとに正解文を読み上げる。次の問題へは自分でボタンを押す
+    if(soundOn && "speechSynthesis" in window) setTimeout(()=>speakSeq([{text:q.en, lang:"en"}]), 700);
+    const fb = $("feedback");
+    const say = document.createElement("button");
+    say.className = "btn ghost small"; say.style.margin = "10px 8px 0 0"; say.textContent = "🔈 もう一度聞く";
+    say.onclick = ()=>speakSeq([{text:q.en, lang:"en"}]);
+    const nb = document.createElement("button");
+    nb.className = "btn small"; nb.style.marginTop = "10px";
+    nb.textContent = qi+1 < round.length ? "次の問題へ" : "結果を見る";
+    nb.onclick = ()=>{ try{ speechSynthesis.cancel(); }catch(e){} advance(); };
+    fb.appendChild(document.createElement("br")); fb.append(say, nb);
+    nb.focus();
   }else{
     results.push({q, ok:false, t, res:"まちがい", ans:answer});
     play("wrong");
@@ -1317,8 +1323,8 @@ function check(){
     $("feedback").querySelector(".wrongline").innerHTML = escHTML(q.en).replace(q.fill ? new RegExp("\\b" + q.fill[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\b") : /$^/, m=>'<u>'+m+'</u>')
       + (q.extra ? '<div style="font-size:15px;color:var(--ink-soft)">（不要な語：' + escHTML(q.extra) + '）</div>' : '');
     const nb = document.createElement("button");
-    nb.className = "btn small"; nb.style.marginTop = "10px"; nb.textContent = "次へ";
-    nb.onclick = advance;
+    nb.className = "btn small"; nb.style.marginTop = "10px"; nb.textContent = qi+1 < round.length ? "次の問題へ" : "結果を見る";
+    nb.onclick = ()=>{ try{ speechSynthesis.cancel(); }catch(e){} advance(); };
     $("feedback").appendChild(nb);
     nb.focus();
   }
