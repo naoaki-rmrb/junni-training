@@ -1297,7 +1297,8 @@ function loadChoiceQ(q){
   const box = $("schoices"); box.classList.remove("hidden"); box.innerHTML = "";
   locked = false; hinted = false; words = [q.en]; placed = [];
   $("qnum").textContent = qi+1;
-  $("prompt").innerHTML = '<span class="en" style="font-size:22px;font-weight:500">' + escHTML(q.ja).replace("（　　）",'<span class="blank-sp">（　　）</span>') + '</span>';
+  // 会話文は話し手（A: / B:）が変わるところで改行
+  $("prompt").innerHTML = '<span class="en" style="font-size:22px;font-weight:500">' + escHTML(q.ja).replace("（　　）",'<span class="blank-sp">（　　）</span>').replace(/\s+(B:)/g,'<br>$1') + '</span>';
   $("cat").textContent = q.cat + "｜" + q.role;
   $("feedback").innerHTML = "";
   q.choices.forEach((c,i)=>{
@@ -1352,8 +1353,8 @@ function pickChoice(btn, i, q){
     if(soundOn) setTimeout(()=>speakSeq([{text:q.en, lang:"en"}]), 500);
   }
   const full = document.createElement("div"); full.className = "en"; full.style.cssText = "font-size:20px;margin-top:6px";
-  full.innerHTML = escHTML(q.en).replace(escHTML(q.choices[q.answer]), m=>'<b class="hl">'+m+'</b>');
-  const ja = document.createElement("div"); ja.style.cssText = "font-size:14px;color:var(--ink-soft);margin-top:4px"; ja.textContent = q.jaT;
+  full.innerHTML = escHTML(q.en).replace(escHTML(q.choices[q.answer]), m=>'<b class="hl">'+m+'</b>').replace(/\s+(B:)/g,'<br>$1');
+  const ja = document.createElement("div"); ja.style.cssText = "font-size:14px;color:var(--ink-soft);margin-top:4px"; ja.innerHTML = escHTML(q.jaT).replace(/\s*(B：)/g,'<br>$1');
   const say = document.createElement("button"); say.className = "btn ghost small"; say.style.margin = "10px 8px 0 0"; say.textContent = "🔈 もう一度聞く";
   say.onclick = ()=>speakSeq([{text:q.en, lang:"en"}]);
   const nb = document.createElement("button"); nb.className = "btn small"; nb.style.marginTop = "10px";
@@ -2556,7 +2557,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004035815";
+const APP_VER = "20261004040115";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
