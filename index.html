@@ -84,6 +84,10 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 }
 .tile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tile-edge)}
 .tile.used{visibility:hidden}
+.tile.blanktile{border-style:dashed;color:var(--red);font-family:inherit}
+.blankwrap{display:inline-flex;align-items:center;gap:2px}
+.blank-in{font-size:22px;width:5.2em;padding:6px 8px;border:2px solid var(--red);border-radius:8px;background:var(--tile);color:var(--ink)}
+.blank-x{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink-soft);cursor:pointer;padding:4px}
 .answer .tile{box-shadow:none;background:transparent;border-color:transparent;border-bottom:1.5px dashed var(--line);border-radius:4px;padding:8px 6px}
 .tools{display:flex;gap:10px;justify-content:flex-end}
 .feedback{min-height:84px;margin-top:20px;font-size:15px;line-height:1.6}
@@ -255,6 +259,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <div class="tools">
     <button class="btn ghost small" id="clearBtn">やり直す</button>
     <button class="btn ghost small" id="hintBtn">ヒント</button>
+    <button class="btn small hidden" id="okBtn">こたえる</button>
   </div>
   <div class="feedback" id="feedback" aria-live="polite"></div>
 </section>
@@ -288,6 +293,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 </main>
 <script>
 const JR = "Wアカ Jr 文法・作文総合演習";
+const SK = "中2夏期到達度テスト";
+const SK_CATS = ["中2夏期到達度テスト「助動詞」", "中2夏期到達度テスト「受動態」", "中2夏期到達度テスト「名詞・冠詞・代名詞」", "中2夏期到達度テスト「形容詞・副詞・命令文・感嘆文」", "中2夏期到達度テスト「比較」", "中2夏期到達度テスト「不定詞・動名詞」", "中2夏期到達度テスト「不定詞（発展）」", "中2夏期到達度テスト「接続詞・前置詞」"];
 const DATA = [
 ["イベント","どこで開かれたの？","Where was it held?"],
 ["イベント","いつだったの？","When was it?"],
@@ -420,6 +427,207 @@ const DATA = [
 ["make up one's mind","もう決心した？","Have you made up your mind?","make up one's mind（決心する）","Have you made your mind up?"],
 ["make up one's mind","私は毎日英語を勉強すると決心した。","I made up my mind to study English every day.","make up one's mind（決心する）","I made my mind up to study English every day."],
 ["make up one's mind","私たちは新しい家を買うことに決めた。","We made up our minds to buy a new house.","make up one's mind（決心する）。主語が複数なら minds","We made our minds up to buy a new house."],
+// 中2夏期到達度テスト（2SK）。単元ごと・テストの順に出題。[語]は1語補う、6つ目は1語不要の語
+[SK+"「助動詞」","あなたは老人に親切にするべきだ。","You should be kind to old people.","【1】(1) should"],
+[SK+"「助動詞」","その話は本当のはずがない。","The story cannot be true.","【1】(2) cannot be（〜のはずがない）※can't も可"],
+[SK+"「助動詞」","彼は来年にはもっと速く走れるようになるだろう。","He will be able to run faster next year.","【1】(3) will be able to"],
+[SK+"「助動詞」","彼はのどが渇いているに違いない。","He must be thirsty.","【1】(4) must be（〜に違いない）"],
+[SK+"「助動詞」","オレンジジュースはいかがですか。","Would you like some orange juice?","【1】(5) Would you like ～?"],
+[SK+"「助動詞」","（同じ意味に）Must she wash the dishes?","Does she have to wash the dishes?","【2】(1) must → have to ※need も可"],
+[SK+"「助動詞」","（同じ意味に）Tom could not go to school yesterday.","Tom was not able to go to school yesterday.","【2】(2) could → was able to"],
+[SK+"「助動詞」","（同じ意味に）Let's go fishing next Sunday.","Shall we go fishing next Sunday?","【2】(3) Let's → Shall we"],
+[SK+"「助動詞」","（同じ意味に）Don't play soccer in this park.","You must not play soccer in this park.","【2】(4) Don't → must not"],
+[SK+"「助動詞」","（同じ意味に）Do you want my help?","Shall I help you?","【2】(5) Shall I ～?"],
+[SK+"「助動詞」","（対話の答え）Will Tom and Bob come to the party tonight?","No, they won't.","【3】(1) Will ～? の答え方"],
+[SK+"「助動詞」","（対話）あなたの辞書を使ってもいいですか。—はい、もちろん。","May I use your dictionary? Yes, of course.","【3】(2) 許可 May I ～? ※Can も可"],
+[SK+"「助動詞」","（対話の答え）Are you going to Osaka next week?（いいえ。東京にいます）","No, I'm not. I'll be in Tokyo.","【3】(3) be going to の答え方"],
+[SK+"「助動詞」","（対話の答え）Shall we go to the library?（いいえ、やめておこう）","No, let's not.","【3】(4) Shall we ～? の答え方"],
+[SK+"「助動詞」","（対話の答え）Must I speak English here?（いいえ、その必要はありません）","No, you don't have to.","【3】(5) Must I ～? の答え方"],
+[SK+"「助動詞」","彼女は顔色が悪いので、病気に違いない。","She must [be] sick because she looks pale.","【4】(1) 1語補う"],
+[SK+"「助動詞」","彼女は来年、何歳になりますか。","How old will she [be] next year?","【4】(2) 1語補う"],
+[SK+"「助動詞」","私たちは若いころには、よくそのようなことをしたものでした。","We [would] often do things like that when we were young.","【4】(3) 1語補う"],
+[SK+"「助動詞」","近い将来、この川には魚がいなくなるだろう。","There [won't] be any fish in this river in the near future.","【4】(4) 1語補う"],
+[SK+"「助動詞」","金持ちでなくても、人を助けることはできます。","You don't have to be rich [to] help other people.","【4】(5) 1語補う"],
+[SK+"「助動詞」","そうたびたび彼の家を訪問しない方がいい。","You had better not call at his house so often.","【5】(1) had better not"],
+[SK+"「助動詞」","わたしは彼に腹を立てずにはいられませんでした。","I could not help getting angry with him.","【5】(2) cannot help doing"],
+[SK+"「助動詞」","荒波にもまれて、溺れるかもしれない。","You may be drowned in a rough sea.","【5】(3) may（〜かもしれない）"],
+[SK+"「助動詞」","あなたの助言がないと、成功する見込みがなくなってしまうだろう。","Without your advice, we won't have any chances to succeed.","【5】(4) without ～"],
+[SK+"「助動詞」","自分の信じることを主張する勇気を持つべきだと、よく父は私に言ったものだ。","My father used to tell me that we ought to have the courage to express our beliefs.","【5】(5) used to／ought to"],
+[SK+"「受動態」","（受動態に）My father took me to the zoo yesterday.","I was taken to the zoo by my father yesterday.","【1】(1) 受動態"],
+[SK+"「受動態」","（受動態に）We can see Mt. Fuji from here.","Mt. Fuji can be seen from here.","【1】(2) 助動詞＋be＋過去分詞"],
+[SK+"「受動態」","（受動態に）She always keeps the room clean.","The room is always kept clean by her.","【1】(3) keep O C の受動態"],
+[SK+"「受動態」","（受動態に）When did John make this chair?","When was this chair made by John?","【1】(4) 疑問詞＋受動態"],
+[SK+"「受動態」","（受動態に）What do you call this bird in English?","What is this bird called in English?","【1】(5) call O C の受動態"],
+[SK+"「受動態」","私は日本の歴史に興味があります。","I am interested in the history of Japan.","【2】(1) be interested in"],
+[SK+"「受動態」","この机は木でできています。","This desk is made of wood.","【2】(2) be made of（材料）"],
+[SK+"「受動態」","牛乳はチーズに加工されます。","Milk is made into cheese.","【2】(3) be made into"],
+[SK+"「受動態」","彼女はみんなに知られている。","She is known to everyone.","【2】(4) be known to"],
+[SK+"「受動態」","地面は雪に覆われていた。","The ground was covered with snow.","【2】(5) be covered with"],
+[SK+"「受動態」","（同じ意味に）Did your five-year-old son draw this picture?","Was this picture drawn by your five-year-old son?","【3】(1) 受動態の疑問文"],
+[SK+"「受動態」","（同じ意味に）What is the flower called in Japanese?","What do you call the flower in Japanese?","【3】(2) 受動態 → 能動態"],
+[SK+"「受動態」","（同じ意味に）You must not leave the door open.","The door must not be left open.","【3】(3) 助動詞＋be＋過去分詞"],
+[SK+"「受動態」","（同じ意味に）A pretty girl spoke to me on the street.","I was spoken to by a pretty girl on the street.","【3】(4) 群動詞の受動態"],
+[SK+"「受動態」","（同じ意味に）His success pleased everybody.","Everybody is pleased with his success.","【3】(5) be pleased with"],
+[SK+"「受動態」","（同じ意味に）Who directed this foreign film?","By whom was this foreign film directed?","【4】(1) By whom ～?"],
+[SK+"「受動態」","（同じ意味に）Science cannot solve all the problems of life.","Some of the problems of life can be solved by science.","【4】(2) 部分否定と受動態"],
+[SK+"「受動態」","（同じ意味に）Tom looked after the dogs while we were out.","The dogs were looked after by Tom while we were out.","【4】(3) look after の受動態"],
+[SK+"「受動態」","（同じ意味に）A bus ran over a dog on the street.","A dog was run over by a bus on the street.","【4】(4) run over の受動態"],
+[SK+"「受動態」","（同じ意味に）They say that she is a very good cook.","It is said that she is a very good cook.","【4】(5) It is said that ～"],
+[SK+"「受動態」","（能動態に）What language is spoken in Canada?","What language do they speak in Canada?","【5】(1) 受動態 → 能動態"],
+[SK+"「受動態」","（受動態に）Who will complete this work?","By whom will this work be completed?","【5】(2) By whom will ～ be done?"],
+[SK+"「受動態」","（受動態に）The news of his death surprised me.","I was surprised at the news of his death.","【5】(3) be surprised at"],
+[SK+"「受動態」","（能動態に）The dishes have been washed by Betty.","Betty has washed the dishes.","【5】(4) 現在完了の受動態 → 能動態"],
+[SK+"「受動態」","（能動態に）Wine is made from grapes.","They make wine from grapes.","【5】(5) 受動態 → 能動態"],
+[SK+"「名詞・冠詞・代名詞」","月は東から昇ります。","The moon rises in the east.","【1】(1) 唯一のものに the"],
+[SK+"「名詞・冠詞・代名詞」","君は貧しい人々に親切にするべきだ。","You should be kind to the poor.","【1】(2) the＋形容詞＝〜な人々"],
+[SK+"「名詞・冠詞・代名詞」","その池にはたくさんの魚がいました。","There were many fish in the pond.","【1】(3) fish（単複同形）"],
+[SK+"「名詞・冠詞・代名詞」","5人のアメリカ人と3人の日本人がそのパーティーに来ました。","Five Americans and three Japanese came to the party.","【1】(4) Japanese（単複同形）"],
+[SK+"「名詞・冠詞・代名詞」","その図書館はわたしの家から歩いて10分のところにあります。","The library is about ten minutes' walk from my house.","【1】(5) ～ minutes' walk"],
+[SK+"「名詞・冠詞・代名詞」","ネコを好きな人もいれば、嫌いな人もいます。","Some like cats and others don't.","【1】(6) Some ～, others …"],
+[SK+"「名詞・冠詞・代名詞」","わたしには2人のおばがいますが、1人は大阪に、もう1人は九州にいます。","I have two aunts; one is in Osaka and the other is in Kyushu.","【1】(7) one ～, the other …"],
+[SK+"「名詞・冠詞・代名詞」","昨夜はひどく雨が降りました。","It rained very hard last night.","【1】(8) 天気の It"],
+[SK+"「名詞・冠詞・代名詞」","彼はたいへん親切な人だそうです。","It is said that he is a very kind man.","【1】(9) It is said that ～"],
+[SK+"「名詞・冠詞・代名詞」","この国の気候はイングランドの気候とよく似ている。","The climate of this land is like that of England.","【1】(10) that of ～（くり返しをさける）"],
+[SK+"「名詞・冠詞・代名詞」","（同じ意味に）While she was staying in Japan, she ate sushi.","During her stay in Japan, she ate sushi.","【2】(1) while → during"],
+[SK+"「名詞・冠詞・代名詞」","（同じ意味に）Your answer is much different from mine.","There is a great difference between your answer and mine.","【2】(2) different → difference"],
+[SK+"「名詞・冠詞・代名詞」","（同じ意味に）Those books are mine.","Those books belong to me.","【2】(3) belong to"],
+[SK+"「名詞・冠詞・代名詞」","（同じ意味に）I finished the work in five days.","It took me five days to finish the work.","【2】(4) It takes 人 時間 to do"],
+[SK+"「名詞・冠詞・代名詞」","（同じ意味に）The price of this book was ten dollars five years ago.","It cost me ten dollars to buy the book five years ago.","【2】(5) It costs 人 金額 to do"],
+[SK+"「名詞・冠詞・代名詞」","あなたたちのどちらかが間違っています。","Either of you is wrong.","【3】(1) Either of ～（単数扱い）"],
+[SK+"「名詞・冠詞・代名詞」","わたしの両親は2人とも彼女を知りません。","Neither of my parents knows her.","【3】(2) Neither of ～"],
+[SK+"「名詞・冠詞・代名詞」","このクラスの少年はみな野球が好きです。","Every boy in this class likes baseball.","【3】(3) every＋単数"],
+[SK+"「名詞・冠詞・代名詞」","わたしはそれらをすべて知っているわけではありません。","I don't know all of them.","【3】(4) 部分否定"],
+[SK+"「名詞・冠詞・代名詞」","わたしは新しいのよりこの古い靴が好きです。","I like these old shoes better than the new ones.","【3】(5) ones"],
+[SK+"「名詞・冠詞・代名詞」","彼女は週に2回、自分の部屋を掃除します。","She cleans her room [twice] a week.","【4】(1) 1語補う"],
+[SK+"「名詞・冠詞・代名詞」","彼は男子校に通っているのですか。","Does he go to a [boys'] high school?","【4】(2) 1語補う"],
+[SK+"「名詞・冠詞・代名詞」","ここから駅までは2キロくらいです。","It [is] about two kilometers from here to the station.","【4】(3) 1語補う"],
+[SK+"「名詞・冠詞・代名詞」","国にはそれぞれ独自の文化があります。","[Each] of the countries has its own culture.","【4】(4) 1語補う"],
+[SK+"「名詞・冠詞・代名詞」","オリンピックは4年に1度開催されます。","The Olympic Games are held [every] four years.","【4】(5) 1語補う"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","この映画を知っている人はもうほとんどいません。","Few people know this movie now.","【1】(1) few（ほとんどない）"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","彼はフランス語は話せません。ドイツ語もだめです。","He can't speak French. He cannot speak German either.","【1】(2) 否定の「〜も」either"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","この村には全く病院がありません。","There are no hospitals in this village.","【1】(3) no＋名詞"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（同じ意味に）They sing very well.","They are very good singers.","【2】(1) 動詞＋副詞 → 形容詞＋名詞"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（同じ意味に）This building was built twenty years ago.","This building is twenty years old.","【2】(2) ～ years old"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（同じ意味に）Will you carry these chairs to the next room?","Please carry these chairs to the next room.","【2】(3) 命令文"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（同じ意味に）If you don't get up at once, you'll be late.","Get up at once, or you'll be late.","【2】(4) 命令文, or ～"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（同じ意味に）My brother drives a car carefully.","My brother is a careful driver.","【2】(5) 形容詞＋名詞"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（同じ意味に）My mother gets up early.","My mother is an early riser.","【2】(6) early riser"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（同じ意味に）I didn't see any birds in the sky.","I saw no birds in the sky.","【2】(7) not any → no"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","もっと安いものはありますか。","Do you have anything cheaper?","【3】(1) 1語不要","","cheap"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","私は日曜日にはたいてい友達と買い物に行きます。","I usually go shopping with my friends on Sunday.","【3】(2) 頻度の副詞の位置"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","英語を話すときは、恥ずかしがってはいけません。","Don't be shy when you speak English.","【3】(3) Don't be ～"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","私は2、3日前に公園であなたのおじに会いました。","I met your uncle in the park a few days ago.","【3】(4) a few days ago"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","傘を持って行くのを忘れないでね。","Please don't forget to take your umbrella with you.","【3】(5) don't forget to do"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（What で始まる感嘆文に）This book is very interesting.","What an interesting book this is!","【4】(1)① 感嘆文 What"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（How で始まる感嘆文に）This book is very interesting.","How interesting this book is!","【4】(1)② 感嘆文 How"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（What で始まる感嘆文に）He runs very fast.","What a fast runner he is!","【4】(2)① 感嘆文 What"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","（How で始まる感嘆文に）He runs very fast.","How fast he runs!","【4】(2)② 感嘆文 How"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","月曜日はいつも忙しいとは限りません。","I'm not always busy on Mondays.","【5】(1) 部分否定 not always（1語不要）","","usually"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","宿題が終わるまでテレビゲームはしてはいけませんよ。","Never play video games before you finish your homework.","【5】(2) Never ～（強い禁止）"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","私は本を読む時間がほとんどありません。","I have little time to read books.","【5】(1) little＋数えられない名詞"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","ほとんどの生徒はその難しい問題に答えられませんでした。","Few students could answer the difficult question.","【5】(2) few＋複数名詞"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","先週私たちはなんて忙しかったのでしょう。","How busy we were last week!","【5】(3) 感嘆文 How"],
+[SK+"「形容詞・副詞・命令文・感嘆文」","これはなんて美しい写真なのでしょう。（What から始める）","What a beautiful picture this is!","【5】(4) 感嘆文 What"],
+[SK+"「比較」","この公園はあの公園の5倍の広さです。","This park is five times as large as that park.","【1】(1) ～ times as … as"],
+[SK+"「比較」","地球は太陽よりずっと小さい。","The earth is much smaller than the sun.","【1】(2) 比較級の強め much"],
+[SK+"「比較」","もうちょっとゆっくり話してくれませんか。","Will you speak a little more slowly?","【1】(3) a little＋比較級"],
+[SK+"「比較」","マイクとジョンではどちらがより注意深く運転しますか。","Who drives more carefully, Mike or John?","【1】(4) Who ～ 比較級, A or B?"],
+[SK+"「比較」","だんだん暖かくなってきています。","It's getting warmer and warmer.","【1】(5) 比較級 and 比較級"],
+[SK+"「比較」","（同じ意味に）This question is easier than that.","That question is more difficult than this.","【2】(1) 反対の形容詞で比較"],
+[SK+"「比較」","（同じ意味に）March is longer than February.","February is not as long as March.","【2】(2) not as ～ as ※so も可"],
+[SK+"「比較」","（同じ意味に）Tom can swim better than I can.","I can't swim as well as Tom.","【2】(3) not as well as"],
+[SK+"「比較」","（同じ意味に）Tokyo is the biggest city in Japan.","Tokyo is bigger than any other city in Japan.","【2】(4) 比較級＋than any other"],
+[SK+"「比較」","（同じ意味に）There is nothing so interesting as mathematics.","Mathematics is the most interesting of all.","【2】(5) the most ～ of all"],
+[SK+"「比較」","（同じ意味に）Masao is younger than you by two years.","Masao is two years younger than you.","【2】(6) 差の表し方"],
+[SK+"「比較」","（同じ意味に）His room is twice as large as mine.","My room is half as large as his.","【2】(7) half as ～ as"],
+[SK+"「比較」","（同じ意味に）Ken can run the fastest in his class.","Ken is the fastest runner in his class.","【2】(8) the fastest runner"],
+[SK+"「比較」","（同じ意味に）You should do your best.","You should do as much as you can.","【2】(9) as much as you can"],
+[SK+"「比較」","（同じ意味に）He prefers oranges to apples.","He likes oranges better than apples.","【2】(10) like A better than B"],
+[SK+"「比較」","その4本の映画の中で1番おもしろいものはどれですか。","Which movie is the most interesting of the four?","【3】(1) Which ～ the most … of"],
+[SK+"「比較」","春休みの間にできるだけ多くの本を読みなさい。","Read as many books as possible during the spring vacation.","【3】(2) as many ～ as possible"],
+[SK+"「比較」","時間ほど大切なものはない。","Nothing is more important than time.","【3】(3) Nothing is 比較級 than"],
+[SK+"「比較」","その国の面積は日本の半分である。","The area of that country is half as large as that of Japan.","【3】(4) half as ～ as／that of"],
+[SK+"「比較」","アマゾン川は世界で2番目に長い川である。","The Amazon is the second longest river in the world.","【3】(5) the second 最上級"],
+[SK+"「比較」","読書ほど楽しいものはありません。","Nothing is [as/so] pleasant as reading.","【4】(1) 1語補う"],
+[SK+"「比較」","ロイはわたしより20cm高く跳ぶことができました。","Roy was [able] to jump 20 centimeters higher than I was.","【4】(2) 1語補う"],
+[SK+"「比較」","彼は日本で最も人気のある歌手の一人です。","He is one of the most popular [singers] in Japan.","【4】(3) 1語補う"],
+[SK+"「比較」","彼はわたしの3倍多くのお金を持っています。","He has three times as [much] money as I do.","【4】(4) 1語補う"],
+[SK+"「比較」","できるだけ注意深く運転してください。","Please drive as carefully as you [can].","【4】(5) 1語補う"],
+[SK+"「不定詞・動名詞」","なにか食べるものをください。","Please give me something to eat.","【1】(1) something to eat"],
+[SK+"「不定詞・動名詞」","ぼくたちは釣りや水泳を楽しんだものだった。","We would enjoy fishing or swimming.","【1】(2) would（〜したものだ）／enjoy doing"],
+[SK+"「不定詞・動名詞」","学校に出かける前に30分ほど勉強した。","I studied for about half an hour before going to school.","【1】(3) 前置詞＋動名詞"],
+[SK+"「不定詞・動名詞」","その川を泳いで渡るのは簡単だ。","Swimming across the river is easy.","【1】(4) 動名詞が主語"],
+[SK+"「不定詞・動名詞」","彼はそこに行かないことにしました。","He decided not to go there.","【1】(5) not to do"],
+[SK+"「不定詞・動名詞」","（同じ意味に）Did they have any food?","Did they have anything to eat?","【2】(1) anything to eat"],
+[SK+"「不定詞・動名詞」","（同じ意味に）My father plays baseball well.","My father is good at playing baseball.","【2】(2) be good at doing"],
+[SK+"「不定詞・動名詞」","（同じ意味に）Let's have lunch in the park together.","How about having lunch in the park with me?","【2】(3) How about doing?"],
+[SK+"「不定詞・動名詞」","（同じ意味に）I listened to music after dinner last night.","I ate dinner before listening to music last night.","【2】(4) before doing ※had も可"],
+[SK+"「不定詞・動名詞」","（同じ意味に）I am very busy today.","I have a lot of things to do today.","【2】(5) things to do"],
+[SK+"「不定詞・動名詞」","私は再びあなたに会えるのを楽しみに待っています。（7語）","I'm looking forward to seeing you again.","【3】(1) look forward to doing"],
+[SK+"「不定詞・動名詞」","失敗するのを恐れてはいけません。（6語）","Don't be afraid of making mistakes.","【3】(2) be afraid of doing"],
+[SK+"「不定詞・動名詞」","あなたの誕生日会に招待してくれてありがとう。（9語）","Thank you for inviting me to your birthday party.","【3】(3) Thank you for doing"],
+[SK+"「不定詞・動名詞」","彼女は何も言わずに部屋を出て行った。（9語）","She went out of the room without saying anything.","【3】(4) without doing"],
+[SK+"「不定詞・動名詞」","私はその知らせを聞いて悲しかった。（7語）","I was sad to hear the news.","【3】(5) 感情の原因 to do"],
+[SK+"「不定詞・動名詞」","そんな間違いをするとは、彼はなんと愚かなんだろう！","How foolish he is to make such a mistake!","【4】(1) 判断の根拠 to do"],
+[SK+"「不定詞・動名詞」","窓を開けてくださいませんか。","Would you mind opening the window?","【4】(2) Would you mind doing? ※Do も可"],
+[SK+"「不定詞・動名詞」","電話を拝借してもよろしいですか。","Would you mind my using your telephone?","【4】(3) 動名詞の意味上の主語 ※me も可"],
+[SK+"「不定詞・動名詞」","彼女は成長して美しい娘になりました。","She grew up to be a beautiful lady.","【4】(4) 結果の to do"],
+[SK+"「不定詞・動名詞」","その人は90歳まで生きました。","The man lived to be ninety years old.","【4】(5) 結果の to do"],
+[SK+"「不定詞・動名詞」","英語の本を読むことはあなたがたにとって難しいけれど、良いことです。","Reading English books [is] difficult but good for you.","【5】(1) 1語補う"],
+[SK+"「不定詞・動名詞」","私の旅行中に犬の世話をしてくれてありがとう。","Thank you for [taking] care of my dog during my trip.","【5】(2) 1語補う"],
+[SK+"「不定詞・動名詞」","彼女は母親のような良い教師になるために、一生懸命に勉強しました。","She studied hard to be a good teacher [like] her mother.","【5】(3) 1語補う"],
+[SK+"「不定詞・動名詞」","何か書くものを貸してあげましょうか。","Shall I [lend] you something to write with?","【5】(4) 1語補う"],
+[SK+"「不定詞・動名詞」","あなたはどちらの映画を見たいですか。","Which movie [would] you like to see?","【5】(5) 1語補う"],
+[SK+"「不定詞（発展）」","（同じ意味に）To have good friends is important.","It is important to have good friends.","【1】(1) It is ～ to do"],
+[SK+"「不定詞（発展）」","（同じ意味に）I'm so busy that I cannot help you.","I'm too busy to help you.","【1】(2) so ～ that → too ～ to"],
+[SK+"「不定詞（発展）」","（同じ意味に）He was stupid to do such a thing.","It was stupid of him to do such a thing.","【1】(3) It is ～ of 人 to do"],
+[SK+"「不定詞（発展）」","（同じ意味に）He was lucky enough to get the present.","He was so lucky that he could get the present.","【1】(4) enough to → so ～ that"],
+[SK+"「不定詞（発展）」","（同じ意味に）Shall I help you with the dishes?","Do you want me to help you with the dishes?","【1】(5) want 人 to do"],
+[SK+"「不定詞（発展）」","彼らは何も言えないほど疲れていた。","They were too tired to say anything.","【2】(1) too ～ to"],
+[SK+"「不定詞（発展）」","お医者さんは彼に食べ過ぎないように言いました。","The doctor told him not to eat too much.","【2】(2) tell 人 not to do"],
+[SK+"「不定詞（発展）」","君はわたしに何をしてほしいの。","What do you want me to do?","【2】(3) want 人 to do"],
+[SK+"「不定詞（発展）」","わたしは彼に窓を開けるように言いました。","I told him to open the windows.","【2】(4) tell 人 to do"],
+[SK+"「不定詞（発展）」","彼女は親切にもわたしたちを駅まで連れて行ってくれました。","She was kind enough to take us to the station.","【2】(5) kind enough to do"],
+[SK+"「不定詞（発展）」","早起きは健康に良い。","It is good for our health to get up early.","【3】(1) It is ～ for … to do"],
+[SK+"「不定詞（発展）」","母は私が偉大な音楽家になることを望んでいます。","My mother wants me to be a great musician.","【3】(2) want 人 to do"],
+[SK+"「不定詞（発展）」","わたしの弟はどこに行ってよいのかわかりませんでした。","My brother didn't know where to go.","【3】(3) where to do"],
+[SK+"「不定詞（発展）」","トムは親切にも私の宿題を手伝ってくれた。","Tom was kind enough to help me with my homework.","【3】(4) kind enough to do"],
+[SK+"「不定詞（発展）」","暇であればあなたにいっしょに来ていただきたいのですが。","I would like you to come with me if you are free.","【3】(5) would like 人 to do"],
+[SK+"「不定詞（発展）」","この本は子どもが読めるくらい十分にやさしい本だ。","This book is easy enough for kids to read.","【4】(1) ～ enough for 人 to do"],
+[SK+"「不定詞（発展）」","わたしはどのバスに乗ったらよいか彼女に聞きました。","I asked her which bus to take.","【4】(2) which ～ to do"],
+[SK+"「不定詞（発展）」","それらの問題はとても難しくて、私には解けなかった。","Those questions were so difficult that I couldn't answer them.","【4】(3) so ～ that … can't"],
+[SK+"「不定詞（発展）」","わたしはたまたま駅でトムに会いました。","I happened to meet Tom at the station.","【4】(4) happen to do"],
+[SK+"「不定詞（発展）」","彼女は親切な女の子のようだ。","She seems to be a kind girl.","【4】(5) seem to do"],
+[SK+"「不定詞（発展）」","彼に2度とそんな間違いをしないように言っておきなさい。","Tell him [not] to make such a mistake again.","【5】(1) 1語補う"],
+[SK+"「不定詞（発展）」","この家は彼らが住むには小さすぎる。","This house is too small [for] them to live in.","【5】(2) 1語補う"],
+[SK+"「不定詞（発展）」","このコンピュータはポケットに入れて運べるくらい小さい。","This computer is small [enough] to carry in the pocket.","【5】(3) 1語補う"],
+[SK+"「不定詞（発展）」","私はその問題を解くことは難しいとわかった。","I found it difficult [to] solve the problem.","【5】(4) 1語補う"],
+[SK+"「不定詞（発展）」","今度生まれてくる子は男の子がいいな。","I [would] like our new baby to be a boy.","【5】(5) 1語補う"],
+[SK+"「接続詞・前置詞」","私の質問に答える前によく考えなさい。","Think carefully before answering my question.","【1】(1) before doing"],
+[SK+"「接続詞・前置詞」","彼は年のわりには若く見える。","He looks young for his age.","【1】(2) for one's age"],
+[SK+"「接続詞・前置詞」","太陽は東から昇ることは誰でも知っている。","Everyone knows that the sun rises in the east.","【1】(3) that 節"],
+[SK+"「接続詞・前置詞」","彼はケーキを4つに切り分けた。","He cut the cake into four pieces.","【1】(4) into（〜に）"],
+[SK+"「接続詞・前置詞」","もし明日雨が降ったら、私は行かない。","If it rains tomorrow, I won't go.","【1】(5) 条件の if は現在形"],
+[SK+"「接続詞・前置詞」","（同じ意味に）We visited a lot of temples while we stayed in Nara.","We visited a lot of temples during our stay in Nara.","【2】(1) while → during"],
+[SK+"「接続詞・前置詞」","（同じ意味に）I can't sing. I can't dance, either.","I can neither sing nor dance.","【2】(2) neither A nor B"],
+[SK+"「接続詞・前置詞」","（同じ意味に）He studied hard, but he could not get high marks.","Though he studied hard, he could not get high marks.","【2】(3) but → though ※Although も可"],
+[SK+"「接続詞・前置詞」","（同じ意味に）On seeing a police officer, he started running away.","As soon as he saw a police officer, he started running away.","【2】(4) on doing → as soon as"],
+[SK+"「接続詞・前置詞」","（同じ意味に）He came to Japan when he was twelve years old.","He came to Japan at the age of twelve.","【2】(5) at the age of"],
+[SK+"「接続詞・前置詞」","彼はとても正直な人なので皆から愛されている。","As he is a very honest person, he is loved by everyone.","【3】(1) as（理由）※英文和訳の問題を逆向きに"],
+[SK+"「接続詞・前置詞」","私たちが出発しようとしていたちょうどそのとき、彼が私を訪ねてきた。","Just as we were about to leave, he called on me.","【3】(2) just as（ちょうど〜とき）"],
+[SK+"「接続詞・前置詞」","私たちは普通、成長するにつれ賢くなるものだ。","As we grow older, we usually become wiser.","【3】(3) as（〜につれて）"],
+[SK+"「接続詞・前置詞」","言われたとおりにそれをやりなさい。","Do it as you are told.","【3】(4) as（〜のとおりに）"],
+[SK+"「接続詞・前置詞」","彼は親切な医者として有名だ。","He is famous as a kind doctor.","【3】(5) as（〜として）"],
+[SK+"「接続詞・前置詞」","一生懸命勉強すれば、あなたは簡単にこの質問に答えられるようになるでしょう。","Study hard, and you'll be able to answer this question with ease.","【4】(1) 命令文, and ～／with ease"],
+[SK+"「接続詞・前置詞」","今がんばらないと、将来厳しいことになりますよ。","Unless you study hard now, you will have a hard time in the future.","【4】(2) unless"],
+[SK+"「接続詞・前置詞」","彼が来ようが来まいがどうでもよい。","It makes no difference whether he comes or not.","【4】(3) whether ～ or not"],
+[SK+"「接続詞・前置詞」","エンジンをかけたまま車から離れてはいけません。","Don't go away from your car with the engine running.","【4】(4) with＋名詞＋doing"],
+[SK+"「接続詞・前置詞」","京都に行けば必ず清水寺を訪れる。","I never go to Kyoto without visiting Kiyomizu-dera.","【4】(5) never ～ without doing"],
+[SK+"「接続詞・前置詞」","あなたはこの計画に賛成ですか、反対ですか。（7語）","Are you for or against this plan?","【5】(1) for or against"],
+[SK+"「接続詞・前置詞」","彼は今度の日曜までに戻ってくると思いませんか。（10語）","Don't you think that he'll come back by next Sunday?","【5】(2) Don't you think ～?／by"],
+[SK+"「接続詞・前置詞」","暗くならないうちに家に帰ったほうがいいよ。（8語）","You'd better go home before it gets dark.","【5】(3) had better／before it gets dark"],
+[SK+"「接続詞・前置詞」","彼はパーティーには来ないと思う。（9語）","I'm afraid that he won't come to the party.","【5】(4) I'm afraid that ～"],
+[SK+"「接続詞・前置詞」","大雪のため列車は定刻に到着しなかった。（10語）","The heavy snow kept the train from arriving on time.","【5】(5) keep 人 from doing"],
 // 塾の定着度確認テストJr 文法・作文総合演習1〜10（テストの順に出題）
 [JR+"1","（同じ意味に）How many seconds does a minute have?","How many seconds are there in a minute?","【1】(1) have → There are ～ in"],
 [JR+"1","（同じ意味に）He was a careful driver.","He drove a car carefully.","【1】(2) 名詞 driver → 動詞＋副詞"],
@@ -782,7 +990,11 @@ const DATA = [
 ["英作文の表現","緑茶は健康によいと言われています。","It is said that green tea is good for our health."],
 ["英作文の表現","これら2つの理由から、私はこの考えに賛成です。","For these two reasons, I agree with this idea."],
 ["英作文の表現","そういうわけで、私は先生になりたいのです。","That is why I want to be a teacher."]
-].map(([cat,ja,en,role,alt])=>({cat,ja,en,role,alt}));  // alt：別の正しい語順（| 区切り）
+].map(([cat,ja,en,role,alt,extra])=>{
+  // en の [語] は「1語補う」問題で□にする語（[as/so] のように / で別解）。extra は「1語不要」問題のまぎらわしい語
+  const m = en.match(/\[([^\]]+)\]/);
+  return {cat, ja, raw:en, en: en.replace(/\[([^\]\/]+)[^\]]*\]/, "$1"), role, alt, extra, fill: m ? m[1].split("/") : null};
+});  // alt：別の正しい語順（| 区切り）
 const EMAIL = "メール返信の型";
 
 const $ = id => document.getElementById(id);
@@ -921,8 +1133,8 @@ const GRAMMAR = "原形不定詞";
 const TEST1 = "2026年9月 Wアカ定着度確認テスト 文法・作文総合演習２";
 // テストの順番どおりに出題する場面
 const JR_CATS = Array.from({length:10},(_, i)=>JR+(i+1));
-const ORDERED = [EMAIL, TEST1, ...JR_CATS];
-const CATS = [...new Set(["すべて", TEST1, ...JR_CATS, EMAIL, "会話表現", "英作文の表現", GRAMMAR, "Would you mind ～?", "make up one's mind", ...DATA.map(d=>d.cat)])];
+const ORDERED = [EMAIL, TEST1, ...JR_CATS, ...SK_CATS];
+const CATS = [...new Set(["すべて", ...SK_CATS, TEST1, ...JR_CATS, EMAIL, "会話表現", "英作文の表現", GRAMMAR, "Would you mind ～?", "make up one's mind", ...DATA.map(d=>d.cat)])];
 let cat = "すべて";
 let round = [], qi = 0, tiles = [], placed = [], words = [];
 let startT = 0, timerId = null, locked = false, hinted = false;
@@ -931,7 +1143,7 @@ let results = [], deck = [];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 // 場面ボタンの表示名（長いテスト名を短く）
-const shortCat = c => c.startsWith(JR) ? "Jr 演習" + c.slice(JR.length) : c===TEST1 ? "9月テスト 演習２" : c;
+const shortCat = c => c.startsWith(SK) ? "夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Jr 演習" + c.slice(JR.length) : c===TEST1 ? "9月テスト 演習２" : c;
 function renderChips(){
   const box = $("chips"); box.innerHTML = "";
   CATS.forEach(c=>{
@@ -974,7 +1186,7 @@ function nextRound(list){
 }
 
 // 文頭でも小文字にしない語（人名・地名・言語名・敬称など）
-const PROPER = /^(English|Goro|Hokkaido|Jane|Jimmy|John|Kyoto|Lucy's|Mary|Mike|Miss|Mother|Mr\.?|Nancy|New|Ron|Tokyo|Tom|Viki|Japan|Hanako|Taro|Kate|Ken|Emily|Hiroko)[,.?!]?$/;
+const PROPER = /^(Mt\.|February|Roy|Masao|Betty|English|Goro|Hokkaido|Jane|Jimmy|John|Kyoto|Lucy's|Mary|Mike|Miss|Mother|Mr\.?|Nancy|New|Ron|Tokyo|Tom|Viki|Japan|Hanako|Taro|Kate|Ken|Emily|Hiroko)[,.?!]?$/;
 // 英文をカードの単語に分ける。文末記号は独立したカード
 function toWords(en){
   const endP = /[?.!]$/.test(en) ? en.slice(-1) : "";
@@ -990,7 +1202,9 @@ function loadQ(){
   const q = round[qi];
   words = toWords(q.en);
   alts = (q.alt || "").split("|").filter(Boolean).map(a=>toWords(a).join(" "));
-  tiles = words.map((w,i)=>({id:i,w,used:false}));
+  blankIdx = q.fill ? toWords(q.raw).findIndex(w=>w.includes("[")) : -1;
+  tiles = words.map((w,i)=> i===blankIdx ? {id:i, w:"□", blank:true, typed:"", used:false} : {id:i,w,used:false});
+  if(q.extra) tiles.push({id:words.length, w:q.extra, used:false});
   // 文末記号（? . !）のカードは、いつも選択肢の最後（右下）に置く
   const isP = t => /^[?.!]$/.test(t.w);
   const body = tiles.filter(t=>!isP(t)), punct = tiles.filter(isP);
@@ -998,6 +1212,7 @@ function loadQ(){
   do{ order = shuffle(body).concat(punct); } while(body.length>1 && order.map(t=>t.w).join(" ")===words.join(" "));
   tiles = order;
   placed = []; locked = false; hinted = false;
+  $("okBtn").classList.toggle("hidden", blankIdx < 0);
   $("qnum").textContent = qi+1;
   $("prompt").textContent = q.ja;
   $("cat").textContent = q.role ? q.cat + "｜" + q.role : q.cat;
@@ -1009,12 +1224,41 @@ function loadQ(){
 }
 
 function tileById(id){return tiles.find(t=>t.id===id);}
+let blankIdx = -1;
+const normW = w => String(w||"").trim().replace(/[’‘]/g,"'").toLowerCase();
+// i 番目に置いたカード t が正しいか（□は入力した語で判定）
+function matchAt(t, i){
+  if(t.blank) return i===blankIdx && round[qi].fill.some(f=>normW(f)===normW(t.typed));
+  return t.w===words[i];
+}
+const tileText = t => t.blank ? (t.typed || "□") : t.w;
+// 全部並べて□も入力済みなら答え合わせ。□が空ならそこに入力をうながす
+function tryCheck(){
+  if(locked || placed.length!==words.length) return;
+  const b = tiles.find(t=>t.blank && t.used);
+  if(b && !normW(b.typed)){ const inp = $("answer").querySelector("input"); if(inp) inp.focus(); $("feedback").textContent = "□に入る1語を入力してください"; return; }
+  check();
+}
 
 function render(){
   const ans = $("answer"); ans.innerHTML = "";
   placed.forEach((id,idx)=>{
+    const tt = tileById(id);
+    if(tt.blank){
+      // □は入力欄になる。×で戻す
+      const wrap = document.createElement("span"); wrap.className = "blankwrap";
+      const inp = document.createElement("input");
+      inp.className = "blank-in en"; inp.value = tt.typed; inp.placeholder = "1語";
+      inp.autocapitalize = "off"; inp.autocomplete = "off"; inp.spellcheck = false; inp.disabled = locked;
+      inp.oninput = ()=>{ tt.typed = inp.value; };
+      inp.onkeydown = e=>{ if(e.key==="Enter"){ e.preventDefault(); tryCheck(); } };
+      const x = document.createElement("button"); x.className = "blank-x"; x.textContent = "×"; x.setAttribute("aria-label","□を戻す");
+      x.onclick = ()=>{ if(locked) return; play("back"); tt.used=false; placed.splice(idx,1); render(); };
+      wrap.append(inp, x); ans.appendChild(wrap);
+      return;
+    }
     const b = document.createElement("button");
-    const w = tileById(id).w;
+    const w = tt.w;
     b.className = "tile";
     // the word placed first in the answer line is shown with a capital letter
     b.textContent = idx===0 ? w.charAt(0).toUpperCase() + w.slice(1) : w;
@@ -1025,9 +1269,16 @@ function render(){
   const pool = $("pool"); pool.innerHTML = "";
   tiles.forEach(t=>{
     const b = document.createElement("button");
-    b.className = "tile" + (t.used ? " used" : ""); b.textContent = t.w;
+    b.className = "tile" + (t.used ? " used" : "") + (t.blank ? " blanktile" : ""); b.textContent = t.w;
     b.tabIndex = t.used ? -1 : 0;
-    b.onclick = ()=>{ if(locked||t.used) return; if(placed.length+1<words.length) play("tap"); t.used=true; placed.push(t.id); render(); if(placed.length===words.length) check(); };
+    b.onclick = ()=>{
+      if(locked||t.used) return;
+      if(placed.length >= words.length) return;
+      if(placed.length+1<words.length) play("tap");
+      t.used=true; placed.push(t.id); render();
+      if(t.blank){ const inp = $("answer").querySelector("input"); if(inp) inp.focus(); }
+      if(placed.length===words.length) tryCheck();
+    };
     pool.appendChild(b);
   });
 }
@@ -1037,14 +1288,15 @@ function check(){
   const t = (performance.now()-startT)/1000;
   $("timer").textContent = t.toFixed(1);
   const q = round[qi];
-  const answer = placed.map(id=>tileById(id).w).join(" ");
-  if(answer === words.join(" ") || alts.includes(answer)){
+  const answer = placed.map(id=>tileText(tileById(id))).join(" ");
+  if(placed.every((id,i)=>matchAt(tileById(id), i)) || alts.includes(answer)){
     const ok = !hinted;
     results.push({q, ok, t, res: ok ? "正解" : "ヒントで正解", ans:answer});
     $("okCount").textContent = results.filter(r=>r.ok).length;
     const svg = '<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" transform="rotate(-80 50 50)"/></svg>';
-    const first = $("answer").querySelector(".tile");
-    if(first) first.textContent = first.textContent.charAt(0).toUpperCase() + first.textContent.slice(1);
+    const first = $("answer").firstElementChild;
+    if(first && first.classList.contains("tile")) first.textContent = first.textContent.charAt(0).toUpperCase() + first.textContent.slice(1);
+    $("answer").querySelectorAll("input").forEach(i=>i.disabled = true);
     $("answer").insertAdjacentHTML("beforeend", svg);
     play(ok ? "correct" : "hintOk");
     $("feedback").innerHTML = ok ? '<span class="right">正解</span>' : '正解（ヒントあり）';
@@ -1053,7 +1305,11 @@ function check(){
     results.push({q, ok:false, t, res:"まちがい", ans:answer});
     play("wrong");
     const a = $("answer"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
-    $("feedback").innerHTML = '<div>正しくは</div><div class="en wrongline" style="font-size:26px">'+q.en+'</div>';
+    a.querySelectorAll("input").forEach(i=>i.disabled = true);
+    $("feedback").innerHTML = '<div>正しくは</div><div class="en wrongline" style="font-size:26px"></div>';
+    // 補う語・不要な語を目立たせる
+    $("feedback").querySelector(".wrongline").innerHTML = escHTML(q.en).replace(q.fill ? new RegExp("\\b" + q.fill[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "\\b") : /$^/, m=>'<u>'+m+'</u>')
+      + (q.extra ? '<div style="font-size:15px;color:var(--ink-soft)">（不要な語：' + escHTML(q.extra) + '）</div>' : '');
     const nb = document.createElement("button");
     nb.className = "btn small"; nb.style.marginTop = "10px"; nb.textContent = "次へ";
     nb.onclick = advance;
@@ -1071,15 +1327,16 @@ function hint(){
   if(locked) return;
   hinted = true;
   let k = 0;
-  while(k<placed.length && tileById(placed[k]).w===words[k]) k++;
+  while(k<placed.length && matchAt(tileById(placed[k]), k)) k++;
   placed.slice(k).forEach(id=>tileById(id).used=false);
   placed = placed.slice(0,k);
   if(k < words.length){
-    const t = tiles.find(t=>!t.used && t.w===words[k]);
+    const t = k===blankIdx ? tiles.find(t=>t.blank) : tiles.find(t=>!t.used && !t.blank && t.w===words[k]);
+    if(t.blank) t.typed = round[qi].fill[0];
     t.used = true; placed.push(t.id);
   }
   render();
-  if(placed.length===words.length) check();
+  if(placed.length===words.length) tryCheck();
 }
 
 function finish(){
@@ -1116,6 +1373,7 @@ $("againBtn").onclick = ()=> mode==="vocab" ? nextVocab() : nextRound();
 $("homeBtn").onclick = ()=>{renderChips(); show("startScreen");};
 $("clearBtn").onclick = ()=>{ if(locked) return; tiles.forEach(t=>t.used=false); placed=[]; render(); };
 $("hintBtn").onclick = hint;
+$("okBtn").onclick = ()=>{ if(placed.length < words.length){ $("feedback").textContent = "カードをすべて並べてください"; return; } tryCheck(); };
 renderChips();
 
 /* ===================== 単語テスト ===================== */
