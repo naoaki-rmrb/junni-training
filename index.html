@@ -154,6 +154,18 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .choice{position:relative;overflow:visible}
 .choice .stamp{left:-4px;right:auto;top:50%;width:92px;height:92px;margin-top:-46px}
 .choice .stamp circle{stroke-width:6}
+.dict{margin-top:14px;padding:14px 14px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--tile);line-height:1.6}
+.dict .dh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dict .hw{font-family:Georgia,"Times New Roman",serif;font-size:28px;font-weight:700;letter-spacing:.01em}
+.dict .say{font:inherit;font-size:16px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:2px 10px;cursor:pointer}
+.dict .ipa{font-family:"Lucida Sans Unicode","Arial Unicode MS","Segoe UI",sans-serif;color:var(--ink-soft);font-size:16px}
+.dict .dpos{display:inline-block;font-size:12px;color:var(--red);border:1px solid var(--red);border-radius:4px;padding:0 5px;margin:6px 0 2px}
+.dict ol{margin:4px 0 10px;padding-left:1.6em;font-size:15px}
+.dict .exbtn{display:block;width:100%;text-align:left;font:inherit;font-size:17px;line-height:1.5;color:var(--ink);background:transparent;border:0;border-top:1px dashed var(--line);padding:10px 0 2px;cursor:pointer}
+.dict .exbtn .en{font-family:Georgia,"Times New Roman",serif;font-size:18px}
+.dict .exja{font-size:14px;color:var(--ink-soft);padding-bottom:2px}
+.dict .hl{color:var(--red);font-weight:700}
+.vtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .misslist .say{font:inherit;font-size:15px;margin-left:8px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:2px 8px;cursor:pointer;vertical-align:middle}
 @media (prefers-reduced-motion: reduce){
   .shake{animation:none}
@@ -1237,6 +1249,10 @@ const VOCAB = [
 ["熟語","would like A to do","Aに〜してほしい"]
 ].map(([pos,en,ja,syn])=>({pos,en,ja,syn}));
 
+/* 解説用の辞書データ：英語 → [品詞, [意味…], 例文, 例文の和訳, 音節区切り（アクセント付き）, 発音記号]
+   例文と和訳の *…* が見出し語（赤字）。音節区切り・発音記号は CMU 発音辞書（米音）と英語の分綴パターンから機械的に作成 */
+const DICT = {};
+
 let mode = "sent", vpos = "すべて", vdir = "e2j", vdeck = [], vlocked = false, vTimer = null;
 const VPOS = [...new Set(["すべて", "動詞", "名詞", "形容詞・副詞", "前置詞・接続詞など", "熟語", ...VOCAB.map(v=>v.pos)])];
 const VDIR = [["e2j","英語 → 日本語"],["j2e","日本語 → 英語"]];
@@ -1352,22 +1368,49 @@ function pickV(btn, o, q){
     correctBtn.insertAdjacentHTML("beforeend", '<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" transform="rotate(-80 50 50)"/></svg>');
     $("vok").textContent = results.filter(r=>r.ok).length;
     if(vdir==="j2e") setTimeout(()=>speak(q.en), 250);
-    setTimeout(advanceV, vdir==="j2e" ? 1300 : 800);
   }else{
     btn.classList.add("ng");
     play("wrong");
     setTimeout(()=>speak(q.en), 400);
-    const fb = $("vfeedback");
-    fb.innerHTML = '<div>正解は</div><div><span class="en wrongline" style="font-size:26px"></span>　<span class="wrongline"></span></div>';
-    fb.querySelector(".en").textContent = q.en;
-    fb.querySelectorAll(".wrongline")[1].textContent = q.ja;
-    const nb = document.createElement("button");
-    nb.className = "btn small"; nb.style.marginTop = "10px"; nb.textContent = "次へ";
-    nb.onclick = advanceV;
-    fb.appendChild(nb);
   }
+  // 正解・不正解のどちらでも、解説カードと「次へ」を出す
+  const fb = $("vfeedback");
+  fb.innerHTML = ok ? '<div class="vtop"><span class="right">正解</span></div>'
+                    : '<div class="vtop"><div><div>正解は</div><div><span class="en wrongline" style="font-size:26px"></span>　<span class="wrongline"></span></div></div></div>';
+  if(!ok){ fb.querySelector(".en").textContent = q.en; fb.querySelectorAll(".wrongline")[1].textContent = q.ja; }
+  const nb = document.createElement("button");
+  nb.className = "btn small"; nb.textContent = qi+1 < round.length ? "次へ" : "結果を見る";
+  nb.onclick = advanceV;
+  fb.querySelector(".vtop").appendChild(nb);
+  fb.appendChild(dictCard(q));
 }
 function advanceV(){ qi++; if(qi < round.length) loadV(); else finish(); }
+
+// *…* を赤字にして HTML にする
+const escHTML = t => String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const markHL = t => escHTML(t).replace(/\*([^*]+)\*/g, '<b class="hl">$1</b>');
+// 解説カード（音節・アクセント・発音記号・意味・例文〔タップで読み上げ〕・和訳）
+function dictCard(q){
+  const d = DICT[q.en];
+  const box = document.createElement("div"); box.className = "dict";
+  const [pos, senses, ex, exJa, syl, ipa] = d || [q.pos, [q.ja], "", "", "", ""];
+  box.innerHTML = '<div class="dh"><span class="hw"></span><button class="say" aria-label="発音を聞く">🔈</button></div>'
+    + (ipa ? '<div class="ipa"></div>' : '')
+    + '<span class="dpos"></span><ol></ol>'
+    + (ex ? '<button class="exbtn" aria-label="例文を聞く"><span class="en"></span> 🔈</button><div class="exja"></div>' : '');
+  box.querySelector(".hw").textContent = syl || q.en;
+  box.querySelector(".dh .say").onclick = ()=>speak(q.en);
+  if(ipa) box.querySelector(".ipa").textContent = "/" + ipa + "/";
+  box.querySelector(".dpos").textContent = pos;
+  const ol = box.querySelector("ol");
+  senses.forEach(s=>{ const li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+  if(ex){
+    box.querySelector(".exbtn .en").innerHTML = markHL(ex);
+    box.querySelector(".exbtn").onclick = ()=>speak(ex.replace(/\*/g,""));
+    box.querySelector(".exja").innerHTML = markHL(exJa);
+  }
+  return box;
+}
 
 $("tabSent").onclick = ()=>setTab("sent");
 $("tabVocab").onclick = ()=>setTab("vocab");
