@@ -1298,6 +1298,8 @@ function render(){
       if(placed.length >= words.length) return;
       if(placed.length+1<words.length) play("tap");
       t.used=true; placed.push(t.id); render();
+      // 選んだ単語を読み上げる（□と記号だけのカードは読まない）
+      if(soundOn && !t.blank && /[A-Za-z0-9]/.test(t.w)) speak(t.w.replace(/["“”]/g,""));
       if(t.blank){ const inp = $("answer").querySelector("input"); if(inp) inp.focus(); }
       if(placed.length===words.length) tryCheck();
     };
