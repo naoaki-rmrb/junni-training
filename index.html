@@ -173,7 +173,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <button id="tabRank" aria-pressed="false">ランキング</button>
   </div>
   <div id="sentPanel">
-    <p class="lead">日本語を見て、単語をタップして英語の質問文を作ります。1回10問。速さも計ります。</p>
+    <p class="lead">日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。</p>
     <p class="label">場面をえらぶ</p>
     <div class="chips" id="chips"></div>
     <button class="btn" id="startBtn">10問スタート</button>
@@ -354,6 +354,22 @@ const DATA = [
 ["職場体験","どこで働いたの？","Where did you work?"],
 ["職場体験","何日働いたの？","How many days did you work?"],
 ["職場体験","そこから何を学んだの？","What did you learn from it?"],
+["原形不定詞","母は私に部屋をそうじさせた。","My mother made me clean my room.","make＋人＋原形（〜させる）"],
+["原形不定詞","その映画は私を泣かせた。","The movie made me cry.","make＋人＋原形（〜させる）"],
+["原形不定詞","何が彼女の気持ちを変えさせたの？","What made her change her mind?","make＋人＋原形（〜させる）"],
+["原形不定詞","英語を学び始めたきっかけは何？","What made you start learning English?","make＋人＋原形（〜させる）"],
+["原形不定詞","父は私に車を運転させてくれた。","My father let me drive his car.","let＋人＋原形（〜させてあげる）"],
+["原形不定詞","自己紹介させてください。","Let me introduce myself.","let＋人＋原形（〜させてあげる）"],
+["原形不定詞","手伝わせてください。","Let me help you.","let＋人＋原形（〜させてあげる）"],
+["原形不定詞","あなたの自転車を使わせてくれる？","Will you let me use your bike?","let＋人＋原形（〜させてあげる）"],
+["原形不定詞","私は兄に宿題を手伝ってもらった。","I had my brother help me with my homework.","have＋人＋原形（〜してもらう）"],
+["原形不定詞","先生は私たちに教科書を読ませた。","The teacher had us read the textbook.","have＋人＋原形（〜してもらう・させる）"],
+["原形不定詞","彼女は私が宿題をするのを手伝ってくれた。","She helped me do my homework.","help＋人＋原形（〜するのを手伝う）"],
+["原形不定詞","私は母が夕食を作るのを手伝った。","I helped my mother cook dinner.","help＋人＋原形（〜するのを手伝う）"],
+["原形不定詞","私は彼が部屋に入るのを見た。","I saw him enter the room.","see＋人＋原形（〜するのを見る）"],
+["原形不定詞","私は誰かが私の名前を呼ぶのを聞いた。","I heard someone call my name.","hear＋人＋原形（〜するのを聞く）"],
+["原形不定詞","私たちは子どもたちがサッカーをするのを見た。","We watched the children play soccer.","watch＋人＋原形（〜するのを見る）"],
+["原形不定詞","私は地面がゆれるのを感じた。","I felt the ground shake.","feel＋物＋原形（〜するのを感じる）"],
 ["メール返信の型","それはすてきなイベントですね！","That sounds like a great event!","感想"],
 ["メール返信の型","誰が主催したのですか？","Who organized it?","質問1"],
 ["メール返信の型","それから、どのくらいの頻度で開催されていますか？","Also, how often is it held?","質問2"],
@@ -498,7 +514,8 @@ function soundTest(){
   else report("不明");
 }
 function renderSoundBtn(){ ["soundBtn","soundBtn2"].forEach(id=>{ const b=$(id); if(b) b.textContent = soundOn ? "🔊" : "🔇"; }); }
-const CATS = [...new Set(["すべて", EMAIL, ...DATA.map(d=>d.cat)])];
+const GRAMMAR = "原形不定詞";
+const CATS = [...new Set(["すべて", EMAIL, GRAMMAR, ...DATA.map(d=>d.cat)])];
 let cat = "すべて";
 let round = [], qi = 0, tiles = [], placed = [], words = [];
 let startT = 0, timerId = null, locked = false, hinted = false;
