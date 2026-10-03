@@ -232,6 +232,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     </div>
     <p class="label">ランキング（累計正解数）</p>
     <ul class="rank" id="rankList"></ul>
+    <button class="btn ghost small" id="wipeBtn" style="margin-top:6px;border-color:var(--red);color:var(--red)">この端末の記録を消す</button>
+    <p class="label" style="margin-top:6px">この端末の名前・学習の記録・問題ごとの○×を消して、最初からにします。スプレッドシート（ランキング）の記録は消えません。</p>
   </div>
   <div id="logPanel" class="hidden">
     <div class="tabs subtabs" role="group" aria-label="きろくの表示">
@@ -2150,6 +2152,16 @@ function drawPick(){
   });
 }
 $("pickBtn").onclick = ()=>openPick("sent");
+// この端末の記録を消す（確認つき）。サーバーの記録とは切りはなすため、端末のIDも新しくする
+$("wipeBtn").onclick = ()=>{
+  if(!confirm("本当に消しますか？\n\nこの端末の名前・学習の記録・問題ごとの○×が消えます。元には戻せません。\n（スプレッドシートのランキングの記録は消えません）")) return;
+  try{ [LS.hist, LS.nick, LS.uid, QS_KEY].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  UID = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+  lsSet(LS.uid, UID);
+  $("nickInput").value = "";
+  renderWho(); renderRanking();
+  alert("この端末の記録を消しました。");
+};
 $("vPickBtn").onclick = ()=>openPick("vocab");
 $("pickBack").onclick = ()=>{ show("startScreen"); };
 $("lvDay").onclick = ()=>setLogView("day");
