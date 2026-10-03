@@ -1311,7 +1311,8 @@ function loadChoiceQ(q){
     steps.push({tone:"pon"});
     if(after && after.trim().replace(/[.?!]/g,"")) steps.push({text:after.trim(), lang:"en"});
     steps.push({text:"選択肢", lang:"ja"});
-    steps.push({text:q.choices.map((c,i)=>(i+1)+". "+c+".").join(" "), lang:"en"});
+    // 番号と語句を別々に読み、間をあける（1 …… courage）
+    q.choices.forEach((c,i)=>{ steps.push({text:String(i+1), lang:"en"}, {pause:350}, {text:c, lang:"en"}, {pause:500}); });
     speakChain(steps);
   }
   startT = performance.now();
@@ -2002,6 +2003,7 @@ function speakChain(steps){
     if(id !== chainId || i >= steps.length) return;
     const st = steps[i++];
     if(st.tone){ play(st.tone); setTimeout(next, 1100); return; }
+    if(st.pause){ setTimeout(next, st.pause); return; }
     if(!("speechSynthesis" in window)){ next(); return; }
     let done = false;
     const fin = ()=>{ if(done) return; done = true; setTimeout(next, 150); };
@@ -2545,7 +2547,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004035249";
+const APP_VER = "20261004035539";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
