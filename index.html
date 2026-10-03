@@ -289,7 +289,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <p class="label">日本語の声</p><div class="nickrow"><select id="voiceJa"></select><button class="btn small" id="voiceJaTest">試す</button></div>
     <p class="label" id="voiceDiag" style="font-size:12px"></p>
     <p class="label">ここには、この端末に入っている声だけが出ます。「プレミアム」「拡張」と付いた声が自然です。</p>
-    <p class="label">iPhone で最初から入っている日本語の声はキョウコだけです。「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「日本語」で、オーレン・オトヤ・ハットリ（「拡張」がおすすめ）をダウンロードしてから、このページを開き直してください。Siri の声はブラウザでは使えません。</p>
+    <p class="label">iPhone では、「設定」でダウンロードした声（拡張・プレミアム）がブラウザから使えないことがあります。同じ名前が①②③と並んでいても、中身は同じ声のことがあります。</p>
   </details>
 </section>
 
@@ -1975,7 +1975,7 @@ const VDIR = [["e2j","英語 → 日本語"],["j2e","日本語 → 英語"]];
 /* speech: the browser's built-in voice, no network needed */
 let enVoice = null, jaVoice = null, enKey = "", jaKey = "";
 // 声の良さの点数：プレミアム＞拡張＞よく知られた自然な声＞その他。ふざけた声（Novelty）は除く
-const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy/i;
+const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy|ベル|震え|道化|オルガン|スーパースター|トリノイド|ささやき|バブル|チェロ|良い知らせ|悪い知らせ|アルバート|ザーボックス|ザーヴォックス|ボイン|ジュニア|ラルフ|フレッド|キャシー|おばあちゃん|おじいちゃん|ロッコ|シェリー|フロー|エディ|リード|サンディ/i;
 function voiceScore(v, natives){
   let sc = 0; const id = v.name + " " + v.voiceURI;
   if(/premium|プレミアム/i.test(id)) sc += 100; else if(/enhanced|拡張|高品質/i.test(id)) sc += 60;
@@ -2625,7 +2625,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004084740";
+const APP_VER = "20261004085230";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
