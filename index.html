@@ -2474,6 +2474,9 @@ function renderVChips(){
   // 語数を小さく添える
   let hst = {}; try{ hst = qStats(); }catch(e){ setTimeout(renderVChips, 0); }
   [...$("vchips").children].forEach((b,i)=>paintHeat(b, heatOf(gs[i].words.map(v=>"vocab:" + v.en), hst)));
+  // えらび方のボタンにも、その中の語全部（重なりは1回）の進み具合をつける。苦手・未学習は外す
+  [...$("mchips").children].forEach((b,i)=>{ const m = VMODES[i][0]; if(m==="weak") return;
+    const ws = new Set(); vGroups(m).forEach(g=>g.words.forEach(v=>ws.add("vocab:" + v.en))); paintHeat(b, heatOf([...ws], hst)); });
   const g = curGroup();
   $("gnote").classList.toggle("hidden", !g.note);
   $("gnote").textContent = g.note ? g.name + "：" + g.note : "";
@@ -3316,7 +3319,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004142558";
+const APP_VER = "20261004142735";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
