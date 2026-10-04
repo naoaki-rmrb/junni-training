@@ -1606,7 +1606,17 @@ function tileById(id){return tiles.find(t=>t.id===id);}
    英訳（dir "en"）：和文のかたまりを英語にし、英語の順に並べる */
 let K = null;
 // 英訳の並べかえカード：文頭の大文字はヒントになるので小文字にする（I や人名などはそのまま）
-const kLow = t => /^(I\b|I'|A:|B:)/.test(t) || PROPER.test(t.split(" ")[0]) ? t : t.charAt(0).toLowerCase() + t.slice(1);
+// 選択肢もカードも、先頭の大文字・小文字をそろえる（文頭の大文字が正解のヒントにならないように）。I や人名などはそのまま
+const K_FUNC = new Set("a an the some any one he she it they we you his her its their our my your this that these those there here what when where who which how why as if because but so and or however in at on by for to of with from after before while although though unless excuse yes no not all many much most each every both".split(" "));
+let kCommon = null;
+function kCase(t){
+  const w = (t.match(/^[A-Za-z]+/) || [""])[0];
+  if(!w || /^[a-z]/.test(t) || /^(I|I'\w*)$/.test(t.split(" ")[0]) || /^[AB]:/.test(t)) return t;
+  if(!kCommon){ kCommon = new Set(K_FUNC); try{ Object.keys(DICT).forEach(k=>{ if(/^[a-z]/.test(k)) kCommon.add(k); }); VOCAB.forEach(v=>{ if(/^[a-z]/.test(v.en)) kCommon.add(v.en); }); }catch(e){} }
+  const lw = w.toLowerCase();
+  const stems = [lw, lw.replace(/n$/,""), lw.replace(/s$/,""), lw.replace(/es$/,""), lw.replace(/ing$/,""), lw.replace(/ing$/,"e"), lw.replace(/(.)\1ing$/,"$1"), lw.replace(/ed$/,""), lw.replace(/d$/,"")];
+  return stems.some(x=>kCommon.has(x)) && !PROPER.test(w) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+}
 function loadKataQ(q){
   ["answer","pool","stools","schoices"].forEach(id=>$(id).classList.add("hidden"));
   const oldRp = $("choiceReplay"); if(oldRp) oldRp.remove();
@@ -1616,10 +1626,10 @@ function loadKataQ(q){
   K = {q, x, en, i:0, ans:[], first:[], placed:[], misses:0,
     seq: en ? x.orders[0].slice() : x.chunks.map((c,k)=>k),             // かたまりを出す順（問題文の順）
     goal: en ? (x.eorders || [x.chunks.map((c,k)=>k)]) : x.orders,       // 並べかえで認める順
-    opts: x.chunks.map(c=>shuffle(en ? [[kLow(c.en), ""], ...(c.edis||[])] : [[c.ja, ""], ...c.dis])),
+    opts: x.chunks.map(c=>shuffle(en ? [[kCase(c.en), ""], ...(c.edis||[]).map(([t, why])=>[kCase(t), why])] : [[c.ja, ""], ...c.dis])),
     tiles: null};
   K.tiles = K.seq.slice();   // 並べるカードは、問題文（スラッシュリーディング）の順に出す
-  K.right = k => en ? kLow(x.chunks[k].en) : x.chunks[k].ja;   // かたまり k の正解
+  K.right = k => en ? kCase(x.chunks[k].en) : x.chunks[k].ja;   // かたまり k の正解
   K.src = k => en ? x.chunks[k].ja : x.chunks[k].en;            // かたまり k の問題
   $("qnum").textContent = qi+1;
   $("cat").textContent = shortCat(q.cat) + (en ? "｜かたまりごとに英語にしよう" : "｜かたまりごとに日本語にしよう");
@@ -1692,8 +1702,8 @@ function kText(ks, full){
   const {x} = K;
   if(K.en){
     // 文の後ろのかたまり（時・条件など）を文頭に出したときは、そのあとにコンマを付ける
-    const t = ks.map((k,j)=>{ let w = j ? kLow(x.chunks[k].en) : x.chunks[k].en; if(j===0 && k!==0 && ks.length>1 && !/[,.?!]$/.test(w)) w += ","; return w; }).join(" ");
-    return full ? t.replace(/^./, m=>m.toUpperCase()) + (/[.?!]$/.test(x.en) ? x.en.slice(-1) : "") : t;
+    const t = ks.map((k,j)=>{ let w = K.right(k); if(j===0 && k!==0 && ks.length>1 && !/[,.?!]$/.test(w)) w += ","; return w; }).join(" ").replace(/^./, m=>m.toUpperCase());
+    return full ? t + (/[.?!]$/.test(x.en) ? x.en.slice(-1) : "") : t;
   }
   return ks.map((k,j)=>x.chunks[k].ja + (x.stops.includes(k) && j<ks.length-1 ? "。" : "")).join("") + (full ? "。" : "");
 }
@@ -3678,7 +3688,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004153016";
+const APP_VER = "20261004154021";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
