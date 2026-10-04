@@ -117,6 +117,35 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   border:1.5px solid var(--ink);border-radius:999px;background:var(--tile);color:var(--ink);padding:4px 12px;cursor:pointer}
 .who.unset{border-style:dashed;color:var(--ink-soft);font-weight:500}
 
+/* アバター */
+.whobar{gap:8px;align-items:center}
+.avbtn{font:inherit;display:flex;align-items:center;gap:5px;border:1.5px solid var(--ink);border-radius:999px;background:var(--tile);color:var(--ink);padding:2px 10px 2px 6px;cursor:pointer;margin-right:auto}
+.avbtn .avic{font-size:22px;line-height:1}
+.avbtn .avlv{font-size:13px;font-weight:700}
+.avbar{display:inline-block;width:46px;height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
+.avbar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.avbar.big{display:block;width:100%;height:10px;margin:8px 0}
+.avpanel{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+.avpanel.hidden{display:none}
+.avcard{position:relative;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:16px;padding:18px 16px;max-width:460px;width:100%}
+.avclose{position:absolute;right:10px;top:10px}
+.avbig{font-size:84px;text-align:center;line-height:1.1}
+.avname{text-align:center;font-size:18px;margin-top:4px}
+.avnote{font-size:14px;line-height:1.7;color:var(--ink-soft);margin-top:6px}
+.avnote b{color:var(--ink)}
+.avitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.avit{border:1.5px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center}
+.avit span{display:block;font-size:30px}
+.avit small{display:block;font-size:11px;color:var(--ink-soft)}
+.avit b{font-size:13px}
+.avlog{list-style:none;padding:0;margin:0;font-size:14px;line-height:1.9}
+.avlog small{color:var(--ink-soft);font-size:11px}
+.avgain{margin:10px 0 4px;padding:10px 12px;border:2px solid var(--orange);border-radius:12px;font-size:16px;line-height:1.9;animation:avpop .5s}
+.avgain.small{border-color:var(--line);font-size:14px;color:var(--ink-soft);animation:none}
+.avgain small{font-size:12px;color:var(--ink-soft)}
+.avup{font-weight:700;color:var(--orange)}
+@keyframes avpop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.rank .rav{font-size:13px;font-weight:500;margin-right:6px;color:var(--ink-soft)}
 /* game */
 .bar{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--ink-soft);margin-bottom:18px}
 .bar b{color:var(--ink);font-size:18px}
@@ -299,7 +328,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 </head>
 <body>
 <main>
-<div class="whobar"><button class="who" id="who" aria-label="プレイヤー名"></button></div>
+<div class="whobar"><button class="avbtn" id="avBtn" aria-label="アバター"></button><button class="who" id="who" aria-label="プレイヤー名"></button></div>
+<div class="avpanel hidden" id="avPanel" role="dialog" aria-label="アバター"><div class="avcard"><button class="btn ghost small avclose" id="avClose">とじる</button><div class="avbody"></div></div></div>
 <button class="updbar hidden" id="updBar">🔄 新しい版があります。ここを押すと更新します</button>
 
 <section id="startScreen">
@@ -455,6 +485,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <div class="score" id="score"></div>
   <div class="avg" id="avg"></div>
   <div class="recmsg" id="recMsg"></div>
+  <div id="avGain"></div>
   <p class="label" id="missLabel">まちがえた問題</p>
   <ul class="misslist" id="misslist"></ul>
   <div class="stack">
@@ -1517,11 +1548,79 @@ function renderChips(){
   });
 }
 
+/* ===================== アバター（正解数で育つ・ごほうびアイテム） =====================
+   経験値＝これまでの正解数（ランキングの累計正解数と同じ考え方）。学習の記録（jt-history）から毎回計算するので、
+   名前を引き継いだ別の端末でも同じ姿・同じもちものになる */
+const AV_STAGES = [[1,"🥚","たまご"],[3,"🐣","ひよこ"],[6,"🐥","こどり"],[10,"🐔","にわとり"],[15,"🦉","ふくろう"],[22,"🦅","わし"],[30,"🦄","ユニコーン"],[40,"🐉","ドラゴン"]];
+// レベル n から n+1 に上がるのに必要な正解数：20 + 5×(n−1)
+function avLevel(ok){ let lv = 1, need = 20, rest = ok || 0; while(rest >= need){ rest -= need; lv++; need = 20 + 5*(lv-1); } return {lv, cur:rest, need}; }
+const avStage = lv => AV_STAGES.filter(s=>lv >= s[0]).pop();
+const avNextStage = lv => AV_STAGES.find(s=>s[0] > lv);
+// レベルが上がるたびにもらえる食べ物（レベルの番号で決まる）。10の倍数のレベルはトロフィー
+const AV_FOODS = [["🍙","おにぎり"],["🍩","ドーナツ"],["🍕","ピザ"],["🍔","ハンバーガー"],["🍟","フライドポテト"],["🍜","ラーメン"],["🍛","カレーライス"],["🍣","おすし"],["🍤","エビフライ"],["🥩","ステーキ"],["🍦","ソフトクリーム"],["🍫","チョコレート"],["🍉","スイカ"],["🍓","いちご"],["🥞","パンケーキ"],["🍱","とくせい弁当"],["🦀","カニ"],["🍰","ショートケーキ"],["🍡","だんご"],["🍝","スパゲッティ"]];
+const avFood = lv => lv % 10 === 0 ? ["🏆","金のトロフィー"] : AV_FOODS[(lv*7 + 3) % AV_FOODS.length];
+const avDay = iso => { const d = new Date(iso); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const avDayNum = k => { const [y,m,d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m-1, d) / 86400000); };
+function avState(hist){
+  const hs = (hist || []).filter(h=>h && h.at).slice().sort((a,b)=>a.at < b.at ? -1 : 1);
+  let ok = 0, last = null, streak = 0, best = 0;
+  const items = {}, log = [];
+  const add = (ic, nm, why, at)=>{ (items[nm] = items[nm] || {ic, n:0}).n++; log.push({at, ic, nm, why}); };
+  hs.forEach(h=>{
+    // 毎日続けると、2日目から毎日シュークリーム。7日ごとにホールケーキ、30日ごとに王冠
+    const d = avDayNum(avDay(h.at));
+    if(d !== last){
+      streak = last !== null && d - last === 1 ? streak + 1 : 1; last = d; best = Math.max(best, streak);
+      if(streak >= 2) add("🧁", "シュークリーム", "連続学習 " + streak + "日目", h.at);
+      if(streak % 7 === 0) add("🎂", "ホールケーキ", "連続学習 " + streak + "日", h.at);
+      if(streak % 30 === 0) add("👑", "王冠", "連続学習 " + streak + "日", h.at);
+    }
+    const lv0 = avLevel(ok).lv; ok += h.ok || 0; const lv1 = avLevel(ok).lv;
+    for(let l = lv0 + 1; l <= lv1; l++){ const f = avFood(l); add(f[0], f[1], "Lv" + l + " になった", h.at); if(AV_STAGES.some(s=>s[0]===l)) log.push({at:h.at, evo:l}); }
+    if((h.n || 0) >= 10 && h.ok === h.n) add("🍗", "フライドチキン", "10問全問正解", h.at);
+  });
+  const today = avDayNum(avDay(new Date().toISOString()));
+  return Object.assign({ok, items, log, best, streak: last !== null && today - last <= 1 ? streak : 0, studiedToday: last === today}, avLevel(ok));
+}
+function renderAv(){
+  const b = $("avBtn"); if(!b) return;
+  const s = avState(myHistory()), st = avStage(s.lv);
+  b.innerHTML = '<span class="avic">' + st[1] + '</span><span class="avlv">Lv' + s.lv + '</span><span class="avbar"><i style="width:' + Math.round(100*s.cur/s.need) + '%"></i></span>';
+  b.setAttribute("aria-label", "アバター " + st[2] + " レベル" + s.lv);
+}
+function openAv(){
+  const s = avState(myHistory()), st = avStage(s.lv), nx = avNextStage(s.lv);
+  const p = $("avPanel");
+  const names = Object.keys(s.items);
+  p.querySelector(".avbody").innerHTML =
+    '<div class="avbig">' + st[1] + '</div><div class="avname">' + escHTML(st[2]) + '　<b>Lv' + s.lv + '</b></div>'
+    + '<div class="avbar big"><i style="width:' + Math.round(100*s.cur/s.need) + '%"></i></div>'
+    + '<div class="avnote">次のレベルまで あと <b>' + (s.need - s.cur) + '</b> 問正解　（これまでの正解 ' + s.ok + ' 問）'
+    + (nx ? '<br>Lv' + nx[0] + ' で ' + nx[1] + ' ' + escHTML(nx[2]) + ' に進化' : '<br>さいごの姿まで育ちました！') + '</div>'
+    + '<div class="avnote">🔥 連続学習 <b>' + s.streak + '</b> 日' + (s.studiedToday ? "（今日もやった！）" : s.streak ? "（今日やると " + (s.streak+1) + " 日目）" : "") + '　最高 ' + s.best + ' 日</div>'
+    + '<p class="label" style="margin:14px 0 6px">もちもの</p>'
+    + (names.length ? '<div class="avitems">' + names.map(n=>'<div class="avit"><span>' + s.items[n].ic + '</span><small>' + escHTML(n) + '</small><b>×' + s.items[n].n + '</b></div>').join("") + '</div>' : '<p class="avnote">まだ何もありません。正解するとレベルが上がって、ごほうびがもらえるよ。</p>')
+    + '<p class="label" style="margin:14px 0 6px">ごほうびのもらい方</p><div class="avnote">・レベルが上がるたびに食べ物1つ（Lv10・20…は金のトロフィー）<br>・10問全問正解で 🍗 フライドチキン<br>・2日以上続けて勉強すると毎日 🧁 シュークリーム。7日ごとに 🎂、30日ごとに 👑</div>'
+    + (s.log.length ? '<p class="label" style="margin:14px 0 6px">さいきんゲットしたもの</p><ul class="avlog">' + s.log.filter(x=>!x.evo).slice(-8).reverse().map(x=>'<li>' + x.ic + ' ' + escHTML(x.nm) + ' <small>' + escHTML(x.why) + '・' + fmtDate(x.at) + '</small></li>').join("") + '</ul>' : '');
+  p.classList.remove("hidden");
+}
+// 10問終わったときに、今回ふえたもの（レベルアップ・進化・アイテム）を出す
+function avGainHTML(before, after){
+  const nw = after.log.slice(before.log.length);
+  if(!nw.length) return '<div class="avgain small">' + avStage(after.lv)[1] + ' Lv' + after.lv + '　次のレベルまで あと ' + (after.need - after.cur) + ' 問</div>';
+  const lines = [];
+  if(after.lv > before.lv) lines.push('<div class="avup">⬆️ レベルアップ！ Lv' + before.lv + ' → <b>Lv' + after.lv + '</b></div>');
+  nw.filter(x=>x.evo).forEach(x=>{ const s = AV_STAGES.find(t=>t[0]===x.evo); lines.push('<div class="avup">✨ ' + s[1] + ' ' + escHTML(s[2]) + ' に進化した！</div>'); });
+  nw.filter(x=>!x.evo).forEach(x=>lines.push('<div>' + x.ic + ' <b>' + escHTML(x.nm) + '</b> をゲットした！ <small>（' + escHTML(x.why) + '）</small></div>'));
+  return '<div class="avgain">' + lines.join("") + '</div>';
+}
+
 // プレイヤー名の表示。タップするとランキングタブの名前欄へ（ゲーム中はタップしても移動しない）
 function renderWho(){
   const n = (lsGet(LS.nick) || "").trim(), w = $("who");
   w.textContent = n ? "👤 " + n : "👤 名前を決める";
   w.classList.toggle("unset", !n);
+  try{ renderAv(); }catch(e){}
 }
 function show(id){
   // 学習のあとスタート画面にもどったら、ヒートマップを最新の成績で塗り直す
@@ -3471,6 +3570,7 @@ function drawRanking(){
     li.querySelector(".no").textContent = d.rank || (i+1);
     const nm = li.querySelector(".nm");
     nm.textContent = d.nick || "名無し";
+    { const lv = avLevel(d.totalOk || 0).lv, av = document.createElement("span"); av.className = "rav"; av.textContent = avStage(lv)[1] + " Lv" + lv; nm.prepend(av); }
     if(d.me){ const m = document.createElement("span"); m.className = "me"; m.textContent = "あなた"; nm.appendChild(m); }
     li.querySelector(".pts").innerHTML = (d.totalOk||0) + '<small> 問</small>';
     const sent = d.sent || {}, voc = d.vocab || {};
@@ -3650,7 +3750,9 @@ async function saveRecord(ok, n, avg){
   });
   const at = new Date().toISOString();
   saveStats(m, at);  // 先に：初回は過去の記録から作るので、今回分を二重に数えない
+  const avBefore = avState(myHistory());
   saveHist([{at, mode:m, ok, n, avg:a, items}].concat(myHistory()));
+  try{ $("avGain").innerHTML = avGainHTML(avBefore, avState(myHistory())); renderAv(); }catch(e){}
   if(!GAS_URL){ msg.textContent = "この端末に記録しました。"; return; }
   msg.textContent = "成績を記録中…";
   try{
@@ -3696,7 +3798,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004161605";
+const APP_VER = "20261004163050";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
@@ -3710,6 +3812,9 @@ async function checkUpdate(){
 }
 checkUpdate();
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkUpdate(); });
+$("avBtn").onclick = openAv;
+$("avClose").onclick = ()=>$("avPanel").classList.add("hidden");
+$("avPanel").onclick = e=>{ if(e.target.id==="avPanel") $("avPanel").classList.add("hidden"); };
 $("who").onclick = ()=>{
   if($("startScreen").classList.contains("hidden")) return;
   setTab("rank"); setTimeout(()=>{ $("nickInput").focus(); $("nickInput").scrollIntoView({block:"center"}); }, 50);
