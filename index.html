@@ -2496,7 +2496,13 @@ function pickV(btn, o, q){
   const nb = document.createElement("button");
   nb.className = "btn small"; nb.textContent = qi+1 < round.length ? "次へ" : "結果を見る";
   nb.onclick = advanceV;
-  fb.querySelector(".vtop").appendChild(nb);
+  // もう一度読み上げる（英語 → 0.33秒 → 日本語）
+  const rb = document.createElement("button");
+  rb.className = "btn ghost small"; rb.textContent = "🔈 もう一度";
+  rb.onclick = ()=>speakChain([{text:q.en, lang:"en"}, {pause:180}, {text:jaText(q.ja), lang:"ja"}]);
+  const bw = document.createElement("span"); bw.style.cssText = "display:flex;gap:8px;margin-left:auto";
+  bw.append(rb, nb);
+  fb.querySelector(".vtop").appendChild(bw);
   fb.appendChild(dictCard(q));
 }
 function advanceV(){ qi++; if(qi < round.length) loadV(); else finish(); }
@@ -3165,7 +3171,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004124007";
+const APP_VER = "20261004132419";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
