@@ -1,7 +1,8 @@
 # かたまり和訳の問題（out*.json）を検査して data/kata.js に書き出す
 import json, glob, re, sys
 items = []
-for f in sorted(glob.glob(sys.argv[1] + "/out*.json")): items += json.load(open(f))
+pat = sys.argv[2] if len(sys.argv) > 2 else "out"
+for f in sorted(glob.glob(sys.argv[1] + "/" + pat + "*.json")): items += json.load(open(f))
 bad = []
 for x in items:
     en = re.sub(r"[.?!]$", "", x["en"]); n = len(x["chunks"])
