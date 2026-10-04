@@ -1284,6 +1284,7 @@ function loadQ(){
   const q = round[qi];
   if(q.choices) return loadChoiceQ(q);
   ["answer","pool","stools"].forEach(id=>$(id).classList.remove("hidden")); $("schoices").classList.add("hidden");
+  const oldRp = $("choiceReplay"); if(oldRp) oldRp.remove();
   words = toWords(q.en);
   alts = (q.alt || "").split("|").filter(Boolean).map(a=>toWords(a).join(" "));
   blankIdx = q.fill ? toWords(q.raw).findIndex(w=>w.includes("[")) : -1;
@@ -1316,7 +1317,8 @@ function loadChoiceQ(q){
   ["answer","pool","stools"].forEach(id=>$(id).classList.add("hidden"));
   const box = $("schoices"); box.classList.remove("hidden"); box.innerHTML = "";
   $("trans").classList.add("hidden");
-  locked = false; hinted = false; words = [q.en]; placed = [];
+  locked = false; hinted = false; words = [q.en]; placed = []; choiceGone = [];
+  const oldRp = $("choiceReplay"); if(oldRp) oldRp.remove();
   $("qnum").textContent = qi+1;
   // 会話文は話し手（A: / B:）が変わるところで改行
   $("prompt").innerHTML = '<span class="en" style="font-size:22px;font-weight:500">' + escHTML(q.ja).replace("（　　）",'<span class="blank-sp">（　　）</span>').replace(/\s+(B:)/g,'<br>$1') + '</span>';
@@ -1328,28 +1330,50 @@ function loadChoiceQ(q){
     b.onclick = ()=>pickChoice(b, i, q);
     box.appendChild(b);
   });
-  // 空所は長めの「ポン」。そのあと「選択肢」と言って1〜4を読む
-  if(soundOn){
-    const [before, after] = q.ja.split("（　　）");
-    const steps = [];
-    if(before.trim()) steps.push({text:before.trim(), lang:"en"});
-    steps.push({tone:"pon"});
-    if(after && after.trim().replace(/[.?!]/g,"")) steps.push({text:after.trim(), lang:"en"});
-    steps.push({text:"選択肢", lang:"ja"});
-    // 番号と語句を別々に読み、間をあける（1 …… courage）
-    q.choices.forEach((c,i)=>{ steps.push({text:String(i+1), lang:"en"}, {pause:350}, {text:c, lang:"en"}, {pause:500}); });
-    speakChain(steps);
-  }
+  // 問題文の近くに「もう一度聞く」、選択肢の下に「ヒント（まちがいを1つ消す）」
+  const rp = document.createElement("button"); rp.className = "btn ghost small"; rp.style.margin = "4px 0 0"; rp.textContent = "🔈 もう一度聞く";
+  rp.onclick = ()=>speakChain(choiceSteps(q));
+  box.before(rp); rp.id = "choiceReplay";
+  const hb = document.createElement("button"); hb.className = "btn ghost small"; hb.style.cssText = "justify-self:end;margin-top:2px"; hb.textContent = "ヒント（まちがいを1つ消す）";
+  hb.onclick = ()=>choiceHint(q, hb);
+  box.appendChild(hb);
+  if(soundOn) speakChain(choiceSteps(q));
   startT = performance.now();
   clearInterval(timerId);
   timerId = setInterval(()=>{$("timer").textContent = ((performance.now()-startT)/1000).toFixed(1);},100);
+}
+// 4択の読み上げ：空所は長めの「ポン」。そのあと「選択肢」と言って番号と語句を別々に読む（ヒントで消した選択肢は読まない）
+function choiceSteps(q){
+  const [before, after] = q.ja.split("（　　）");
+  const steps = [];
+  if(before.trim()) steps.push({text:before.trim(), lang:"en"});
+  steps.push({tone:"pon"});
+  if(after && after.trim().replace(/[.?!]/g,"")) steps.push({text:after.trim(), lang:"en"});
+  steps.push({text:"選択肢", lang:"ja"});
+  q.choices.forEach((c,i)=>{ if(choiceGone.includes(i)) return; steps.push({text:String(i+1), lang:"en"}, {pause:350}, {text:c, lang:"en"}, {pause:500}); });
+  return steps;
+}
+// ヒント：まちがいの選択肢を1つずつ消す（2つまで）。ヒントを使ったら正解でも×
+let choiceGone = [];
+function choiceHint(q, hb){
+  if(locked) return;
+  const left = q.choices.map((c,i)=>i).filter(i=>i!==q.answer && !choiceGone.includes(i));
+  if(!left.length) return;
+  const k = left[Math.floor(Math.random()*left.length)];
+  choiceGone.push(k); hinted = true;
+  const b = $("schoices").querySelectorAll(".choice")[k];
+  b.disabled = true; b.style.opacity = ".35"; b.style.textDecoration = "line-through"; b.onclick = null;
+  play("tap");
+  if(left.length<=2){ hb.disabled = true; hb.style.opacity = ".45"; }
+  hb.textContent = left.length<=2 ? "ヒント（もうありません）" : "ヒント（あと" + (left.length-1) + "回）";
 }
 function pickChoice(btn, i, q){
   if(locked) return; locked = true; clearInterval(timerId);
   chainId++; try{ speechSynthesis.cancel(); }catch(e){}
   const t = (performance.now()-startT)/1000;
   $("timer").textContent = t.toFixed(1);
-  const btns = [...$("schoices").children]; btns.forEach(b=>{ b.style.pointerEvents = "none"; b.onclick = null; });
+  const btns = [...$("schoices").querySelectorAll(".choice")]; btns.forEach(b=>{ b.style.pointerEvents = "none"; b.onclick = null; });
+  $("schoices").querySelectorAll(".btn").forEach(b=>b.remove());
   // すべての選択肢の横に意味を出す
   btns.forEach((b,k)=>{
     const m = CHOICE_MEAN[q.choices[k]]; if(m){ const sp = document.createElement("span"); sp.className = "cmean"; sp.textContent = m; b.appendChild(sp); }
@@ -1358,15 +1382,15 @@ function pickChoice(btn, i, q){
     sb.onclick = e=>{ e.stopPropagation(); speak(q.choices[k]); };
     b.appendChild(sb);
   });
-  const ok = i===q.answer;
-  results.push({q, ok, t, res: ok ? "正解" : "まちがい", ans: q.choices[i]});
+  const right = i===q.answer, ok = right && !hinted;
+  results.push({q, ok, t, res: ok ? "正解" : "まちがい", ans: q.choices[i] + (hinted ? "（ヒントあり）" : "")});
   btns[q.answer].classList.add("ok");
   const fb = $("feedback");
-  if(ok){
-    play("correct");
+  if(right){
+    play(ok ? "correct" : "hintOk");
     btns[q.answer].insertAdjacentHTML("beforeend", '<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" transform="rotate(-80 50 50)"/></svg>');
     $("okCount").textContent = results.filter(r=>r.ok).length;
-    fb.innerHTML = '<span class="right">正解</span>';
+    fb.innerHTML = ok ? '<span class="right">正解</span>' : '正解（ヒントを使ったので × で記録）';
     if(soundOn) setTimeout(()=>speakSeq([{text:q.en, lang:"en"}]), 700);
   }else{
     btn.classList.add("ng"); play("wrong");
@@ -2696,7 +2720,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004104022";
+const APP_VER = "20261004104711";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
