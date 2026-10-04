@@ -1582,8 +1582,9 @@ function renderChips(){
    経験値＝これまでの正解数（ランキングの累計正解数と同じ考え方）。学習の記録（jt-history）から毎回計算するので、
    名前を引き継いだ別の端末でも同じ姿・同じもちものになる */
 const AV_STAGES = [[1,"🥚","たまご"],[3,"🐣","ひよこ"],[6,"🐥","こどり"],[10,"🐔","にわとり"],[15,"🦉","ふくろう"],[22,"🦅","わし"],[30,"🦄","ユニコーン"],[40,"🐉","ドラゴン"]];
-// レベル n から n+1 に上がるのに必要な正解数：20 + 5×(n−1)
-function avLevel(ok){ let lv = 1, need = 20, rest = ok || 0; while(rest >= need){ rest -= need; lv++; need = 20 + 5*(lv-1); } return {lv, cur:rest, need}; }
+// 正解100問ごとに1レベル上がる
+const AV_STEP = 100;
+function avLevel(ok){ ok = ok || 0; return {lv: Math.floor(ok / AV_STEP) + 1, cur: ok % AV_STEP, need: AV_STEP}; }
 const avStage = lv => AV_STAGES.filter(s=>lv >= s[0]).pop();
 const avNextStage = lv => AV_STAGES.find(s=>s[0] > lv);
 // レベルが上がるたびにもらえる食べ物（レベルの番号で決まる）。10の倍数のレベルはトロフィー
@@ -1630,7 +1631,7 @@ function openAv(){
     + '<div class="avnote">🔥 連続学習 <b>' + s.streak + '</b> 日' + (s.studiedToday ? "（今日もやった！）" : s.streak ? "（今日やると " + (s.streak+1) + " 日目）" : "") + '　最高 ' + s.best + ' 日</div>'
     + '<p class="label" style="margin:14px 0 6px">もちもの</p>'
     + (names.length ? '<div class="avitems">' + names.map(n=>'<div class="avit"><span>' + s.items[n].ic + '</span><small>' + escHTML(n) + '</small><b>×' + s.items[n].n + '</b></div>').join("") + '</div>' : '<p class="avnote">まだ何もありません。正解するとレベルが上がって、ごほうびがもらえるよ。</p>')
-    + '<p class="label" style="margin:14px 0 6px">ごほうびのもらい方</p><div class="avnote">・レベルが上がるたびに食べ物1つ（Lv10・20…は金のトロフィー）<br>・10問全問正解で 🍗 フライドチキン<br>・2日以上続けて勉強すると毎日 🧁 シュークリーム。7日ごとに 🎂、30日ごとに 👑</div>'
+    + '<p class="label" style="margin:14px 0 6px">ごほうびのもらい方</p><div class="avnote">・正解100問ごとにレベルが上がり、そのたびに食べ物1つ（Lv10・20…は金のトロフィー）<br>・10問全問正解で 🍗 フライドチキン<br>・2日以上続けて勉強すると毎日 🧁 シュークリーム。7日ごとに 🎂、30日ごとに 👑</div>'
     + (s.log.length ? '<p class="label" style="margin:14px 0 6px">さいきんゲットしたもの</p><ul class="avlog">' + s.log.filter(x=>!x.evo).slice(-8).reverse().map(x=>'<li>' + x.ic + ' ' + escHTML(x.nm) + ' <small>' + escHTML(x.why) + '・' + fmtDate(x.at) + '</small></li>').join("") + '</ul>' : '');
   p.classList.remove("hidden");
 }
@@ -3931,7 +3932,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004163616";
+const APP_VER = "20261004163633";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
