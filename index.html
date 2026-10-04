@@ -49,6 +49,9 @@ h1 .q{color:var(--red)}
 }
 .chip small{font-size:11px;opacity:.7;margin-left:3px}
 .chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.chip.heat{background:var(--heat);border-color:var(--heatb)}
+.chip.heat[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 -5px 0 var(--heatb)}
+.chip .heatn{font-size:11px;opacity:.85;margin-left:5px;font-variant-numeric:tabular-nums}
 .btn{
   font:inherit;font-weight:700;font-size:17px;border-radius:12px;cursor:pointer;
   padding:14px 20px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);
@@ -274,7 +277,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <div class="pickrow">
       <div class="pickmain">
         <button class="btn ghost small pickbtn" id="pickBtn">📋 問題一覧から開始地点を選ぶ</button>
-        <p class="label">場面をえらぶ</p>
+        <p class="label">場面をえらぶ <span style="font-size:12px">（色：<span style="color:hsl(0,60%,45%)">■</span>まだ → <span style="color:hsl(60,60%,40%)">■</span> → <span style="color:hsl(120,60%,35%)">■</span>ほぼ完了。数字は 最後に正解した問題／全問題）</span></p>
         <div class="chips" id="chips"></div>
       </div>
       <button class="btn startv" id="startBtn"><span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span></button>
@@ -1326,8 +1329,27 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 
 // 場面ボタンの表示名（長いテスト名を短く）
 const shortCat = c => c===BOOK ? "英検準二級合格レッスン直前ブック 表現" : c.startsWith("使い方 ") ? c.slice(4) : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "Wアカ中2 夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Wアカ中2 Jr 演習" + c.slice(JR.length) : c===TEST1 ? "Wアカ中2 9月テスト 演習２" : c;
+// ヒートマップ：場面ごとに「最後に正解（○）した問題の数 / 全問題数」を数え、赤（0%）→黄→緑（100%）で色をつける
+function heatOf(keys, st){
+  let done = 0, tried = 0;
+  keys.forEach(k=>{ const o = st[k]; if(o){ tried++; if(o.last==="正解") done++; } });
+  return {done, tried, n: keys.length};
+}
+function paintHeat(b, h){
+  if(!h.n) return;
+  const r = h.done / h.n, hue = Math.round(120 * r);   // 0＝赤、60＝黄、120＝緑
+  b.style.setProperty("--heat", "hsl(" + hue + ",70%," + (h.tried ? 88 : 95) + "%)");
+  b.style.setProperty("--heatb", "hsl(" + hue + ",60%,45%)");
+  b.classList.add("heat");
+  const sm = document.createElement("small"); sm.className = "heatn";
+  sm.textContent = h.done + "/" + h.n;
+  b.appendChild(sm);
+}
+const catKeys = c => (c==="すべて" ? DATA.filter(inMode) : CAT_GROUPS[c] ? groupCats(c).flatMap(x=>DATA.filter(d=>d.cat===x)) : DATA.filter(d=>d.cat===c)).map(d=>"sent:" + d.en);
 function renderChips(){
   const box = $("chips"); box.innerHTML = "";
+  let hst = {}; try{ hst = qStats(); }catch(e){ setTimeout(renderChips, 0); }
+  const heat = (b, c)=>paintHeat(b, heatOf(catKeys(c), hst));
   // ひとつ上の階層（Wアカ）：中の場面はまとめて1つのボタンにし、選ぶと下に中の場面を出す
   const shown = [];
   CATS.filter(c=>c==="すべて" || catKind(c)===tabKind).forEach(c=>{
@@ -1341,13 +1363,14 @@ function renderChips(){
   if(openG) [openG].concat(groupCats(openG)).forEach(c=>{
     const b = document.createElement("button");
     b.className = "chip"; b.textContent = c===openG ? openG + " すべて" : shortCat(c);
-    b.setAttribute("aria-pressed", c===cat);
+    b.setAttribute("aria-pressed", c===cat); heat(b, c);
     b.onclick = ()=>{cat=c; deck=[]; renderChips();};
     sub.appendChild(b);
   });
   shown.forEach(c=>{
     const b = document.createElement("button");
     b.className = "chip"; b.textContent = CAT_GROUPS[c] ? "📁 " + c : shortCat(c);
+    heat(b, c);
     if(CAT_GROUPS[c]){ b.setAttribute("aria-pressed", c===cat || CAT_GROUPS[c].includes(cat)); b.onclick = ()=>{ cat = c; deck = []; renderChips(); }; box.appendChild(b);
       if(c===openG){ sub.classList.remove("hidden"); box.appendChild(sub); }  // 中の場面は Wアカ のすぐ下に出す
       return; }
@@ -1364,6 +1387,8 @@ function renderWho(){
   w.classList.toggle("unset", !n);
 }
 function show(id){
+  // 学習のあとスタート画面にもどったら、ヒートマップを最新の成績で塗り直す
+  if(id==="startScreen"){ try{ renderChips(); renderVChips(); }catch(e){} }
   ["startScreen","pickScreen","gameScreen","vocabScreen","endScreen","essayScreen"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
   window.scrollTo(0,0);
 }
@@ -2447,7 +2472,8 @@ function renderVChips(){
   $("glabel").textContent = vmode==="pos" ? "品詞をえらぶ" : VMODES.find(m=>m[0]===vmode)[1] + "をえらぶ";
   chipRow("vchips", gs.map(g=>[g.name, g.name]), vpos, v=>{ vpos=v; vdeck=[]; renderVChips(); });
   // 語数を小さく添える
-  [...$("vchips").children].forEach((b,i)=>{ const n = document.createElement("small"); n.textContent = gs[i].words.length; b.appendChild(n); });
+  let hst = {}; try{ hst = qStats(); }catch(e){ setTimeout(renderVChips, 0); }
+  [...$("vchips").children].forEach((b,i)=>paintHeat(b, heatOf(gs[i].words.map(v=>"vocab:" + v.en), hst)));
   const g = curGroup();
   $("gnote").classList.toggle("hidden", !g.note);
   $("gnote").textContent = g.note ? g.name + "：" + g.note : "";
@@ -3290,7 +3316,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004141847";
+const APP_VER = "20261004142558";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
