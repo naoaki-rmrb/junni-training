@@ -225,6 +225,10 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .vword{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 6px;min-height:72px}
 .vword .big{font-size:42px;line-height:1.1;word-break:break-word}
 .vword .bigja{font-size:28px;font-weight:700;line-height:1.35}
+.vword .vfill{font-size:22px;line-height:1.5;flex:1 1 100%}
+.vfill .vfillja{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:15px;color:var(--ink-soft);margin-top:6px}
+.vfill .vfillja b{color:var(--red)}
+.vfill .vfillnote{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:13px;color:var(--ink-soft);margin-top:4px}
 .speak{font:inherit;font-size:22px;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--tile);color:var(--ink);cursor:pointer;flex-shrink:0}
 .choices{display:grid;gap:10px;margin-top:18px}
 .choice{font:inherit;font-size:19px;text-align:left;padding:14px 16px;border-radius:12px;cursor:pointer;
@@ -2238,7 +2242,11 @@ function vGroups(m){
 }
 function curGroup(){ const gs = vGroups(vmode); return gs.find(g=>g.name===vpos) || gs[0]; }
 const VPOS = [...new Set(["すべて", "動詞", "名詞", "形容詞・副詞", "前置詞・接続詞など", "熟語", ...VOCAB.map(v=>v.pos)])];
-const VDIR = [["e2j","英語 → 日本語"],["j2e","日本語 → 英語"]];
+// 出題形式：意味えらび（英→日）／単語えらび（日→英）／例文の穴埋め（例文の空所に入る語を選ぶ）
+const VDIR = [["e2j","意味えらび（英→日）"],["j2e","単語えらび（日→英）"],["fill","例文の穴埋め"]];
+// 例文の穴埋めに使える語（解説の例文に *見出し語* があるもの）
+const hasEx = v => { const d = DICT[v.en]; return !!(d && d[2] && /\*[^*]+\*/.test(d[2])); };
+const vWords = g => vdir==="fill" ? g.words.filter(hasEx) : g.words;
 
 /* speech: the browser's built-in voice, no network needed */
 let enVoice = null, jaVoice = null, enKey = "", jaKey = "";
@@ -2473,15 +2481,15 @@ function renderVChips(){
   chipRow("vchips", gs.map(g=>[g.name, g.name]), vpos, v=>{ vpos=v; vdeck=[]; renderVChips(); });
   // 語数を小さく添える
   let hst = {}; try{ hst = qStats(); }catch(e){ setTimeout(renderVChips, 0); }
-  [...$("vchips").children].forEach((b,i)=>paintHeat(b, heatOf(gs[i].words.map(v=>"vocab:" + v.en), hst)));
+  [...$("vchips").children].forEach((b,i)=>paintHeat(b, heatOf(vWords(gs[i]).map(v=>"vocab:" + v.en), hst)));
   // えらび方のボタンにも、その中の語全部（重なりは1回）の進み具合をつける。苦手・未学習は外す
   [...$("mchips").children].forEach((b,i)=>{ const m = VMODES[i][0]; if(m==="weak") return;
-    const ws = new Set(); vGroups(m).forEach(g=>g.words.forEach(v=>ws.add("vocab:" + v.en))); paintHeat(b, heatOf([...ws], hst)); });
+    const ws = new Set(); vGroups(m).forEach(g=>g.words.forEach(v=>{ if(vdir!=="fill" || hasEx(v)) ws.add("vocab:" + v.en); })); paintHeat(b, heatOf([...ws], hst)); });
   const g = curGroup();
   $("gnote").classList.toggle("hidden", !g.note);
   $("gnote").textContent = g.note ? g.name + "：" + g.note : "";
-  $("vStartBtn").disabled = !g.words.length;
-  $("vStartBtn").innerHTML = g.words.length ? '<span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span>' : '<span class="vt">' + [..."単語なし"].map(c=>"<span>"+c+"</span>").join("") + '</span>';
+  $("vStartBtn").disabled = !vWords(g).length;
+  $("vStartBtn").innerHTML = vWords(g).length ? '<span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span>' : '<span class="vt">' + [..."単語なし"].map(c=>"<span>"+c+"</span>").join("") + '</span>';
 }
 function setTab(t){
   if(t==="listen" || t==="usage"){ tabKind = t; t = "sent"; }
@@ -2508,7 +2516,7 @@ function nextVocab(list, keepOrder){
   mode = "vocab";
   if(list){ round = keepOrder ? list.slice() : shuffle(list); }
   else{
-    if(vdeck.length < 10){ vdeck = vdeck.concat(shuffle(curGroup().words.filter(v=>!vdeck.includes(v)))); }
+    if(vdeck.length < 10){ vdeck = vdeck.concat(shuffle(vWords(curGroup()).filter(v=>!vdeck.includes(v)))); }
     round = vdeck.splice(0, Math.min(10, vdeck.length));
   }
   qi = 0; results = [];
@@ -2539,8 +2547,16 @@ function loadV(){
   $("vfeedback").innerHTML = "";
   const e2j = vdir==="e2j";
   const qEl = $("vq");
-  qEl.className = e2j ? "big en" : "bigja";
-  qEl.textContent = e2j ? q.en : q.ja;
+  const fill = vdir==="fill";
+  qEl.className = e2j ? "big en" : fill ? "vfill en" : "bigja";
+  if(fill){
+    // 例文の見出し語を（　　）にする。形が変わっている語（decided など）はその旨を出す
+    const d = DICT[q.en], m = d[2].match(/\*([^*]+)\*/), form = m[1];
+    const changed = form.toLowerCase() !== q.en.toLowerCase();
+    qEl.innerHTML = escHTML(d[2]).replace(/\*[^*]+\*/, '<span class="blank-sp">（　　）</span>').replace(/\*([^*]+)\*/g,"$1").replace(/\s*\/\s*(B:)/," <br>$1")
+      + '<span class="vfillja">' + escHTML(d[3]).replace(/\*([^*]+)\*/g,'<b>$1</b>') + '</span>'
+      + (changed ? '<span class="vfillnote">※ 選択肢の語を、形を変えて入れます（過去形・-s・-ing など）</span>' : '');
+  } else qEl.textContent = e2j ? q.en : q.ja;
   $("speakBtn").setAttribute("aria-label", e2j ? "発音を聞く" : "日本語を聞く");
   // 3 distractors: same part of speech first, different meaning and spelling
   const pool = shuffle(VOCAB.filter(v=>v.en!==q.en && v.ja!==q.ja && !(q.syn && v.syn===q.syn) && !similarJa(v.ja, q.ja)));
@@ -2560,7 +2576,7 @@ function loadV(){
   const box = $("choices"); box.innerHTML = "";
   opts.forEach(o=>{
     const b = document.createElement("button");
-    b.className = "choice" + (e2j ? "" : " en");
+    b.className = "choice" + (e2j ? "" : " en");  // 穴埋めも英語の選択肢
     b.textContent = e2j ? o.ja : o.en;
     b.onclick = ()=>pickV(b, o, q);
     box.appendChild(b);
@@ -2568,7 +2584,7 @@ function loadV(){
   startT = performance.now();
   clearInterval(vTimer);
   vTimer = setInterval(()=>{$("vtimer").textContent = ((performance.now()-startT)/1000).toFixed(1);},100);
-  if(soundOn){ if(e2j) speak(q.en); else speakJa(q.ja); }
+  if(soundOn){ if(e2j) speak(q.en); else if(fill) speakJa(DICT[q.en][3].replace(/\*/g,"")); else speakJa(q.ja); }
 }
 
 // 答えたあと「press　押す」のように、英語のあと0.33秒あけて日本語（speakChain は各ステップのあと0.15秒あけるので、間は0.18秒）
@@ -2928,7 +2944,7 @@ $("tabListen").onclick = ()=>setTab("listen");
 $("tabUsage").onclick = ()=>setTab("usage");
 $("tabVocab").onclick = ()=>setTab("vocab");
 $("vStartBtn").onclick = ()=>{ ac(); nextVocab(); };
-$("speakBtn").onclick = ()=> vdir==="e2j" ? speak(round[qi].en) : speakJa(round[qi].ja);
+$("speakBtn").onclick = ()=> vdir==="e2j" ? speak(round[qi].en) : vdir==="fill" ? speakJa(DICT[round[qi].en][3].replace(/\*/g,"")) : speakJa(round[qi].ja);
 const _home = $("homeBtn").onclick;
 $("homeBtn").onclick = ()=>{ renderChips(); renderVChips(); setTab(mode); show("startScreen"); };
 $("tabRank").onclick = ()=>setTab("rank");
@@ -2949,7 +2965,7 @@ function pickItems(){
     const list = cat==="すべて" ? DATA.filter(inMode) : CAT_GROUPS[cat] ? groupCats(cat).flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat);
     return list.map(q=>({q, key:"sent:"+q.en, t1: q.listen ? (q.listen.q || q.listen.lines[q.listen.lines.length-1][1]) : q.ja, t2: q.listen ? q.choices[q.answer] : q.en, sub: cat==="すべて" || CAT_GROUPS[cat] ? shortCat(q.cat) + (q.role ? "｜" + q.role : "") : (q.role || "")}));
   }
-  return curGroup().words.map(q=>({q, key:"vocab:"+q.en, t1:q.en, t2:q.ja, sub:q.pos}));
+  return vWords(curGroup()).map(q=>({q, key:"vocab:"+q.en, t1:q.en, t2:q.ja, sub:q.pos}));
 }
 function openPick(m){ pickMode = m; pickFilter = "all"; pickNgMin = 1; drawPick(); show("pickScreen"); }
 function drawPick(){
@@ -3319,7 +3335,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004142735";
+const APP_VER = "20261004143208";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
