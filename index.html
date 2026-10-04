@@ -136,7 +136,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .misslist .en{font-size:22px}
 .stack{display:grid;gap:10px}
 .tabs{display:flex;gap:0;margin:0 0 20px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
-.tabs button{flex:1;font:inherit;font-weight:700;font-size:15px;padding:11px 4px;white-space:nowrap;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.tabs button{flex:1;font:inherit;font-weight:700;font-size:13px;padding:11px 2px;letter-spacing:-.02em;white-space:nowrap;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .tabs button + button{border-left:2px solid var(--ink)}
 .subtabs{border-width:1.5px;border-radius:10px}
@@ -229,12 +229,13 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <h1>英検トレーニング</h1>
   <div class="tabs" role="group" aria-label="モード">
     <button id="tabSent" aria-pressed="true">ならべかえ</button>
+    <button id="tabListen" aria-pressed="false">リスニング</button>
     <button id="tabVocab" aria-pressed="false">単語テスト</button>
     <button id="tabLog" aria-pressed="false">きろく</button>
     <button id="tabRank" aria-pressed="false">ランキング</button>
   </div>
   <div id="sentPanel">
-    <p class="lead">日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。</p>
+    <p class="lead" id="sentLead">日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。</p>
     <div class="pickrow">
       <div class="pickmain">
         <button class="btn ghost small pickbtn" id="pickBtn">📋 問題一覧から開始地点を選ぶ</button>
@@ -1241,6 +1242,9 @@ const TEST1 = "2026年9月 Wアカ定着度確認テスト 文法・作文総合
 const JR_CATS = Array.from({length:10},(_, i)=>JR+(i+1));
 const ORDERED = [EMAIL, TEST1, ...JR_CATS, ...SK_CATS, ...LESSON_CATS, ...LISTEN_CATS, BOOK];
 const CATS = [...new Set(["すべて", ...LESSON_CATS, ...LISTEN_CATS, BOOK, ...SK_CATS, TEST1, ...JR_CATS, EMAIL, "会話表現", "英作文の表現", GRAMMAR, "Would you mind ～?", "make up one's mind", ...DATA.map(d=>d.cat)])];
+// リスニングのタブは、ならべかえと同じ画面で、リスニングの場面だけを出す
+let listenMode = false;
+const inMode = d => !!d.listen === listenMode;
 let cat = "すべて";
 let round = [], qi = 0, tiles = [], placed = [], words = [];
 let startT = 0, timerId = null, locked = false, hinted = false;
@@ -1249,10 +1253,10 @@ let results = [], deck = [];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 // 場面ボタンの表示名（長いテスト名を短く）
-const shortCat = c => c===BOOK ? "直前BOOK 表現" : LISTEN_CATS.includes(c) ? "🎧 リスニング " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Jr 演習" + c.slice(JR.length) : c===TEST1 ? "9月テスト 演習２" : c;
+const shortCat = c => c===BOOK ? "直前BOOK 表現" : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Jr 演習" + c.slice(JR.length) : c===TEST1 ? "9月テスト 演習２" : c;
 function renderChips(){
   const box = $("chips"); box.innerHTML = "";
-  CATS.forEach(c=>{
+  CATS.filter(c=>c==="すべて" || LISTEN_CATS.includes(c)===listenMode).forEach(c=>{
     const b = document.createElement("button");
     b.className = "chip"; b.textContent = shortCat(c);
     b.setAttribute("aria-pressed", c===cat);
@@ -1281,7 +1285,7 @@ function nextRound(list, keepOrder){
   }
   else{
     // draw from a deck so questions don't repeat until the category runs out
-    if(deck.length < 10){ deck = deck.concat(shuffle(DATA.filter(d=>cat==="すべて"||d.cat===cat))); }
+    if(deck.length < 10){ deck = deck.concat(shuffle(DATA.filter(d=>(cat==="すべて" && inMode(d))||d.cat===cat))); }
     round = deck.splice(0, Math.min(10, deck.length));
   }
   qi = 0; results = [];
@@ -2335,9 +2339,17 @@ function renderVChips(){
   $("vStartBtn").innerHTML = g.words.length ? '<span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span>' : '<span class="vt">' + [..."単語なし"].map(c=>"<span>"+c+"</span>").join("") + '</span>';
 }
 function setTab(t){
+  if(t==="listen"){ listenMode = true; t = "sent"; $("tabListen").setAttribute("aria-pressed", true); }
+  else { if(t==="sent") listenMode = false; $("tabListen").setAttribute("aria-pressed", false); }
+  if(t==="sent"){
+    if(listenMode && !LISTEN_CATS.includes(cat) && cat!=="すべて"){ cat = LISTEN_CATS[0]; deck = []; }
+    if(!listenMode && LISTEN_CATS.includes(cat)){ cat = "すべて"; deck = []; }
+    $("sentLead").textContent = listenMode ? "英語を聞いて、質問の答えを選びます。1回10問。答えたあと、放送文と訳が見られます。" : "日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。";
+    renderChips();
+  }
   if(t==="sent" || t==="vocab") mode = t;
   [["tabSent","sentPanel","sent"],["tabVocab","vocabPanel","vocab"],["tabLog","logPanel","log"],["tabRank","rankPanel","rank"]].forEach(([b,pn,k])=>{
-    $(b).setAttribute("aria-pressed", t===k);
+    $(b).setAttribute("aria-pressed", t===k && !(k==="sent" && listenMode));
     $(pn).classList.toggle("hidden", t!==k);
   });
   if(t==="rank") renderRanking();
@@ -2469,6 +2481,7 @@ function dictCard(q){
 }
 
 $("tabSent").onclick = ()=>setTab("sent");
+$("tabListen").onclick = ()=>setTab("listen");
 $("tabVocab").onclick = ()=>setTab("vocab");
 $("vStartBtn").onclick = ()=>{ ac(); nextVocab(); };
 $("speakBtn").onclick = ()=> vdir==="e2j" ? speak(round[qi].en) : speakJa(round[qi].ja);
@@ -2489,15 +2502,15 @@ function ngMinRow(boxId, show, items, st, cur, onPick){
 const PFILTERS = [["all","すべて"],["new","未学習"],["done","学習済み"],["ng","まちがえたことがある"],["last","最後にまちがえた"]];
 function pickItems(){
   if(pickMode==="sent"){
-    const list = cat==="すべて" ? DATA : DATA.filter(d=>d.cat===cat);
-    return list.map(q=>({q, key:"sent:"+q.en, t1:q.ja, t2:q.en, sub: cat==="すべて" ? shortCat(q.cat) + (q.role ? "｜" + q.role : "") : (q.role || "")}));
+    const list = cat==="すべて" ? DATA.filter(inMode) : DATA.filter(d=>d.cat===cat);
+    return list.map(q=>({q, key:"sent:"+q.en, t1: q.listen ? (q.listen.q || q.listen.lines[q.listen.lines.length-1][1]) : q.ja, t2: q.listen ? q.choices[q.answer] : q.en, sub: cat==="すべて" ? shortCat(q.cat) + (q.role ? "｜" + q.role : "") : (q.role || "")}));
   }
   return curGroup().words.map(q=>({q, key:"vocab:"+q.en, t1:q.en, t2:q.ja, sub:q.pos}));
 }
 function openPick(m){ pickMode = m; pickFilter = "all"; pickNgMin = 1; drawPick(); show("pickScreen"); }
 function drawPick(){
   const st = qStats(), all = pickItems();
-  $("pickTitle").textContent = (pickMode==="sent" ? "ならべかえ｜" + (cat==="すべて" ? "すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
+  $("pickTitle").textContent = (pickMode==="sent" ? (listenMode ? "リスニング｜" : "ならべかえ｜") + (cat==="すべて" ? "すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
   chipRow("pfilter", PFILTERS, pickFilter, v=>{ pickFilter = v; drawPick(); });
   ngMinRow("pngmin", pickFilter==="ng", all, st, pickNgMin, v=>{ pickNgMin = v; drawPick(); });
   const done = all.filter(x=>st[x.key]);
@@ -2820,7 +2833,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004114136";
+const APP_VER = "20261004114306";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
