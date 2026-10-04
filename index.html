@@ -300,7 +300,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
       <button id="lvList" aria-pressed="false">問題一覧</button>
     </div>
     <div id="logDay">
-      <p class="label" id="histLabel">日付ごとの学習の記録（過去1年分。日付をタップで開く。1問ずつの結果は最近30日分）</p>
+      <p class="label" id="histLabel">日付ごとの学習の記録（使い始めからの全部。日付をタップで開く。1問ずつの結果は最近30日分）</p>
       <ul class="hist" id="histList"></ul>
     </div>
     <div id="logList" class="hidden">
@@ -2929,12 +2929,12 @@ let rankRows = [], rankLoaded = false, rankErr = false;
 function setRecStatus(text){ $("recStatus").textContent = text; }
 const fmtDate = iso => { const d = new Date(iso); return (d.getMonth()+1) + "月" + d.getDate() + "日 " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
 function myHistory(){ try{ return JSON.parse(lsGet(LS.hist) || "[]"); }catch(e){ return []; } }
-// 学習の記録は過去1年分を残す。端末の保存容量に限りがあるので、1問ずつの結果（items）は最近30日分だけ
+// 学習の記録は全部残す（1回分の要約は小さい）。端末の保存容量に限りがあるので、1問ずつの結果（items）は最近30日分だけ
 function keepHist(arr){
-  const now = Date.now(), year = now - 365*86400000, month = now - 30*86400000;
+  const now = Date.now(), month = now - 30*86400000;
   const merged = {};
   arr.forEach(h=>{ if(h && h.at) merged[h.at] = merged[h.at] && (merged[h.at].items||[]).length ? merged[h.at] : h; });
-  let out = Object.values(merged).filter(h=>new Date(h.at).getTime() > year).sort((a,b)=>b.at < a.at ? -1 : 1)
+  let out = Object.values(merged).sort((a,b)=>b.at < a.at ? -1 : 1)
     .map(h=> new Date(h.at).getTime() < month && h.items ? Object.assign({}, h, {items: undefined}) : h);
   // それでも大きすぎるとき（約2MB超）は、古い方から1問ずつの結果を外す
   for(let i = out.length-1; i >= 0 && JSON.stringify(out).length > 2e6; i--) if(out[i].items) out[i] = Object.assign({}, out[i], {items: undefined});
@@ -3012,7 +3012,7 @@ const fmtTime = iso => { const d = new Date(iso); return String(d.getHours()).pa
 
 let histFetched = false;
 function drawHistory(){
-  // サーバーに残っている過去1年分の記録も一度だけ取りにいく（Apps Script が新しい版のとき）
+  // サーバーに残っている全部の記録も一度だけ取りにいく（Apps Script が新しい版のとき）
   if(!histFetched && GAS_URL && UID){ histFetched = true;
     api({action:"history", uid:UID}).then(d=>{ if(d && d.ok && Array.isArray(d.history) && d.history.length){ const before = myHistory().length; saveHist(d.history.concat(myHistory())); if(myHistory().length !== before) drawHistory(); } }).catch(()=>{}); }
   const hist = myHistory();
@@ -3175,7 +3175,7 @@ async function saveRecord(ok, n, avg){
 // 見つかった記録を引き継ぐ：端末のIDを切りかえ、学習の記録をサーバーの記録とまとめる
 function adoptRecord(c){
   UID = c.uid; lsSet(LS.uid, UID);
-  // 問題ごとの成績（まちがえた回数など）は、端末に保存する前の、1問ずつの結果がそろった記録（過去1年分）から作り直す
+  // 問題ごとの成績（まちがえた回数など）は、端末に保存する前の、1問ずつの結果がそろった記録（全部）から作り直す
   const all = keepHistFull((c.history || []).concat(myHistory()));
   lsSet(QS_KEY, JSON.stringify(statsFrom(all)));
   saveHist(all);
@@ -3205,7 +3205,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004133234";
+const APP_VER = "20261004133647";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{

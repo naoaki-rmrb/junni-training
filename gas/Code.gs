@@ -72,13 +72,13 @@ function ranking_(rows, me){
   return { ranking: shown, myRank: myRank };
 }
 
-// その人の過去1年分の記録（1問ごとの結果つき）を log／answers シートから組み立てる。端末側では、問題ごとの成績を作ったあと、1問ごとの結果は最近30日分だけ残す
+// その人の全部の記録（1問ごとの結果つき）を log／answers シートから組み立てる。端末側では、問題ごとの成績を作ったあと、1問ごとの結果は最近30日分だけ残す
 function history_(uid){
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const log = ss.getSheetByName(LOG), ans = ss.getSheetByName(ANSWERS);
   if(!log || log.getLastRow() < 2) return [];
   const plays = log.getRange(2, 1, log.getLastRow() - 1, LOG_HEAD.length).getValues()
-    .filter(r => r[1] === uid && r[0] instanceof Date && r[0].getTime() > Date.now() - 365*86400000);
+    .filter(r => r[1] === uid && r[0] instanceof Date);
   const items = {};
   if(ans && ans.getLastRow() >= 2){
     ans.getRange(2, 1, ans.getLastRow() - 1, ANS_HEAD.length).getValues().forEach(r => {
@@ -125,7 +125,7 @@ function doPost(e){
     }
 
     if(p.action === "history"){
-      // 自分の過去1年分の記録（この端末の記録が消えたり、30回より前が見たいとき用）
+      // 自分の全部の記録（この端末の記録が消えたり、30回より前が見たいとき用）
       return out_({ ok: true, history: history_(uid) });
     }
 
