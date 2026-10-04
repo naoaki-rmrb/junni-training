@@ -1,3 +1,5 @@
 tools/tts/texts.json
 tools/tts/texts_ja.json
 *.tmp.mp3
+# 音声の作成中だけ新しい mp3 を一時的に無視する（作り終えたらこの2行を消してまとめてコミット）
+audio/**/*.mp3
