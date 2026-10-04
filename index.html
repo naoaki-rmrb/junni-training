@@ -1617,7 +1617,8 @@ function loadKataQ(q){
     seq: en ? x.orders[0].slice() : x.chunks.map((c,k)=>k),             // かたまりを出す順（問題文の順）
     goal: en ? (x.eorders || [x.chunks.map((c,k)=>k)]) : x.orders,       // 並べかえで認める順
     opts: x.chunks.map(c=>shuffle(en ? [[kLow(c.en), ""], ...(c.edis||[])] : [[c.ja, ""], ...c.dis])),
-    tiles: shuffle(x.chunks.map((c,k)=>k))};
+    tiles: null};
+  K.tiles = K.seq.slice();   // 並べるカードは、問題文（スラッシュリーディング）の順に出す
   K.right = k => en ? kLow(x.chunks[k].en) : x.chunks[k].ja;   // かたまり k の正解
   K.src = k => en ? x.chunks[k].ja : x.chunks[k].en;            // かたまり k の問題
   $("qnum").textContent = qi+1;
@@ -1702,7 +1703,7 @@ function kOrder(){
   const fits = k => K.goal.some(o=>pl.every((v,j)=>o[j]===v) && o[pl.length]===k);
   const done = pl.length === n;
   box.innerHTML = kSofar() + '<div class="kstep">最後に：選んだ' + (K.en ? "英語を、英語の語順" : "日本語を、日本語らしい順番") + 'にタップして並べよう</div>'
-    + '<div class="kline' + (K.en ? " en" : "") + '"></div><div class="ktiles' + (K.en ? " en" : "") + '"></div><div class="kexp hidden"></div><div class="knav"></div>';
+    + '<div class="ktiles' + (K.en ? " en" : "") + '"></div><div class="kline' + (K.en ? " en" : "") + '"></div><div class="kexp hidden"></div><div class="knav"></div>';
   const line = box.querySelector(".kline"), tl = box.querySelector(".ktiles"), msg = box.querySelector(".kexp"), nav = box.querySelector(".knav");
   line.innerHTML = pl.length ? escHTML(kText(pl, done)) : '<span class="blank">ここに' + (K.en ? "英文" : "日本語の文") + 'ができます</span>';
   if(!done) K.tiles.filter(k=>!pl.includes(k)).forEach(k=>{
@@ -3677,7 +3678,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004152916";
+const APP_VER = "20261004153016";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
