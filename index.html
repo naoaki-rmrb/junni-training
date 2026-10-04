@@ -2537,17 +2537,17 @@ const E_OPEN = {
 };
 const E_C1 = [["First, ","第一に、"],["To begin with, ","まず、"],["One reason is that ","1つ目の理由は…ということです。"],["The first reason is that ","1つ目の理由は…ということです。（語数をふやしたいとき）"]];
 const E_C2 = [["Second, ","第二に、"],["Also, ","また、"],["In addition, ","さらに、"],["Another reason is that ","もう1つの理由は…ということです。"],["The second reason is that ","2つ目の理由は…ということです。（語数をふやしたいとき）"]];
-const E_CC = [["For these reasons, ","これらの理由で、"],["Therefore, ","したがって、"],["That is why ","そういうわけで、"]];
+const E_CC = [["For these reasons, ","これらの理由で、"],["Therefore, ","したがって、"],["Thus, ","したがって、（このように）"],["That is why ","そういうわけで、"]];
 const E_VIEWS = ["お金","時間","健康","勉強","友達","家族","安全","将来","便利さ","環境","気持ち"];
 let E = null;
 const eKind = (t, st)=> t.type==="yn" ? st : "pick";
 const lc1 = s => /^I\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
 const eJoin = (c, r)=> / that $/.test(c[0]) ? c[0] + lc1(r) : c[0] + r;
 function eOpenText(t, st, k){ const c = t.st.find(x=>x[0]===st)[2]; return E_OPEN[eKind(t,st)][k][0].replace("{c}", c); }
-// 結論。k＝0〜2 は意見をくり返す形、3 は短い形（語数が多いとき）
+// 結論。k＝0〜3 は意見をくり返す形、4（E_CC.length）は短い形（語数が多いとき）
 function eConclText(t, st, k){
   const c = t.st.find(x=>x[0]===st)[2];
-  if(k===3) return t.type==="yn" ? (st==="no" ? "For these reasons, I disagree with this idea." : "For these reasons, I agree with this idea.")
+  if(k===E_CC.length) return t.type==="yn" ? (st==="no" ? "For these reasons, I disagree with this idea." : "For these reasons, I agree with this idea.")
                  : t.type==="what" ? "For these reasons, I think " + c.split(" is the best age")[0] + " is the best age." : null;
   return E_CC[k][0] + (eKind(t,st)==="no" ? "I don't think that " : "I think that ") + c + ".";
 }
@@ -2648,7 +2648,7 @@ function eRender(){
     const o = document.createElement("div"); o.className = "eopts"; st.appendChild(o);
     st.insertAdjacentHTML("beforeend", '<p class="ehint">右の「→ ○語」は、それを選んだときの合計語数です。<b style="color:var(--ok)">緑</b>が50〜60語。</p>');
     E_CC.concat([["",""]]).forEach(([en, ja], k)=>{ const txt = eConclText(t, E.st, k); if(!txt) return;
-      const b = eOpt('<span class="en"></span>' + eWcTag(eCountWith({cc:k}), true) + '<small>' + (k===3 ? "これらの理由で…（短い形。語数が多いとき）" : ja) + '</small>', E.cc===k, ()=>{ E.cc = k; speak(txt); eRender(); }); b.querySelector(".en").textContent = txt; o.appendChild(b); });
+      const b = eOpt('<span class="en"></span>' + eWcTag(eCountWith({cc:k}), true) + '<small>' + (k===E_CC.length ? "これらの理由で…（短い形。語数が多いとき）" : ja) + '</small>', E.cc===k, ()=>{ E.cc = k; speak(txt); eRender(); }); b.querySelector(".en").textContent = txt; o.appendChild(b); });
     o.appendChild(eOpt('結論を書かない' + eWcTag(eCountWith({cc:-1}), true) + '<small>理由までで60語をこえそうなとき</small>', E.cc===-1, ()=>{ E.cc = -1; eRender(); }));
     if(E.cc!=null) st.appendChild(eBtn("完成！", "btn small", ()=>{ let d = {}; try{ d = JSON.parse(lsGet("jt-essay-done") || "{}"); }catch(e){} d[t.id] = 1; lsSet("jt-essay-done", JSON.stringify(d)); play("finish"); next(5); }));
   }
@@ -2679,7 +2679,7 @@ function essayAllSentences(){
   const out = [];
   ESSAY.forEach(t=>t.st.forEach(([k])=>{
     E_OPEN[eKind(t,k)].forEach((_,i)=>out.push(eOpenText(t,k,i)));
-    [0,1,2,3].forEach(i=>{ const c = eConclText(t,k,i); if(c) out.push(c); });
+    [0,1,2,3,4].forEach(i=>{ const c = eConclText(t,k,i); if(c) out.push(c); });
     t.ideas[k].forEach(id=>{ E_C1.concat(E_C2).forEach(c=>out.push(eJoin(c, id[2]))); out.push(id[3]); });
   }));
   ESSAY.forEach(t=>out.push(t.q));
@@ -3040,7 +3040,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004122351";
+const APP_VER = "20261004122716";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
