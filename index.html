@@ -155,6 +155,12 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .avcard{position:relative;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:16px;padding:18px 16px;max-width:460px;width:100%}
 .avclose{position:absolute;right:10px;top:10px}
 .avbig{font-size:84px;text-align:center;line-height:1.1}
+.avf{display:inline-block}
+.avf.rainbow{animation:avrb 4s linear infinite}
+@keyframes avrb{from{filter:hue-rotate(0deg) saturate(1.8)}to{filter:hue-rotate(360deg) saturate(1.8)}}
+.avneck{font-size:10px;font-weight:700;margin-left:-2px}
+.avheads{position:relative;width:200px;height:150px}
+.avheads .avbody2{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:64px}
 .avname{text-align:center;font-size:18px;margin-top:4px}
 .avnote{font-size:14px;line-height:1.7;color:var(--ink-soft);margin-top:6px}
 .avnote b{color:var(--ink)}
@@ -1581,7 +1587,26 @@ function renderChips(){
 /* ===================== アバター（正解数で育つ・ごほうびアイテム） =====================
    経験値＝これまでの正解数（ランキングの累計正解数と同じ考え方）。学習の記録（jt-history）から毎回計算するので、
    名前を引き継いだ別の端末でも同じ姿・同じもちものになる */
-const AV_STAGES = [[1,"🥚","たまご"],[3,"🐣","ひよこ"],[6,"🐥","こどり"],[10,"🐔","にわとり"],[15,"🦉","ふくろう"],[22,"🦅","わし"],[30,"🦄","ユニコーン"],[40,"🐉","ドラゴン"]];
+// [なるレベル, 絵文字, 名前, 色（CSS filter）, 首の数]
+const AV_STAGES = [[1,"🥚","たまご"],[3,"🐣","ひよこ"],[6,"🐥","こどり"],[10,"🐔","にわとり"],[15,"🦉","ふくろう"],[22,"🦅","わし"],[30,"🦄","ユニコーン"],[40,"🐉","ドラゴン","",1]];
+// ドラゴンのあとは10レベル（正解1000問）ごとに色が変わり、6色ひとめぐりで首が1本ふえる。八つ首まで。正解5万問（Lv501）で伝説の虹色ドラゴン
+const AV_COLORS = [["グリーン",""],["レッド","hue-rotate(240deg) saturate(1.6)"],["ブルー","hue-rotate(95deg) saturate(1.4)"],["ゴールド","grayscale(1) sepia(1) saturate(4) brightness(1.15) hue-rotate(-8deg)"],["シルバー","grayscale(1) brightness(1.3)"],["ブラック","grayscale(1) brightness(.45) contrast(1.4)"]];
+const AV_NECK = ["","","二つ首の","三つ首の","四つ首の","五つ首の","六つ首の","七つ首の","八つ首の"];
+for(let k = 1; k <= 46; k++){ const h = Math.floor(k/6) + 1, c = AV_COLORS[k % 6]; AV_STAGES.push([40 + 10*k, h > 1 ? "🐲" : "🐉", AV_NECK[h] + c[0] + "ドラゴン", c[1], h]); }
+AV_STAGES.push([501, "🐲", "伝説の八つ首・虹色ドラゴン", "rainbow", 8]);
+// アバターの絵。ドラゴンは色をつけ、首の数だけ頭を並べる。small＝上のボタン用（頭1つ＋首の数）
+function avFace(st, small){
+  const f = st[3] || "", h = st[4] || 1;
+  const sty = f && f!=="rainbow" ? ' style="filter:' + f + '"' : "";
+  const cls = "avf" + (f==="rainbow" ? " rainbow" : "");
+  if(h <= 1) return '<span class="' + cls + '"' + sty + '>' + st[1] + '</span>';
+  if(small) return '<span class="' + cls + '"' + sty + '>' + st[1] + '</span><sup class="avneck">×' + h + '</sup>';
+  // 体（🐉）にも頭が1つあるので、ふえた首（h−1本）の頭を扇形に並べる
+  const n = h - 1;
+  const heads = Array.from({length:n}, (_, i)=>{ const a = n===1 ? 45 : ((i/(n-1) - .5)) * (n > 3 ? 150 : 110), r = 50;
+    return '<span style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%) rotate(' + a + 'deg) translateY(-' + r + 'px) rotate(' + (-a*.6) + 'deg);font-size:' + (h > 5 ? 34 : 40) + 'px">🐲</span>'; }).join("");
+  return '<span class="' + cls + ' avheads"' + sty + '>' + heads + '<span class="avbody2">🐉</span></span>';
+}
 // 正解100問ごとに1レベル上がる
 const AV_STEP = 100;
 function avLevel(ok){ ok = ok || 0; return {lv: Math.floor(ok / AV_STEP) + 1, cur: ok % AV_STEP, need: AV_STEP}; }
@@ -1616,7 +1641,7 @@ function avState(hist){
 function renderAv(){
   const b = $("avBtn"); if(!b) return;
   const s = avState(myHistory()), st = avStage(s.lv);
-  b.innerHTML = '<span class="avic">' + st[1] + '</span><span class="avlv">Lv' + s.lv + '</span><span class="avbar"><i style="width:' + Math.round(100*s.cur/s.need) + '%"></i></span>';
+  b.innerHTML = '<span class="avic">' + avFace(st, true) + '</span><span class="avlv">Lv' + s.lv + '</span><span class="avbar"><i style="width:' + Math.round(100*s.cur/s.need) + '%"></i></span>';
   b.setAttribute("aria-label", "アバター " + st[2] + " レベル" + s.lv);
 }
 function openAv(){
@@ -1624,10 +1649,10 @@ function openAv(){
   const p = $("avPanel");
   const names = Object.keys(s.items);
   p.querySelector(".avbody").innerHTML =
-    '<div class="avbig">' + st[1] + '</div><div class="avname">' + escHTML(st[2]) + '　<b>Lv' + s.lv + '</b></div>'
+    '<div class="avbig">' + avFace(st) + '</div><div class="avname">' + escHTML(st[2]) + '　<b>Lv' + s.lv + '</b></div>'
     + '<div class="avbar big"><i style="width:' + Math.round(100*s.cur/s.need) + '%"></i></div>'
     + '<div class="avnote">次のレベルまで あと <b>' + (s.need - s.cur) + '</b> 問正解　（これまでの正解 ' + s.ok + ' 問）'
-    + (nx ? '<br>Lv' + nx[0] + ' で ' + nx[1] + ' ' + escHTML(nx[2]) + ' に進化' : '<br>さいごの姿まで育ちました！') + '</div>'
+    + (nx ? '<br>Lv' + nx[0] + '（正解' + ((nx[0]-1)*AV_STEP).toLocaleString() + '問）で ' + avFace(nx, true) + ' ' + escHTML(nx[2]) + ' に進化' : '<br>伝説の姿まで育ちました！') + '</div>'
     + '<div class="avnote">🔥 連続学習 <b>' + s.streak + '</b> 日' + (s.studiedToday ? "（今日もやった！）" : s.streak ? "（今日やると " + (s.streak+1) + " 日目）" : "") + '　最高 ' + s.best + ' 日</div>'
     + '<p class="label" style="margin:14px 0 6px">もちもの</p>'
     + (names.length ? '<div class="avitems">' + names.map(n=>'<div class="avit"><span>' + s.items[n].ic + '</span><small>' + escHTML(n) + '</small><b>×' + s.items[n].n + '</b></div>').join("") + '</div>' : '<p class="avnote">まだ何もありません。正解するとレベルが上がって、ごほうびがもらえるよ。</p>')
@@ -1641,7 +1666,7 @@ function avGainHTML(before, after){
   if(!nw.length) return '<div class="avgain small">' + avStage(after.lv)[1] + ' Lv' + after.lv + '　次のレベルまで あと ' + (after.need - after.cur) + ' 問</div>';
   const lines = [];
   if(after.lv > before.lv) lines.push('<div class="avup">⬆️ レベルアップ！ Lv' + before.lv + ' → <b>Lv' + after.lv + '</b></div>');
-  nw.filter(x=>x.evo).forEach(x=>{ const s = AV_STAGES.find(t=>t[0]===x.evo); lines.push('<div class="avup">✨ ' + s[1] + ' ' + escHTML(s[2]) + ' に進化した！</div>'); });
+  nw.filter(x=>x.evo).forEach(x=>{ const s = AV_STAGES.find(t=>t[0]===x.evo); lines.push('<div class="avup">✨ ' + avFace(s, true) + ' ' + escHTML(s[2]) + ' に進化した！</div>'); });
   nw.filter(x=>!x.evo).forEach(x=>lines.push('<div>' + x.ic + ' <b>' + escHTML(x.nm) + '</b> をゲットした！ <small>（' + escHTML(x.why) + '）</small></div>'));
   return '<div class="avgain">' + lines.join("") + '</div>';
 }
@@ -3698,7 +3723,7 @@ function drawRanking(){
     li.querySelector(".no").textContent = d.rank || (i+1);
     const nm = li.querySelector(".nm");
     nm.textContent = d.nick || "名無し";
-    { const lv = avLevel(d.totalOk || 0).lv, av = document.createElement("span"); av.className = "rav"; av.textContent = avStage(lv)[1] + " Lv" + lv; nm.prepend(av); }
+    { const lv = avLevel(d.totalOk || 0).lv, av = document.createElement("span"); av.className = "rav"; av.innerHTML = avFace(avStage(lv), true) + " Lv" + lv; nm.prepend(av); }
     if(d.me){ const m = document.createElement("span"); m.className = "me"; m.textContent = "あなた"; nm.appendChild(m); }
     li.querySelector(".pts").innerHTML = (d.totalOk||0) + '<small> 問</small>';
     const sent = d.sent || {}, voc = d.vocab || {};
@@ -3932,7 +3957,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004164653";
+const APP_VER = "20261004171814";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
