@@ -41,6 +41,8 @@ for ri, r in enumerate(rows):
         f = FIX[ri]; r = list(r)
         if f.get("fix_en"): r[5] = "\n".join(f["fix_en"])
         if f.get("fix_ja"): r[7] = "\n".join(f["fix_ja"])
+        if f.get("sense_fix"): r[3] = f["sense_fix"]
+        if f.get("pos_fix"): r[2] = f["pos_fix"]
     w = str(r[1]).strip(); pc = str(r[2] or "").strip()[:1]
     k = key(w)
     o = JHS.setdefault(k, {"en": w, "pos": pc, "senses": []})

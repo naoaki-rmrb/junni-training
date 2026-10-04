@@ -1,0 +1,5254 @@
+[
+ {
+  "id": 13,
+  "w": "acid rain",
+  "problems": [
+   "typo"
+  ],
+  "why": "文中のFossil Fuelsが不自然に大文字",
+  "fix_en": [
+   "Why are fossil fuels bad for the environment?",
+   "Fossil fuels produce pollution like acid rain."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 14,
+  "w": "across",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が途中で改行され3行に分割されている",
+  "fix_en": [
+   "The post office is across the street from the bank.",
+   "I see. Thank you."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 15,
+  "w": "across",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "across Canadaは前置詞用法で副詞の例になっておらず、応答も不自然",
+  "fix_en": [
+   "How did you get to the other side of the river?",
+   "I swam across."
+  ],
+  "fix_ja": [
+   "どうやって川の向こう側へ行ったのですか。",
+   "泳いで渡りました。"
+  ]
+ },
+ {
+  "id": 27,
+  "w": "advantage",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が英文（白人特権とは何か）と対応していない",
+  "fix_en": null,
+  "fix_ja": [
+   "白人特権とは何ですか。",
+   "白人に有利な立場を与える仕組みのことです。"
+  ]
+ },
+ {
+  "id": 35,
+  "w": "after",
+  "problems": [
+   "typo"
+  ],
+  "why": "「宿題が終えた」は助詞の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "宿題を終えたあとに私がお皿を洗いましょう。",
+   "ジョン、お手伝いありがとうございます。"
+  ]
+ },
+ {
+  "id": 44,
+  "w": "ahead",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "和訳が英文と別の会話で、英文も「前方に」の意味になっていない",
+  "fix_en": [
+   "Where is the station?",
+   "Go straight ahead. It's on your left."
+  ],
+  "fix_ja": [
+   "駅はどこですか。",
+   "まっすぐ前方へ進んでください。左側にあります。"
+  ]
+ },
+ {
+  "id": 46,
+  "w": "air pollution",
+  "problems": [
+   "ja"
+  ],
+  "why": "1行目の和訳が英文の質問と対応していない",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたはなぜロサンゼルスが好きではないのですか。",
+   "そこは大気汚染が本当にひどいからです。"
+  ]
+ },
+ {
+  "id": 57,
+  "w": "all",
+  "problems": [
+   "ja"
+  ],
+  "why": "make the teamは「チームに入る（選ばれる）」で「チームを作る」は誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "私には野球チームに入れるほどの才能がないと思います。",
+   "心配しないでください。あなたの気持ち次第です。"
+  ]
+ },
+ {
+  "id": 58,
+  "w": "all right",
+  "problems": [
+   "typo"
+  ],
+  "why": "「撮ってもらえません。」は「もらえませんか。」の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "私達の写真を撮ってもらえませんか。",
+   "了解しました。はい、チーズ。"
+  ]
+ },
+ {
+  "id": 67,
+  "w": "although",
+  "problems": [
+   "typo"
+  ],
+  "why": "「あたな」は「あなた」の誤字",
+  "fix_en": null,
+  "fix_ja": [
+   "私は得意ではないけれど、一生懸命英語を勉強します。",
+   "いいえ！あなたは英語がとても上手です。"
+  ]
+ },
+ {
+  "id": 72,
+  "w": "amaze",
+  "problems": [
+   "typo"
+  ],
+  "why": "premierはpremiereの誤り、和訳「にに」が重複",
+  "fix_en": [
+   "How was the premiere?",
+   "People were amazed by the movie."
+  ],
+  "fix_ja": [
+   "その映画の初公開はどうでしたか。",
+   "多くの人々がその映画に驚嘆させられました。"
+  ]
+ },
+ {
+  "id": 78,
+  "w": "among",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が途中で改行され3行に分割されている",
+  "fix_en": [
+   "What is this?",
+   "It is a very popular comic book among Japanese girls."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 92,
+  "w": "another",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（別の本）のものになっている",
+  "fix_en": null,
+  "fix_ja": [
+   "ケーキをもう1切れもらえますか。",
+   "もちろん。"
+  ]
+ },
+ {
+  "id": 93,
+  "w": "another",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（気分が悪い）のものになっている",
+  "fix_en": null,
+  "fix_ja": [
+   "別の本を見せてもらえますか。",
+   "いいですよ。"
+  ]
+ },
+ {
+  "id": 95,
+  "w": "answer",
+  "problems": [
+   "typo"
+  ],
+  "why": "I 'm の不要なスペース",
+  "fix_en": [
+   "Mike, I'm busy now. Answer the phone!",
+   "Ok, Mom."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 98,
+  "w": "any",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が途中で改行され3行に分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "いつ私はあなたに電話すればいいですか。",
+   "あなたがかけたい時にいつでも私に電話してください。"
+  ]
+ },
+ {
+  "id": 112,
+  "w": "apartment",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文2行が1行に結合されており和訳と行数が合わない",
+  "fix_en": [
+   "You can see a ten-story apartment building there.",
+   "It's very nice."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 115,
+  "w": "aquarium",
+  "problems": [
+   "ja"
+  ],
+  "why": "2行目の和訳が英文（浅虫に水族館がある）と内容が異なる",
+  "fix_en": null,
+  "fix_ja": [
+   "私はペンギンを見たいです。",
+   "浅虫に水族館がありますよ。"
+  ]
+ },
+ {
+  "id": 134,
+  "w": "art",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "language artsは教科「国語」で「技術」の意味の例として不適切、訳も誤り",
+  "fix_en": [
+   "What is kendo?",
+   "It is a Japanese martial art."
+  ],
+  "fix_ja": [
+   "剣道とは何ですか。",
+   "日本の武術です。"
+  ]
+ },
+ {
+  "id": 148,
+  "w": "assist",
+  "problems": [
+   "ja"
+  ],
+  "why": "a bit scaryを「すごい」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "そのロボットは多くの人々を助けます。",
+   "私は、そのロボットたちは少し怖いと思います。"
+  ]
+ },
+ {
+  "id": 156,
+  "w": "attend",
+  "problems": [
+   "typo"
+  ],
+  "why": "文頭のoverが小文字",
+  "fix_en": [
+   "The Olympics are very crowded.",
+   "Yeah. Over two million people attend the events."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 158,
+  "w": "attitude",
+  "problems": [
+   "ja"
+  ],
+  "why": "made the teamを「チームを作った」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "私は野球チームのメンバーに選ばれました！",
+   "その前向きな態度がよい結果をもたらしましたね。"
+  ]
+ },
+ {
+  "id": 161,
+  "w": "audience",
+  "problems": [
+   "ja"
+  ],
+  "why": "auditoriumを「競技場」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "この講堂はとても大きいです。",
+   "観客用にたくさん座席があります。"
+  ]
+ },
+ {
+  "id": 170,
+  "w": "bad",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文3行目（I'm sorry to hear that.）の和訳が欠落",
+  "fix_en": null,
+  "fix_ja": [
+   "何があったのですか。",
+   "悪天候のせいで飛行機の便がキャンセルになってしまいました。",
+   "それはお気の毒に。"
+  ]
+ },
+ {
+  "id": 174,
+  "w": "balance",
+  "problems": [
+   "ja"
+  ],
+  "why": "2行目の和訳が英文と対応していない",
+  "fix_en": null,
+  "fix_ja": [
+   "私達は自然とのつり合いの中で生きています。",
+   "だから日本にはあんなに美しい公園があるのですね。"
+  ]
+ },
+ {
+  "id": 186,
+  "w": "bath",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が途中で改行され3行に分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "私は昨日夜遅くにお風呂に入りました。",
+   "なぜですか。あなたには宿題がたくさんあったのですか。"
+  ]
+ },
+ {
+  "id": 189,
+  "w": "be",
+  "problems": [
+   "ja"
+  ],
+  "why": "It will be great.を「見るのが楽しみ」と訳しており内容が異なる",
+  "fix_en": null,
+  "fix_ja": [
+   "今晩流れ星が見られるでしょう。",
+   "それはすばらしいでしょうね。"
+  ]
+ },
+ {
+  "id": 192,
+  "w": "be",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文・和訳とも途中で改行され分割されている",
+  "fix_en": [
+   "Where will you be in ten years?",
+   "I will be in New York and I will be working as a teacher."
+  ],
+  "fix_ja": [
+   "あなたは10年後、どこにいるでしょうか。",
+   "私はニューヨークにいて、教師として働いているでしょう。"
+  ]
+ },
+ {
+  "id": 194,
+  "w": "bear",
+  "problems": [
+   "typo"
+  ],
+  "why": "the mountain around hereは不自然（mountainsが適切）",
+  "fix_en": [
+   "Some bears live in the mountains around here.",
+   "Let's be careful while we hike then."
+  ],
+  "fix_ja": [
+   "この辺りの山にはクマが住んでいます。",
+   "それならハイキングの間は気を付けましょう。"
+  ]
+ },
+ {
+  "id": 198,
+  "w": "because",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文のB行が欠落し和訳と行数が合わない",
+  "fix_en": [
+   "I was late for school because my dog ate my homework.",
+   "Your dog must have been very hungry."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 201,
+  "w": "bedroom",
+  "problems": [
+   "typo"
+  ],
+  "why": "third floorsは誤り（floor）",
+  "fix_en": [
+   "Where can the guests sleep?",
+   "There are bedrooms on the third floor."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 205,
+  "w": "before",
+  "problems": [
+   "typo"
+  ],
+  "why": "a friend with your sonは非文法的",
+  "fix_en": [
+   "Have we met before?",
+   "Yes, I am a friend of your son's."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 207,
+  "w": "began",
+  "problems": [
+   "ja"
+  ],
+  "why": "2行目の和訳がAnd then what happened?と対応していない",
+  "fix_en": null,
+  "fix_ja": [
+   "彼らはベンチに座って新聞を読み始めました。",
+   "それから何が起きたのですか。"
+  ]
+ },
+ {
+  "id": 211,
+  "w": "behind",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文・和訳が途中で分割され、英文末尾（the house.）が欠落",
+  "fix_en": [
+   "Are you talking about the garden behind the house?",
+   "No, I'm talking about the parking area in front of the house."
+  ],
+  "fix_ja": [
+   "あなたは家の後ろにある庭のことを話しているのですか。",
+   "いいえ、私は家の前にある駐車場について話しているところです。"
+  ]
+ },
+ {
+  "id": 213,
+  "w": "bell",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（鈴をいくつ持っているか）のもの",
+  "fix_en": null,
+  "fix_ja": [
+   "学校の鐘がもうすぐ鳴ります。",
+   "それなら授業に行かなくちゃ。"
+  ]
+ },
+ {
+  "id": 214,
+  "w": "belong",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "曲名You Belong With Meで「～の一員である」の用法でなく、和訳も別の会話",
+  "fix_en": [
+   "Are you in the soccer club?",
+   "No, I belong to the tennis club."
+  ],
+  "fix_ja": [
+   "あなたはサッカー部に入っているのですか。",
+   "いいえ、私はテニス部の一員です。"
+  ]
+ },
+ {
+  "id": 216,
+  "w": "belt",
+  "problems": [
+   "ja"
+  ],
+  "why": "It is a tie / he said / she repliedが訳されておらず内容がずれている",
+  "fix_en": null,
+  "fix_ja": [
+   "「これはベルトではありません。ネクタイです」と彼は言いました。",
+   "「それなら私はベルトを買わなくちゃ」と彼女は答えました。"
+  ]
+ },
+ {
+  "id": 217,
+  "w": "bench",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（誰のベンチか）のもの",
+  "fix_en": null,
+  "fix_ja": [
+   "空いているベンチは見えますか。",
+   "いいえ、全部ふさがっています。"
+  ]
+ },
+ {
+  "id": 226,
+  "w": "bicycle",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（この自転車は私のもの）のもの",
+  "fix_en": null,
+  "fix_ja": [
+   "私はいつも自転車で仕事に行きます。",
+   "あなたはきっととても速いのでしょうね。"
+  ]
+ },
+ {
+  "id": 230,
+  "w": "billion",
+  "problems": [
+   "ja"
+  ],
+  "why": "2行目の和訳がWe're lucky we have a stove.と対応していない",
+  "fix_en": null,
+  "fix_ja": [
+   "20億人以上の人々が食べ物を温めるために木を使います。",
+   "私達はコンロがあって幸運ですね。"
+  ]
+ },
+ {
+  "id": 236,
+  "w": "blackboard",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が途中で改行され3行に分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "ジョン、黒板のところへ来て、この単語の綴りを書きなさい。",
+   "はい、グリーン先生。"
+  ]
+ },
+ {
+  "id": 240,
+  "w": "blog",
+  "problems": [
+   "ja"
+  ],
+  "why": "1行目の和訳が英文（旅行の写真はあるか）と異なる",
+  "fix_en": null,
+  "fix_ja": [
+   "旅行の写真はありますか。",
+   "私はブログにたくさんの写真を投稿しました。"
+  ]
+ },
+ {
+  "id": 245,
+  "w": "blue",
+  "problems": [
+   "ja"
+  ],
+  "why": "really likeを「いちばん好き」、grandmotherを「母」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたの青いスカーフ、本当にすてきですね。",
+   "ありがとう。祖母が作ってくれました。"
+  ]
+ },
+ {
+  "id": 247,
+  "w": "blueberry",
+  "problems": [
+   "ja"
+  ],
+  "why": "for a snackを「昨日」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "おやつにブルーベリーを持ってきました。少し食べますか。",
+   "はい、いただきます。ありがとう。"
+  ]
+ },
+ {
+  "id": 258,
+  "w": "border",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "want joinはwant to joinの誤り、very braveを「すてき」と誤訳",
+  "fix_en": [
+   "I want to join 'Doctors Without Borders.'",
+   "That's very brave of you."
+  ],
+  "fix_ja": [
+   "私は「国境なき医師団」に参加したいです。",
+   "それはとても勇敢ですね。"
+  ]
+ },
+ {
+  "id": 265,
+  "w": "bottle",
+  "problems": [
+   "ja"
+  ],
+  "why": "every dayを「毎朝」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたはソーダが好きですか。",
+   "はい。毎日ソーダを1本飲みます。"
+  ]
+ },
+ {
+  "id": 266,
+  "w": "bought",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文中の「(to)」は不要な括弧書き",
+  "fix_en": [
+   "Tom bought a new car.",
+   "Really? Let's go see it."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 269,
+  "w": "Braille",
+  "problems": [
+   "typo"
+  ],
+  "why": "How to blind people readはHow doの誤り",
+  "fix_en": [
+   "How do blind people read?",
+   "They use Braille, a reading and writing system."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 274,
+  "w": "bread",
+  "problems": [
+   "typo"
+  ],
+  "why": "「牛乳を採りました」は漢字の誤用",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは朝食に何を食べましたか。",
+   "私はパン1枚と牛乳1杯をとりました。"
+  ]
+ },
+ {
+  "id": 275,
+  "w": "break",
+  "problems": [
+   "ja"
+  ],
+  "why": "2行目を疑問文「入院中ですか」と誤訳しYesも欠落",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたのお父さんは足を骨折したのですか。",
+   "はい。彼は今入院中です。"
+  ]
+ },
+ {
+  "id": 280,
+  "w": "brightness",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（部屋の明るさ）になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "明るすぎると目が痛くなります。",
+   "サングラスをかけたほうがいいですよ。"
+  ]
+ },
+ {
+  "id": 282,
+  "w": "British",
+  "problems": [
+   "ja"
+  ],
+  "why": "1行目の和訳が英文（サッカーのことでは？）と一致しない",
+  "fix_en": null,
+  "fix_ja": [
+   "「フットボール」？「サッカー」のことではないのですか。",
+   "フットボールはイギリス英語では「サッカー」の意味です。"
+  ]
+ },
+ {
+  "id": 289,
+  "w": "brown",
+  "problems": [
+   "ja"
+  ],
+  "why": "Sheを「彼は」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "彼女は茶色い靴をたくさん持っています。",
+   "彼女のお気に入りの色は茶色です。"
+  ]
+ },
+ {
+  "id": 297,
+  "w": "bump",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文がA/Bの2行に分かれず1行に結合されている",
+  "fix_en": [
+   "Oh, there is a bump in this present's wrapping paper.",
+   "OK, I will wrap it again."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 298,
+  "w": "burn",
+  "problems": [
+   "ja"
+  ],
+  "why": "I'm happyの訳が抜けている",
+  "fix_en": null,
+  "fix_ja": [
+   "料理するために室内でまきを燃やす人もいます。",
+   "私たちはコンロを使えてうれしいです。"
+  ]
+ },
+ {
+  "id": 300,
+  "w": "bury",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "英文に目的語が欠落（their の後）、和訳が別の会話（赤い鍵）",
+  "fix_en": [
+   "Why is that squirrel digging in the ground?",
+   "Squirrels bury their food in order to hide it."
+  ],
+  "fix_ja": [
+   "なぜあのリスは地面を掘っているのですか。",
+   "リスは食べ物を隠すために埋めるのです。"
+  ]
+ },
+ {
+  "id": 302,
+  "w": "business",
+  "problems": [
+   "ja"
+  ],
+  "why": "family's businessを「父の商売の手伝い」と訳しており意味がずれる",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは大学卒業後、何をするつもりですか。",
+   "私は家族の事業で働くつもりです。"
+  ]
+ },
+ {
+  "id": 305,
+  "w": "but",
+  "problems": [
+   "ja"
+  ],
+  "why": "2行目の訳（一緒に食べましょう）がThat sounds great. Let's eat there.と一致しない",
+  "fix_en": null,
+  "fix_ja": [
+   "その食べ物は安いだけでなくおいしいです。",
+   "それはいいですね。そこで食べましょう。"
+  ]
+ },
+ {
+  "id": 306,
+  "w": "butter",
+  "problems": [
+   "typo"
+  ],
+  "why": "better の後に不要なスペース",
+  "fix_en": [
+   "Which cookies do you like better, butter cookies or chocolate cookies?",
+   "I like butter cookies better."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 307,
+  "w": "button",
+  "problems": [
+   "ja"
+  ],
+  "why": "1行目の訳（どこを押す）がHow do you unlock the door?と一致しない",
+  "fix_en": null,
+  "fix_ja": [
+   "ドアのかぎはどうやって開けるのですか。",
+   "緑色のボタンを押してください。"
+  ]
+ },
+ {
+  "id": 309,
+  "w": "buzzer",
+  "problems": [
+   "ja"
+  ],
+  "why": "when the time is upの訳が抜けている",
+  "fix_en": null,
+  "fix_ja": [
+   "テストが終わったことはどうやってわかりますか。",
+   "時間になったらブザーが鳴ります。"
+  ]
+ },
+ {
+  "id": 310,
+  "w": "by",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（旅に出る）になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "課題の締め切りはいつですか。",
+   "水曜日までに提出しなければなりません。"
+  ]
+ },
+ {
+  "id": 320,
+  "w": "call",
+  "problems": [
+   "sense"
+  ],
+  "why": "call the policeは「呼び寄せる」の意味で、（大声で）呼ぶの用例になっていない",
+  "fix_en": [
+   "Who is calling my name?",
+   "Ken is. He is over there."
+  ],
+  "fix_ja": [
+   "だれが私の名前を呼んでいるのですか。",
+   "ケンです。向こうにいますよ。"
+  ]
+ },
+ {
+  "id": 335,
+  "w": "can",
+  "problems": [
+   "typo"
+  ],
+  "why": "2行目に「B :」が混入している",
+  "fix_en": [
+   "Can you go shopping with me?",
+   "Sorry, I can't."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 344,
+  "w": "capital",
+  "problems": [
+   "typo"
+  ],
+  "why": "a capital → the capital、和訳「どこです。」の疑問形の誤り",
+  "fix_en": [
+   "What is the capital of Japan?",
+   "Tokyo is the capital of Japan."
+  ],
+  "fix_ja": [
+   "日本の首都はどこですか。",
+   "東京が日本の首都です。"
+  ]
+ },
+ {
+  "id": 345,
+  "w": "captain",
+  "problems": [
+   "ja"
+  ],
+  "why": "herを「彼の」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "私たちのサッカーチームには良いキャプテンがいます。",
+   "いつか彼女のプレーを見てみたいです。"
+  ]
+ },
+ {
+  "id": 351,
+  "w": "care",
+  "problems": [
+   "sense"
+  ],
+  "why": "take care of the bearsは「熊の世話をする」の意味になり、注意・用心の用例として誤り",
+  "fix_en": [
+   "Please carry this box with care. It's glass.",
+   "OK. I will."
+  ],
+  "fix_ja": [
+   "この箱は注意して運んでください。ガラスなんです。",
+   "わかりました。そうします。"
+  ]
+ },
+ {
+  "id": 369,
+  "w": "cave",
+  "problems": [
+   "ja"
+  ],
+  "why": "might be（かもしれない）を「にちがいない」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "あの洞窟を探検しよう。",
+   "危険かもしれないよ。"
+  ]
+ },
+ {
+  "id": 372,
+  "w": "celebrate",
+  "problems": [
+   "ja"
+  ],
+  "why": "2行目の訳が「その歌は…」と崩れている",
+  "fix_en": null,
+  "fix_ja": [
+   "今日はなぜ祝日なのですか。",
+   "キング牧師の誕生日を祝うためです。"
+  ]
+ },
+ {
+  "id": 377,
+  "w": "certainly",
+  "problems": [
+   "sense"
+  ],
+  "why": "英文にcertainlyが含まれていない",
+  "fix_en": [
+   "Will it rain tomorrow?",
+   "Look at those dark clouds. It will certainly rain."
+  ],
+  "fix_ja": [
+   "明日は雨が降りますか。",
+   "あの黒い雲を見てください。きっと雨が降りますよ。"
+  ]
+ },
+ {
+  "id": 380,
+  "w": "challenge",
+  "problems": [
+   "ja"
+  ],
+  "why": "I like challengesを「挑戦したいです」と訳しており意味がずれる",
+  "fix_en": null,
+  "fix_ja": [
+   "それは難しいにちがいない。",
+   "はい、でも私は挑戦するのが好きです。"
+  ]
+ },
+ {
+  "id": 389,
+  "w": "character",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "英文が2行に分かれていない。Theyを「かれは天才」と訳している",
+  "fix_en": [
+   "One performer plays several different characters.",
+   "They must be very talented."
+  ],
+  "fix_ja": [
+   "一人の演者がいくつかの異なる人物を演じます。",
+   "その人はとても才能があるにちがいありません。"
+  ]
+ },
+ {
+  "id": 390,
+  "w": "charity",
+  "problems": [
+   "ja"
+  ],
+  "why": "1行目の訳（イベントを企画）がI like to donate to charity.と一致しない",
+  "fix_en": null,
+  "fix_ja": [
+   "私は慈善団体に寄付するのが好きです。",
+   "あなたはとても親切ですね。"
+  ]
+ },
+ {
+  "id": 393,
+  "w": "check",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文1行目が途中で改行され3行になっている",
+  "fix_en": [
+   "How did you find information about Hirosaki Castle?",
+   "I checked it on the Internet."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 394,
+  "w": "cheer",
+  "problems": [
+   "typo"
+  ],
+  "why": "文末のピリオドが二重",
+  "fix_en": [
+   "Does your grandmother often go to baseball games on Sundays?",
+   "Yes, she does. She cheers for the team from her hometown."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 396,
+  "w": "cheerfully",
+  "problems": [
+   "typo"
+  ],
+  "why": "「メアリーに見ましたか」は助詞の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "今日、メアリーを見ましたか。",
+   "はい、ホールを楽しそうに歩いている彼女を見ました。"
+  ]
+ },
+ {
+  "id": 403,
+  "w": "chest",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "May I ～の文末がピリオド。Yes, you may.の訳が「行ったほうがいい」とずれている",
+  "fix_en": [
+   "My chest hurts. May I go to the nurse?",
+   "Yes, you may."
+  ],
+  "fix_ja": [
+   "胸が痛いです。保健室の先生のところに行ってもいいですか。",
+   "はい、いいですよ。"
+  ]
+ },
+ {
+  "id": 407,
+  "w": "chimney",
+  "problems": [
+   "ja"
+  ],
+  "why": "Iを「彼は」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "私は煙突のある家を買いました。",
+   "まあ、なんて素敵なんでしょう。"
+  ]
+ },
+ {
+  "id": 432,
+  "w": "clever",
+  "problems": [
+   "typo"
+  ],
+  "why": "Yes.が1行目に入っておりA/Bの区切りが誤っている",
+  "fix_en": [
+   "Do you like Sally?",
+   "Yes. She is funny and clever."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 462,
+  "w": "comic",
+  "problems": [
+   "sense"
+  ],
+  "why": "comic bookはマンガ（名詞的用法）で、喜劇の・話芸の用例になっていない。訳も誤り",
+  "fix_en": [
+   "What is rakugo?",
+   "It is a kind of Japanese comic storytelling."
+  ],
+  "fix_ja": [
+   "落語とは何ですか。",
+   "日本の話芸の一種です。"
+  ]
+ },
+ {
+  "id": 463,
+  "w": "comic",
+  "problems": [
+   "typo"
+  ],
+  "why": "「待っています」は「持っています」の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたはマンガ本を何冊持っていますか。",
+   "私は約20冊持っています。"
+  ]
+ },
+ {
+  "id": 468,
+  "w": "community",
+  "problems": [
+   "typo"
+  ],
+  "why": "police man → policeman",
+  "fix_en": [
+   "I want to work for our community.",
+   "You should become a policeman then."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 470,
+  "w": "compare",
+  "problems": [
+   "ja"
+  ],
+  "why": "I don't want to compareを「比べてはいけませんよ」と訳しており意味が変わる",
+  "fix_en": null,
+  "fix_ja": [
+   "佐藤先生と工藤先生のどちらが好きですか。",
+   "私は先生たちを比べたくありません。"
+  ]
+ },
+ {
+  "id": 472,
+  "w": "complain",
+  "problems": [
+   "ja"
+  ],
+  "why": "attitudeを「意見」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "いつも不平を言っていたら、何も楽しめないでしょう。",
+   "それはいい心がけですね。"
+  ]
+ },
+ {
+  "id": 493,
+  "w": "cooking",
+  "problems": [
+   "sense"
+  ],
+  "why": "What are you cooking?は動詞cookの進行形で、名詞「料理」の用例になっていない",
+  "fix_en": [
+   "Who does the cooking in your family?",
+   "My father does. His cooking is great."
+  ],
+  "fix_ja": [
+   "あなたの家ではだれが料理をしますか。",
+   "父です。父の料理はとてもおいしいです。"
+  ]
+ },
+ {
+  "id": 497,
+  "w": "cost",
+  "problems": [
+   "ja"
+  ],
+  "why": "too muchの訳が抜けている",
+  "fix_en": null,
+  "fix_ja": [
+   "東京ディズニーランドへの修学旅行は費用がかかりすぎます。",
+   "それでは節約しましょう。"
+  ]
+ },
+ {
+  "id": 515,
+  "w": "crane",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "Aが作り方を知っているのにBがI will teach youと言っており会話が不自然。和訳とも不一致",
+  "fix_en": [
+   "I know how to make a paper crane.",
+   "Please teach me."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 516,
+  "w": "create",
+  "problems": [
+   "typo"
+  ],
+  "why": "「ならなりません」の誤記",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは自分のストーリーをつくり出さなければなりません。",
+   "アイデアが思いつきません。"
+  ]
+ },
+ {
+  "id": 517,
+  "w": "creativity",
+  "problems": [
+   "typo"
+  ],
+  "why": "a lot creativity → a lot of creativity",
+  "fix_en": [
+   "She is a very good artist.",
+   "She has a lot of creativity."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 530,
+  "w": "cycling",
+  "problems": [
+   "ja"
+  ],
+  "why": "oftenを「ときどき」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "運動をしますか。",
+   "よくサイクリングに行きます。"
+  ]
+ },
+ {
+  "id": 532,
+  "w": "daily",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文1行目が文の途中で改行されA/Bの区切りが誤っている",
+  "fix_en": [
+   "Many people in the world use English in their daily lives.",
+   "That is why we should study English."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 536,
+  "w": "danger",
+  "problems": [
+   "ja"
+  ],
+  "why": "warを「地雷」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "その博物館は戦争の危険性について教えてくれます。",
+   "私たちは歴史から学ばなければなりません。"
+  ]
+ },
+ {
+  "id": 547,
+  "w": "dear",
+  "problems": [
+   "ja"
+  ],
+  "why": "命令文を「彼女は…始めました」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "手紙は「親愛なるブラウン様」で書き始めてください。",
+   "わかりました。"
+  ]
+ },
+ {
+  "id": 552,
+  "w": "decision",
+  "problems": [
+   "ja"
+  ],
+  "why": "Iを「彼女は」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "私は留学する決断をしました。",
+   "それはとてもわくわくしますね。"
+  ]
+ },
+ {
+  "id": 558,
+  "w": "demonstration",
+  "problems": [
+   "typo"
+  ],
+  "why": "apartheidに冠詞theは不要",
+  "fix_en": [
+   "I joined demonstrations against apartheid.",
+   "You are brave."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 562,
+  "w": "depressed",
+  "problems": [
+   "typo"
+  ],
+  "why": "「負けで」は「負けて」の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "彼はどうしたんですか。",
+   "その試合に負けて彼は落胆しました。"
+  ]
+ },
+ {
+  "id": 563,
+  "w": "design",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文の主語はIなのに和訳が「彼は」",
+  "fix_en": null,
+  "fix_ja": [
+   "私はドラえもんのようなロボットを設計したいです。",
+   "とてもかわいいですね。"
+  ]
+ },
+ {
+  "id": 564,
+  "w": "design",
+  "problems": [
+   "typo"
+  ],
+  "why": "主語Imagesは複数なのでinfluencesは誤り",
+  "fix_en": [
+   "Your drawings are cool.",
+   "Images from manga influence my designs."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 579,
+  "w": "difficult",
+  "problems": [
+   "typo"
+  ],
+  "why": "「どうでうでしたか」の誤字",
+  "fix_en": null,
+  "fix_ja": [
+   "テストはどうでしたか。",
+   "それはとても難しかったです。"
+  ]
+ },
+ {
+  "id": 594,
+  "w": "displaced",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "英文が1行にまとまり和訳と行数不一致。displacedの意味（故国を追われた）が和訳に出ていない",
+  "fix_en": [
+   "There are still a lot of displaced people from Syria.",
+   "They are now refugees."
+  ],
+  "fix_ja": [
+   "いまだに故国シリアを追われた人がたくさんいます。",
+   "彼らは今、難民となっています。"
+  ]
+ },
+ {
+  "id": 599,
+  "w": "do",
+  "problems": [
+   "typo"
+  ],
+  "why": "「なりたんですよね」の誤字",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは技師になりたいんですよね。",
+   "はい、そうです。"
+  ]
+ },
+ {
+  "id": 605,
+  "w": "doggy bag",
+  "problems": [
+   "sense"
+  ],
+  "why": "doggy bagは本来レストランの食べ残し持ち帰り袋。犬のふん袋の用法は不適切",
+  "fix_en": [
+   "I can't eat all of this pizza.",
+   "Let's ask for a doggy bag."
+  ],
+  "fix_ja": [
+   "このピザを全部は食べられません。",
+   "ドギーバッグ（持ち帰り用の袋）をもらいましょう。"
+  ]
+ },
+ {
+  "id": 610,
+  "w": "donut",
+  "problems": [
+   "typo"
+  ],
+  "why": "文末のピリオド欠落",
+  "fix_en": [
+   "He is eating donuts.",
+   "They look delicious."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 613,
+  "w": "down",
+  "problems": [
+   "typo"
+  ],
+  "why": "wit は with の誤り",
+  "fix_en": [
+   "Is she okay?",
+   "She has felt down since she broke up with her boyfriend."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 643,
+  "w": "dying",
+  "problems": [
+   "ja"
+  ],
+  "why": "A birdを「彼の鳥」と訳しており意味が変わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "彼はなぜ泣いているのですか。",
+   "1羽の鳥がけがをして死にかけていたのです。"
+  ]
+ },
+ {
+  "id": 657,
+  "w": "efficient",
+  "problems": [
+   "typo"
+  ],
+  "why": "work do to は work to do の誤り",
+  "fix_en": [
+   "I always have so much work to do.",
+   "It's because you're not efficient with your time."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 664,
+  "w": "eighteenth",
+  "problems": [
+   "typo"
+  ],
+  "why": "「～番目の文字」は letter of the alphabet が正しい",
+  "fix_en": [
+   "What's the eighteenth letter of the alphabet?",
+   "It's \"R\"."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 666,
+  "w": "eighth",
+  "problems": [
+   "typo"
+  ],
+  "why": "「～番目の文字」は letter of the alphabet が正しい",
+  "fix_en": [
+   "What's the eighth letter of the alphabet?",
+   "It's \"H\"."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 675,
+  "w": "elementary school",
+  "problems": [
+   "typo"
+  ],
+  "why": "行の区切り位置が誤っている（Tokyoが次の行に）",
+  "fix_en": [
+   "When I was in elementary school, I lived in Tokyo.",
+   "How cool."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 684,
+  "w": "embarrassed",
+  "problems": [
+   "ja"
+  ],
+  "why": "hallwayは「廊下」であり「玄関」ではない",
+  "fix_en": null,
+  "fix_ja": [
+   "廊下であなたが転んだのを見ましたよ。",
+   "とても恥ずかしかったです。"
+  ]
+ },
+ {
+  "id": 687,
+  "w": "encourage",
+  "problems": [
+   "typo"
+  ],
+  "why": "「自身」は「自信」の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは今は自信がありそうですね。",
+   "私の友達が勇気づけてくれました。"
+  ]
+ },
+ {
+  "id": 694,
+  "w": "engineering",
+  "problems": [
+   "ja"
+  ],
+  "why": "Japaneseを「日本」と訳している（日本語）",
+  "fix_en": null,
+  "fix_ja": [
+   "私は工学と日本語に興味があります。",
+   "日本で工学を勉強するべきですよ！"
+  ]
+ },
+ {
+  "id": 695,
+  "w": "England",
+  "problems": [
+   "typo"
+  ],
+  "why": "「海外でﾟプレー」に不要な半濁点",
+  "fix_en": null,
+  "fix_ja": [
+   "海外でプレーしている日本人サッカー選手はいますか。",
+   "岡崎慎司は２０１５年からイングランドでプレーしています。"
+  ]
+ },
+ {
+  "id": 706,
+  "w": "era",
+  "problems": [
+   "typo"
+  ],
+  "why": "in Meiji era は in the Meiji era が正しい",
+  "fix_en": [
+   "This bank looks old.",
+   "It was built in the Meiji era."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 708,
+  "w": "especially",
+  "problems": [
+   "typo"
+  ],
+  "why": "I don't know this question は不自然な英語",
+  "fix_en": [
+   "I can't answer this question.",
+   "This one is especially difficult."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 709,
+  "w": "Europe",
+  "problems": [
+   "ja"
+  ],
+  "why": "What is your dream? の訳が「どこに行きたいですか」になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたの夢は何ですか。",
+   "ヨーロッパを旅行して、いろいろな場所を見たいです。"
+  ]
+ },
+ {
+  "id": 713,
+  "w": "event",
+  "problems": [
+   "typo"
+  ],
+  "why": "sports festival に冠詞theが必要",
+  "fix_en": [
+   "What school event do you like?",
+   "I like the sports festival the best."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 719,
+  "w": "everywhere",
+  "problems": [
+   "typo"
+  ],
+  "why": "行の区切り位置が誤っている（themが次の行に）",
+  "fix_en": [
+   "Cherry blossoms in Hirosaki Park are very beautiful.",
+   "Oh, yes. People come from everywhere to see them."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 722,
+  "w": "example",
+  "problems": [
+   "typo"
+  ],
+  "why": "行の区切り位置が誤っている（beautifulが次の行に）",
+  "fix_en": [
+   "Do you know any places to visit in Aomori?",
+   "Yes, I do. For example, Lake Towada is very beautiful."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 724,
+  "w": "excited",
+  "problems": [
+   "typo"
+  ],
+  "why": "行の区切り位置が誤っている（wonが次の行に）",
+  "fix_en": [
+   "How was your baseball game?",
+   "It was great! I was very excited when my team won."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 729,
+  "w": "experience",
+  "problems": [
+   "typo"
+  ],
+  "why": "No so good は Not so good の誤り",
+  "fix_en": [
+   "How was your flight?",
+   "Not so good. We experienced some delays."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 755,
+  "w": "farm",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳の行の区切り位置が誤っている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたのお父さんとお母さんは、今どこで働いていますか。",
+   "彼らは、彼らの農場で働いています。"
+  ]
+ },
+ {
+  "id": 757,
+  "w": "farming",
+  "problems": [
+   "ja"
+  ],
+  "why": "grew up farming（農業をしながら育った）を「拡大しました」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "私の両親は農業をしながら育ちました。",
+   "彼らは農業が得意に違いないですね。"
+  ]
+ },
+ {
+  "id": 758,
+  "w": "fascinate",
+  "problems": [
+   "typo"
+  ],
+  "why": "Eifel は Eiffel の誤り",
+  "fix_en": [
+   "How was Paris?",
+   "Great. I was fascinated by the Eiffel Tower."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 770,
+  "w": "feel",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳の行の区切り位置が誤っている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは、どの季節が好きですか。",
+   "私は春が好きです。暖かな太陽を感じることができます。"
+  ]
+ },
+ {
+  "id": 772,
+  "w": "feet",
+  "problems": [
+   "typo"
+  ],
+  "why": "were wet very much は不自然な英語",
+  "fix_en": [
+   "You didn't wear a pair of boots, did you?",
+   "No, I didn't. My feet got very wet."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 817,
+  "w": "five",
+  "problems": [
+   "ja"
+  ],
+  "why": "haveを「食べます」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは、リンゴをいくつ持っていますか。",
+   "５つ持っています。"
+  ]
+ },
+ {
+  "id": 822,
+  "w": "flight",
+  "problems": [
+   "typo"
+  ],
+  "why": "文末がカンマになっている",
+  "fix_en": [
+   "Did you have a good flight?",
+   "Yes, it was comfortable."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 836,
+  "w": "for",
+  "problems": [
+   "sense"
+  ],
+  "why": "for the better は「方向」の用法ではない",
+  "fix_en": [
+   "When are you leaving for Tokyo?",
+   "Tomorrow morning."
+  ],
+  "fix_ja": [
+   "あなたはいつ東京へ向けて出発しますか。",
+   "明日の朝です。"
+  ]
+ },
+ {
+  "id": 846,
+  "w": "for",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "save this for lunch は「～として」ではなく用途。和訳も英文とずれている",
+  "fix_en": [
+   "What did you have for lunch?",
+   "I had curry and rice for lunch."
+  ],
+  "fix_ja": [
+   "あなたは昼食に何を食べましたか。",
+   "昼食としてカレーライスを食べました。"
+  ]
+ },
+ {
+  "id": 860,
+  "w": "fossil fuel",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が1行にまとまっており和訳2行と対応していない",
+  "fix_en": [
+   "Fossil fuels are endangering the environment.",
+   "Renewable energy is an alternative."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 861,
+  "w": "fought",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文はMarkとJohnだが和訳がクミとケン",
+  "fix_en": null,
+  "fix_ja": [
+   "マークとジョンは何で怒っているのですか。",
+   "彼らは授業の後でけんかした（戦った）のです。"
+  ]
+ },
+ {
+  "id": 870,
+  "w": "France",
+  "problems": [
+   "typo"
+  ],
+  "why": "go to の to 欠落と ? 前の空白",
+  "fix_en": [
+   "What country do you want to go to in the future?",
+   "I want to go to France."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 872,
+  "w": "free",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文は岩木川だが和訳が奥入瀬川",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは、暇なときに何をしますか。",
+   "私は岩木川に釣りに行きます。"
+  ]
+ },
+ {
+  "id": 880,
+  "w": "fridge",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（小さな冷蔵庫／新しい冷蔵庫）",
+  "fix_en": null,
+  "fix_ja": [
+   "冷蔵庫を修理してもらう必要があります。",
+   "私が（修理の）予約をします。"
+  ]
+ },
+ {
+  "id": 886,
+  "w": "from",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が途中で改行され3行になっている",
+  "fix_en": [
+   "Your father looks tired.",
+   "He worked from six in the morning to eleven at night."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 900,
+  "w": "garbage",
+  "problems": [
+   "ja",
+   "typo"
+  ],
+  "why": "英文が1行にまとまっており、和訳は「生ごみを出して」という別の会話",
+  "fix_en": [
+   "People try to reduce their garbage these days.",
+   "Recycling is a good thing."
+  ],
+  "fix_ja": [
+   "最近、人々はごみを減らそうとしています。",
+   "リサイクルは良いことです。"
+  ]
+ },
+ {
+  "id": 901,
+  "w": "garden",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が途中で改行され3行になっている",
+  "fix_en": [
+   "Where did Ken go?",
+   "He went to the garden. He is playing with his brother."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 907,
+  "w": "gather",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が途中で改行され3行になっている",
+  "fix_en": [
+   "I have to gather a lot of information to write a report.",
+   "Why don't you use the Internet?"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 930,
+  "w": "given",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が途中で改行され3行になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "私は、昨日妹にプレゼントをあげました。",
+   "私は、一度も妹たちにプレゼントをあげたことはありません。"
+  ]
+ },
+ {
+  "id": 931,
+  "w": "glad",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が途中で改行され3行になっている",
+  "fix_en": [
+   "Nice to meet you.",
+   "Nice to meet you, too. I'm glad you could come today."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 943,
+  "w": "gold",
+  "problems": [
+   "sense",
+   "typo"
+  ],
+  "why": "gold medal の gold は形容詞的用法（942と同じ）で名詞「金」の例になっていない。英文も1行にまとまっている",
+  "fix_en": [
+   "Is this ring made of gold?",
+   "Yes, it is. It's very expensive."
+  ],
+  "fix_ja": [
+   "この指輪は金でできていますか。",
+   "はい、そうです。とても高価です。"
+  ]
+ },
+ {
+  "id": 945,
+  "w": "good",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が1行にまとまっており和訳2行と対応していない",
+  "fix_en": [
+   "I got this gold medal at a soccer tournament last fall.",
+   "Wow, you're really good."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 949,
+  "w": "good",
+  "problems": [
+   "typo"
+  ],
+  "why": "ピリオドが二重（it..）",
+  "fix_en": [
+   "Dinner is very good.",
+   "Thank you. I'm glad you like it."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 959,
+  "w": "goose",
+  "problems": [
+   "ja"
+  ],
+  "why": "pet the goose は「なでる」でありペットにする意味ではない",
+  "fix_en": null,
+  "fix_ja": [
+   "私はそのガンをなでたいです。",
+   "気をつけて、噛みますよ。"
+  ]
+ },
+ {
+  "id": 984,
+  "w": "grin",
+  "problems": [
+   "sense"
+  ],
+  "why": "grin が名詞（have a grin）として使われており動詞の例になっていない",
+  "fix_en": [
+   "Why are you grinning?",
+   "I got a good score on the test."
+  ],
+  "fix_ja": [
+   "どうしてにやにや笑っているのですか。",
+   "テストでいい点を取ったんです。"
+  ]
+ },
+ {
+  "id": 993,
+  "w": "gun",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が1行にまとまっており和訳2行と対応していない",
+  "fix_en": [
+   "We need a toy gun for the police character in the play.",
+   "Let's use a water gun."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1005,
+  "w": "handle",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文は自転車のハンドルだが和訳が「戸の取っ手」",
+  "fix_en": null,
+  "fix_ja": [
+   "私の自転車のハンドルが壊れました。",
+   "直してあげます。"
+  ]
+ },
+ {
+  "id": 1008,
+  "w": "happiness",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（お金持ち／お金で幸福は買えない）",
+  "fix_en": null,
+  "fix_ja": [
+   "彼女はお餅をたくさん食べています。",
+   "彼女の顔は幸せそのものです。"
+  ]
+ },
+ {
+  "id": 1041,
+  "w": "heal",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "heal が自動詞（傷が治る）で「～をいやす」になっておらず、和訳も別内容",
+  "fix_en": [
+   "I cut my finger.",
+   "This medicine will heal the cut."
+  ],
+  "fix_ja": [
+   "指を切ってしまいました。",
+   "この薬が切り傷を治してくれるでしょう。"
+  ]
+ },
+ {
+  "id": 1049,
+  "w": "heat",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（温泉と地熱）",
+  "fix_en": null,
+  "fix_ja": [
+   "暑さが耐えられません。",
+   "そうですね。中に入りましょう。"
+  ]
+ },
+ {
+  "id": 1052,
+  "w": "held",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文の主語は I だが和訳が「彼女は」",
+  "fix_en": null,
+  "fix_ja": [
+   "私は腕の中に赤ちゃんを抱きました。",
+   "とても可愛かったでしょう？"
+  ]
+ },
+ {
+  "id": 1073,
+  "w": "hey",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "Hey. What's up? は挨拶の「やあ」で、驚き・疑問の「えっ」ではない",
+  "fix_en": [
+   "I ate your cake.",
+   "Hey! Why did you do that?"
+  ],
+  "fix_ja": [
+   "あなたのケーキを食べちゃった。",
+   "えっ！どうしてそんなことをしたの？"
+  ]
+ },
+ {
+  "id": 1070,
+  "w": "hero",
+  "problems": [
+   "typo"
+  ],
+  "why": "people の後に余分な空白",
+  "fix_en": [
+   "Martin Luther King Jr. was the leader of the Civil Rights Movement.",
+   "He became a hero to many people."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1077,
+  "w": "high",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が途中で改行され3行になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたはあの鳥を見ましたか。",
+   "はい。それらは飛行機と同じくらい高く飛んでいました。"
+  ]
+ },
+ {
+  "id": 1100,
+  "w": "homeland",
+  "problems": [
+   "ja",
+   "typo"
+  ],
+  "why": "英文が1行にまとまっている。英文は his homeland だが和訳は「私の母国」",
+  "fix_en": [
+   "These are the animals of his homeland, Malawi.",
+   "They're really cute."
+  ],
+  "fix_ja": [
+   "これらは彼の母国、マラウイの動物です。",
+   "本当にかわいいです。"
+  ]
+ },
+ {
+  "id": 1108,
+  "w": "hopeless",
+  "problems": [
+   "ja"
+  ],
+  "why": "It's hopeless.は「望みがない」で、「絶望しています」は主語・意味がずれる",
+  "fix_en": null,
+  "fix_ja": [
+   "もう望みがありません。",
+   "いいえ、そんなことはありません！君ならできます。"
+  ]
+ },
+ {
+  "id": 1115,
+  "w": "hot dog",
+  "problems": [
+   "typo"
+  ],
+  "why": "見出し語はhot dog（2語）なのに例文がhotdog",
+  "fix_en": [
+   "Can I have a hot dog and an iced tea?",
+   "Sure, coming right up."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1118,
+  "w": "hour",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が途中で改行され3行に分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは昨晩何をしましたか。",
+   "私は２時間バスケットボールの試合をテレビで見ました。"
+  ]
+ },
+ {
+  "id": 1129,
+  "w": "humid",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳に「、,」の重複記号",
+  "fix_en": null,
+  "fix_ja": [
+   "雨が降っていて、蒸し暑いです。",
+   "傘を持っていくのを忘れないように。"
+  ]
+ },
+ {
+  "id": 1136,
+  "w": "hunting",
+  "problems": [
+   "ja"
+  ],
+  "why": "It's where you search for...は「～を探すイベント」の意で、「卵がある場所を探すこと」は誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "イースターエッグ探しとは何ですか。",
+   "中にお菓子の入ったプラスチックの卵を探す遊びです。"
+  ]
+ },
+ {
+  "id": 1149,
+  "w": "importance",
+  "problems": [
+   "ja"
+  ],
+  "why": "remembered（再認識した）を「忘れません」と時制・意味を変えている",
+  "fix_en": null,
+  "fix_ja": [
+   "私たちは試合に負けましたが、素晴らしいチームワークがありました。",
+   "私たちはチームの団結の大切さを再認識しました。"
+  ]
+ },
+ {
+  "id": 1161,
+  "w": "in",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文がA/Bの2行に分かれず1行に結合している",
+  "fix_en": [
+   "I read a book in English for the first time.",
+   "Congratulations!"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1162,
+  "w": "in",
+  "problems": [
+   "typo",
+   "sense"
+  ],
+  "why": "cloths（布）はclothesの誤り。また wearing を使っており「in＝着て」の用法になっていない",
+  "fix_en": [
+   "Who is the woman in the red dress?",
+   "That's my mother."
+  ],
+  "fix_ja": [
+   "赤いドレスを着た女性は誰ですか。",
+   "私の母です。"
+  ]
+ },
+ {
+  "id": 1165,
+  "w": "including",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "例文のincludingは動詞include（仲間に入れる）で前置詞の用法でない。和訳も別の文",
+  "fix_en": [
+   "How many people came to the party?",
+   "Twenty people came, including my parents."
+  ],
+  "fix_ja": [
+   "パーティーには何人来ましたか。",
+   "私の両親を含めて２０人来ました。"
+  ]
+ },
+ {
+  "id": 1166,
+  "w": "increase",
+  "problems": [
+   "sense",
+   "typo"
+  ],
+  "why": "語義は他動詞「増やす」だが例文は自動詞「増える」。英文も1行に結合",
+  "fix_en": [
+   "How can I increase my English vocabulary?",
+   "Read a lot of English books."
+  ],
+  "fix_ja": [
+   "どうすれば英語の語彙を増やせますか。",
+   "英語の本をたくさん読むといいです。"
+  ]
+ },
+ {
+  "id": 1170,
+  "w": "indoors",
+  "problems": [
+   "ja"
+  ],
+  "why": "playを「競技しましょう」と訳すのは不自然（遊ぶ）",
+  "fix_en": null,
+  "fix_ja": [
+   "外は雨が降っています。",
+   "わかりました、家の中で遊びましょう。"
+  ]
+ },
+ {
+  "id": 1181,
+  "w": "insult",
+  "problems": [
+   "ja"
+  ],
+  "why": "I heard they got into a fightは「ケンカしたと聞いた」で、「ケンカしているのを聞いた」ではない",
+  "fix_en": null,
+  "fix_ja": [
+   "彼らがケンカしたと聞きました。",
+   "彼らは互いに侮辱の言葉を叫び合っていました。"
+  ]
+ },
+ {
+  "id": 1183,
+  "w": "interest",
+  "problems": [
+   "typo"
+  ],
+  "why": "videos games は video games の誤り",
+  "fix_en": [
+   "I don't have much interest in books.",
+   "Do you like video games more?"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1188,
+  "w": "interpreter",
+  "problems": [
+   "typo"
+  ],
+  "why": "a interpreter は an interpreter の誤り",
+  "fix_en": [
+   "I want to be an interpreter in the future.",
+   "Keep studying English!"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1191,
+  "w": "interviewer",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "How interviewed you? はWhoの誤り。和訳も「どうやって」になっている",
+  "fix_en": [
+   "Who interviewed you?",
+   "The interviewer was Mr. Sasaki."
+  ],
+  "fix_ja": [
+   "誰があなたにインタビューしたのですか。",
+   "インタビュアーは佐々木さんでした。"
+  ]
+ },
+ {
+  "id": 1213,
+  "w": "Japanese-Brazilian",
+  "problems": [
+   "ja"
+  ],
+  "why": "1.5 millionは150万で、1,500万は誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "現在およそ150万人の日系ブラジル人がいます。",
+   "日本語とポルトガル語を話せる人もいます。"
+  ]
+ },
+ {
+  "id": 1228,
+  "w": "junior",
+  "problems": [
+   "ja"
+  ],
+  "why": "You will mentor him well.（うまく指導するでしょう）を現在の「助けているのですね」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "彼はボウリング部での私の後輩です。",
+   "あなたなら彼をうまく指導できるでしょう。"
+  ]
+ },
+ {
+  "id": 1253,
+  "w": "knew",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "和訳が3行に分割。Did you know は「知っていましたか」",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは健が試験に合格したことを知っていましたか。",
+   "いいえ。でも、私は彼が合格できると分かっていました。"
+  ]
+ },
+ {
+  "id": 1262,
+  "w": "lady",
+  "problems": [
+   "typo"
+  ],
+  "why": "that lady ? の不要な空白",
+  "fix_en": [
+   "Do you know that lady?",
+   "Yes, she is Keiko."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1271,
+  "w": "lap",
+  "problems": [
+   "typo"
+  ],
+  "why": "Please ... please. とpleaseが重複",
+  "fix_en": [
+   "Please put your purse on your lap.",
+   "OK, sorry."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1283,
+  "w": "laughter",
+  "problems": [
+   "ja"
+  ],
+  "why": "what it's aboutの訳「何か見に行きましょう」が不正確",
+  "fix_en": null,
+  "fix_ja": [
+   "外から笑い声が聞こえます。",
+   "何なのか見に行きましょう。"
+  ]
+ },
+ {
+  "id": 1286,
+  "w": "lay",
+  "problems": [
+   "ja"
+  ],
+  "why": "habitatを「産地」と誤訳（生息地）",
+  "fix_en": null,
+  "fix_ja": [
+   "カメは浜辺に来て卵を産みます。",
+   "私たちはカメのすみかを守り、浜辺をきれいにしなければなりません。"
+  ]
+ },
+ {
+  "id": 1287,
+  "w": "lead",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "英文が1行に結合。national tournamentを「国際的な試合」と誤訳",
+  "fix_en": [
+   "I want to lead the team to the national tournament.",
+   "Then you will need to practice every day."
+  ],
+  "fix_ja": [
+   "私はチームを全国大会へ導きたいです。",
+   "それなら、毎日練習することが必要です。"
+  ]
+ },
+ {
+  "id": 1289,
+  "w": "learn",
+  "problems": [
+   "typo"
+  ],
+  "why": "「ギターを弾き方」は「ギターの弾き方」の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは何をしたいですか。",
+   "私はギターの弾き方を習いたいです。"
+  ]
+ },
+ {
+  "id": 1291,
+  "w": "least",
+  "problems": [
+   "sense",
+   "typo"
+  ],
+  "why": "least likelyは副詞用法で形容詞（littleの最上級）でない。英文も1行に結合",
+  "fix_en": [
+   "Who ate the least food at lunch?",
+   "Ken did. He wasn't hungry."
+  ],
+  "fix_ja": [
+   "昼食でいちばん食べる量が少なかったのは誰ですか。",
+   "ケンです。彼はお腹がすいていませんでした。"
+  ]
+ },
+ {
+  "id": 1292,
+  "w": "least",
+  "problems": [
+   "ja"
+  ],
+  "why": "has to be at least 1,000 words（少なくとも1000語必要）を「1000語あります」、willを「かかりました」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "そのレポートは少なくとも１，０００語なければなりません。",
+   "書くのに週末いっぱいかかりそうです。"
+  ]
+ },
+ {
+  "id": 1299,
+  "w": "left",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が1300（駅・次の角を左に）と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "すみませんが、郵便局はどこにありますか。",
+   "まっすぐ行ってください。左側に見えます。"
+  ]
+ },
+ {
+  "id": 1300,
+  "w": "left",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が1299（郵便局・左側に見えます）と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "駅はどこにありますか。",
+   "次の角を左に曲がってください。"
+  ]
+ },
+ {
+  "id": 1310,
+  "w": "letter",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が3行に分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは手に何を持っていますか。",
+   "私はオーストラリアの友達からの手紙を持っています。"
+  ]
+ },
+ {
+  "id": 1325,
+  "w": "limited",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（エネルギーとガス・石油）のもの",
+  "fix_en": null,
+  "fix_ja": [
+   "これらは期間限定で特売中です。",
+   "今買ったほうがいいですね。"
+  ]
+ },
+ {
+  "id": 1346,
+  "w": "lock",
+  "problems": [
+   "sense"
+  ],
+  "why": "語義は「lock up～で閉じ込める」だが例文は「部屋に鍵をかける（戸締まり）」の意",
+  "fix_en": [
+   "Where is your dog?",
+   "We locked him up in his cage during the party."
+  ],
+  "fix_ja": [
+   "あなたの犬はどこですか。",
+   "パーティーの間、私たちは犬をおりに閉じ込めておきました。"
+  ]
+ },
+ {
+  "id": 1351,
+  "w": "long",
+  "problems": [
+   "sense"
+  ],
+  "why": "語義は「長さが～で」（～ meters long）だが例文は最上級の「長い」",
+  "fix_en": [
+   "How long is this bridge?",
+   "It is about 500 meters long."
+  ],
+  "fix_ja": [
+   "この橋はどれくらいの長さですか。",
+   "約５００メートルの長さです。"
+  ]
+ },
+ {
+  "id": 1358,
+  "w": "lose",
+  "problems": [
+   "sense"
+  ],
+  "why": "語義は「lose one's wayで道に迷う」だが例文はno time to lose（時間を無駄にする）",
+  "fix_en": [
+   "Why were you late?",
+   "I lost my way in the city."
+  ],
+  "fix_ja": [
+   "なぜ遅れたのですか。",
+   "町で道に迷ってしまいました。"
+  ]
+ },
+ {
+  "id": 1361,
+  "w": "lot",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が1362と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "君はこの本からたくさんのことを学びましたか。",
+   "はい、学びました。"
+  ]
+ },
+ {
+  "id": 1362,
+  "w": "lot",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が1361と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "君はたくさんの写真を持っていますか。",
+   "はい、持っています。"
+  ]
+ },
+ {
+  "id": 1365,
+  "w": "love",
+  "problems": [
+   "typo"
+  ],
+  "why": "I 'm の不要な空白",
+  "fix_en": [
+   "I would love to go with you.",
+   "I'm very happy to hear that."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1386,
+  "w": "make",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が行の途中で分割されている",
+  "fix_en": [
+   "I want to make friends with people in many countries.",
+   "That's a good idea."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1398,
+  "w": "many",
+  "problems": [
+   "sense"
+  ],
+  "why": "Many peopleは形容詞用法で代名詞用法になっていない",
+  "fix_en": [
+   "Do you have many comic books?",
+   "Yes. Many of them are about soccer."
+  ],
+  "fix_ja": [
+   "あなたはマンガ本をたくさん持っていますか。",
+   "はい。その多くはサッカーについてのものです。"
+  ]
+ },
+ {
+  "id": 1402,
+  "w": "marry",
+  "problems": [
+   "ja"
+  ],
+  "why": "How exciting.の訳が「思いもしませんでした」で不一致",
+  "fix_en": null,
+  "fix_ja": [
+   "彼らは結婚するそうです！",
+   "聞きました！わくわくしますね。"
+  ]
+ },
+ {
+  "id": 1404,
+  "w": "mask",
+  "problems": [
+   "ja"
+  ],
+  "why": "We're entering toxic air.の訳が「入ってきています」で不一致",
+  "fix_en": null,
+  "fix_ja": [
+   "私たちは有毒な空気の中に入ります。",
+   "マスクをつけてください。"
+  ]
+ },
+ {
+  "id": 1405,
+  "w": "master",
+  "problems": [
+   "sense"
+  ],
+  "why": "shogi masterは名人・達人の意味で、主人・住職の意味ではない",
+  "fix_en": [
+   "Who is that man at the temple?",
+   "He is the master of the temple."
+  ],
+  "fix_ja": [
+   "お寺にいるあの男の人は誰ですか。",
+   "彼はそのお寺の住職です。"
+  ]
+ },
+ {
+  "id": 1419,
+  "w": "meant",
+  "problems": [
+   "ja"
+  ],
+  "why": "I meant to send...は「送るつもりだった」で「意味していました」は誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "この手紙は誰宛てですか。",
+   "母に送るつもりでした。"
+  ]
+ },
+ {
+  "id": 1427,
+  "w": "melt",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "語義は自動詞「溶ける」だが例文は他動詞「溶かす」、和訳も不一致",
+  "fix_en": [
+   "The snow is melting.",
+   "Yes. Spring is coming."
+  ],
+  "fix_ja": [
+   "雪が溶けています。",
+   "ええ。春が来ますね。"
+  ]
+ },
+ {
+  "id": 1440,
+  "w": "million",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（星の話）になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "今年の春、約百万人がこの町を訪れました。",
+   "本当ですか。"
+  ]
+ },
+ {
+  "id": 1447,
+  "w": "mirror",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "make upはmakeup、fix my makeupは「化粧を直す」",
+  "fix_en": [
+   "I need to fix my makeup.",
+   "There's a mirror in the bathroom."
+  ],
+  "fix_ja": [
+   "化粧を直す必要があります。",
+   "トイレに鏡がありますよ。"
+  ]
+ },
+ {
+  "id": 1454,
+  "w": "mix",
+  "problems": [
+   "ja"
+  ],
+  "why": "「チョコチップに混ぜて入れます」は逆の意味",
+  "fix_en": null,
+  "fix_ja": [
+   "次は何をしますか。",
+   "次はチョコチップを混ぜ入れます。"
+  ]
+ },
+ {
+  "id": 1471,
+  "w": "most",
+  "problems": [
+   "sense"
+  ],
+  "why": "Most of the peopleは代名詞用法で、形容詞「ほとんどの」になっていない（1472と同一例文）",
+  "fix_en": [
+   "Do most students walk to school?",
+   "Yes. Most students live near the school."
+  ],
+  "fix_ja": [
+   "ほとんどの生徒が歩いて通学していますか。",
+   "はい。ほとんどの生徒は学校の近くに住んでいます。"
+  ]
+ },
+ {
+  "id": 1494,
+  "w": "music club",
+  "problems": [
+   "typo"
+  ],
+  "why": "I 'mの不要なスペース",
+  "fix_en": [
+   "I'm in the music club.",
+   "What instrument do you play?"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1498,
+  "w": "must",
+  "problems": [
+   "typo"
+  ],
+  "why": "I go to bedは文法的に不自然（I'll go to bed）",
+  "fix_en": [
+   "You must not stay up late tonight.",
+   "All right, I'll go to bed."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1500,
+  "w": "Myanmar",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文にない「民主主義」が追加され、時制も過去になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "彼女はミャンマーで人権のために戦う政治のリーダーです。",
+   "彼女は驚くべき人です。"
+  ]
+ },
+ {
+  "id": 1506,
+  "w": "narrow",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "英文が崩れている（it/country）。fitの訳も不一致",
+  "fix_en": [
+   "This road is a bit narrow.",
+   "I don't think the car will fit."
+  ],
+  "fix_ja": [
+   "この道は少しせまいです。",
+   "車は通れないと思います。"
+  ]
+ },
+ {
+  "id": 1507,
+  "w": "nation",
+  "problems": [
+   "typo"
+  ],
+  "why": "It is a peacefulは非文法的",
+  "fix_en": [
+   "It is peaceful when a nation is not at war.",
+   "Let's hope the peace lasts."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1514,
+  "w": "natural gas",
+  "problems": [
+   "typo"
+  ],
+  "why": "about 23% energyはof欠落",
+  "fix_en": [
+   "In Japan, about 23% of our energy comes from natural gas.",
+   "That's a lot."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1516,
+  "w": "naughty",
+  "problems": [
+   "typo"
+  ],
+  "why": "冠詞aが欠落",
+  "fix_en": [
+   "It's a story about a naughty rabbit.",
+   "Is it Peter Rabbit?"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1518,
+  "w": "necessary",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文に「A:」が残っている",
+  "fix_en": [
+   "Is water necessary for us?",
+   "Of course. All animals need it."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1524,
+  "w": "nervous",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文に「A:」が残っている",
+  "fix_en": [
+   "Look. That dog is very nervous.",
+   "Yes, it's mine."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1531,
+  "w": "New York City",
+  "problems": [
+   "ja"
+  ],
+  "why": "traveling toは「～へ旅行する」で「～で旅行中」ではない",
+  "fix_en": null,
+  "fix_ja": [
+   "私はニューヨーク市へ旅行に行きます。",
+   "タイムズスクエアに行く予定ですか。"
+  ]
+ },
+ {
+  "id": 1534,
+  "w": "next",
+  "problems": [
+   "typo"
+  ],
+  "why": "Let's～の文末が疑問符",
+  "fix_en": [
+   "Let's go to the zoo next Sunday.",
+   "That sounds nice."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1539,
+  "w": "nice",
+  "problems": [
+   "typo"
+  ],
+  "why": "あいさつの文末が疑問符",
+  "fix_en": [
+   "Nice to meet you, Ms. White.",
+   "Nice to meet you, Ken."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1549,
+  "w": "ninth",
+  "problems": [
+   "typo"
+  ],
+  "why": "the ninth alphabetは誤用（letter of the alphabet）",
+  "fix_en": [
+   "What is the ninth letter of the alphabet?",
+   "It's \"I\"."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1561,
+  "w": "nor",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文は現在形だが訳が過去形で、「だから」も不適切",
+  "fix_en": null,
+  "fix_ja": [
+   "私たちは列車を使うことも車に乗ることもできません。",
+   "それならボートに乗らなければなりませんね。"
+  ]
+ },
+ {
+  "id": 1583,
+  "w": "nursing",
+  "problems": [
+   "sense"
+  ],
+  "why": "例文にnursingがなくnursesになっている",
+  "fix_en": [
+   "What do you want to study in college?",
+   "I want to study nursing."
+  ],
+  "fix_ja": [
+   "あなたは大学で何を勉強したいですか。",
+   "私は看護を勉強したいです。"
+  ]
+ },
+ {
+  "id": 1595,
+  "w": "of",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が行の途中で分割されている",
+  "fix_en": [
+   "What sport do you like?",
+   "Soccer. I'm a member of the soccer team at school."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1596,
+  "w": "of",
+  "problems": [
+   "typo"
+  ],
+  "why": "YourはYouの誤り",
+  "fix_en": [
+   "You forgot your homework.",
+   "It's typical of me to forget it at home."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1601,
+  "w": "office",
+  "problems": [
+   "typo"
+  ],
+  "why": "文末がカンマ",
+  "fix_en": [
+   "Where is your office?",
+   "Oh, it's next to the library."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1615,
+  "w": "on",
+  "problems": [
+   "typo"
+  ],
+  "why": "文末のピリオドが二重",
+  "fix_en": [
+   "Hey, why don't we go to a movie on Sunday?",
+   "Sorry, I'm busy."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1624,
+  "w": "on",
+  "problems": [
+   "sense"
+  ],
+  "why": "looks better on youのonは前置詞で、副詞「身につけて」の用法ではない",
+  "fix_en": [
+   "It's cold outside.",
+   "Then I'll put my coat on."
+  ],
+  "fix_ja": [
+   "外は寒いですよ。",
+   "それならコートを着ます。"
+  ]
+ },
+ {
+  "id": 1631,
+  "w": "one",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が行の途中で分割されている",
+  "fix_en": [
+   "I have read a book written in English. How about you?",
+   "I have read one written in Chinese."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1640,
+  "w": "open",
+  "problems": [
+   "typo"
+  ],
+  "why": "文末のピリオド欠落",
+  "fix_en": [
+   "I opened a new museum in my town.",
+   "What kind of museum is it?"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1646,
+  "w": "orchestra",
+  "problems": [
+   "ja"
+  ],
+  "why": "1行目の訳が別の文（昨日何をしたか）になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは最近忙しそうですね。",
+   "私はオーケストラに参加しました。"
+  ]
+ },
+ {
+  "id": 1653,
+  "w": "origin",
+  "problems": [
+   "typo"
+  ],
+  "why": "around worldはthe欠落",
+  "fix_en": [
+   "Rock, Paper, Scissors is played around the world.",
+   "It even has origins in Japan."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1666,
+  "w": "out",
+  "problems": [
+   "sense"
+  ],
+  "why": "check it outは「確認する」で「最後まで」の意味ではなく、応答も不自然",
+  "fix_en": [
+   "Please hear me out.",
+   "OK, I'm listening."
+  ],
+  "fix_ja": [
+   "最後まで私の話を聞いてください。",
+   "わかりました、聞いていますよ。"
+  ]
+ },
+ {
+  "id": 1670,
+  "w": "over",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が「in (the)」で途中改行され3行に分かれている",
+  "fix_en": [
+   "Over 2,000,000 people visited Hirosaki in spring.",
+   "Wow! That's great."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1671,
+  "w": "over",
+  "problems": [
+   "sense",
+   "typo"
+  ],
+  "why": "「山の上に虹」は「上に」の用法で「～中に・一面に」の例になっていない。Look !の表記も不正",
+  "fix_en": [
+   "Is this song famous?",
+   "Yes. People sing it all over the world."
+  ],
+  "fix_ja": [
+   "この歌は有名ですか。",
+   "はい。世界中で人々が歌っています。"
+  ]
+ },
+ {
+  "id": 1672,
+  "w": "over",
+  "problems": [
+   "typo"
+  ],
+  "why": "air plane → airplane",
+  "fix_en": [
+   "What's that noise?",
+   "Ah, an airplane is flying over this school."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1676,
+  "w": "overcome",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "worded→worked、「働いきました」の誤字、faced（過去）を現在形で訳している",
+  "fix_en": [
+   "They faced many challenges.",
+   "They worked very hard to overcome them."
+  ],
+  "fix_ja": [
+   "彼らは多くの課題に直面しました。",
+   "彼らはそれらを乗り越えるために一生懸命努力しました。"
+  ]
+ },
+ {
+  "id": 1684,
+  "w": "package",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "英文のpackageは名詞（小包）で動詞「包装する」になっていない。訳「包装がある」も誤り",
+  "fix_en": [
+   "Could you package these cookies for me?",
+   "Sure. I'll put them in a nice box."
+  ],
+  "fix_ja": [
+   "このクッキーを包装してもらえますか。",
+   "いいですよ。すてきな箱に入れますね。"
+  ]
+ },
+ {
+  "id": 1686,
+  "w": "paid",
+  "problems": [
+   "ja"
+  ],
+  "why": "made the team は「チームに入った」であり「チームを作った」は誤訳。His を「この」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "彼はついにバスケットボールチームの一員になりました。",
+   "彼の前向きな態度が実を結んだのですね。"
+  ]
+ },
+ {
+  "id": 1690,
+  "w": "painter",
+  "problems": [
+   "typo"
+  ],
+  "why": "Renoir（1人）を them で受けている",
+  "fix_en": [
+   "My favorite painter is Renoir.",
+   "I don't know him."
+  ],
+  "fix_ja": [
+   "私のお気に入りの画家はルノワールです。",
+   "私は彼を知りません。"
+  ]
+ },
+ {
+  "id": 1701,
+  "w": "paper crane",
+  "problems": [
+   "typo"
+  ],
+  "why": "禎子（女性）を him で受け、複数の折り鶴を It で受けている",
+  "fix_en": [
+   "In the hospital, Sadako received some paper cranes.",
+   "They made her feel better."
+  ],
+  "fix_ja": [
+   "病院で、禎子は折り鶴をいくつか受け取りました。",
+   "それで彼女は元気が出ました。"
+  ]
+ },
+ {
+  "id": 1722,
+  "w": "pastry shop",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が別の会話（ミナコを見たか）のもの",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは仕事をしていますか。",
+   "私は洋菓子店でアルバイトをしています。"
+  ]
+ },
+ {
+  "id": 1723,
+  "w": "patient",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が別の会話（仕事・洋菓子店）のもの",
+  "fix_en": null,
+  "fix_ja": [
+   "今日は患者さんがたくさんいます。",
+   "時間がかかるかもしれませんね。"
+  ]
+ },
+ {
+  "id": 1728,
+  "w": "pen",
+  "problems": [
+   "typo"
+  ],
+  "why": "「借して」→「貸して」",
+  "fix_en": null,
+  "fix_ja": [
+   "すみませんが、ペンを貸してくれませんか。",
+   "もちろん、いいですとも。"
+  ]
+ },
+ {
+  "id": 1731,
+  "w": "people",
+  "problems": [
+   "sense"
+  ],
+  "why": "「多くの人が殺された」は一般の「人々」で「国民」の意味になっていない",
+  "fix_en": [
+   "The prime minister spoke to the people of Japan on TV.",
+   "I watched it, too."
+  ],
+  "fix_ja": [
+   "首相はテレビで日本の国民に語りかけました。",
+   "私もそれを見ました。"
+  ]
+ },
+ {
+  "id": 1739,
+  "w": "period",
+  "problems": [
+   "ja"
+  ],
+  "why": "1行目の訳が英文（建物がとても古い）と一致しない",
+  "fix_en": null,
+  "fix_ja": [
+   "これらの建物はとても古いです。",
+   "江戸時代に建てられました。"
+  ]
+ },
+ {
+  "id": 1749,
+  "w": "photograph",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が1750と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "私は動物の写真を撮るためにサファリに行きました。",
+   "ライオンは見ましたか。"
+  ]
+ },
+ {
+  "id": 1750,
+  "w": "photograph",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が1749と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "その本の中の一枚の写真が私の目を引きました。",
+   "私に見せてくれませんか。"
+  ]
+ },
+ {
+  "id": 1758,
+  "w": "picnic",
+  "problems": [
+   "typo"
+  ],
+  "why": "「ピクニックにへ」の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "明日晴れたらピクニックに行きましょう。",
+   "いいですね！"
+  ]
+ },
+ {
+  "id": 1760,
+  "w": "pie",
+  "problems": [
+   "ja"
+  ],
+  "why": "baked（過去）を「焼きますね」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたにパイを焼きました。",
+   "ありがとう。"
+  ]
+ },
+ {
+  "id": 1761,
+  "w": "piece",
+  "problems": [
+   "typo"
+  ],
+  "why": "Yes, please, の末尾がカンマ",
+  "fix_en": [
+   "Would you like a piece of cake?",
+   "Yes, please."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1772,
+  "w": "plant",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が1773と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは学校で何をしましたか。",
+   "私たちは桜の木を植えました。"
+  ]
+ },
+ {
+  "id": 1773,
+  "w": "plant",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が1772と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "私の好きな植物はひまわりです。",
+   "私もその花が好きです。"
+  ]
+ },
+ {
+  "id": 1780,
+  "w": "play",
+  "problems": [
+   "ja"
+  ],
+  "why": "on the weekends（週末にはいつも）を「今週末」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは週末に何をしますか。",
+   "私は公園で友だちと遊びます。"
+  ]
+ },
+ {
+  "id": 1782,
+  "w": "play",
+  "problems": [
+   "typo"
+  ],
+  "why": "vey→very、英文が3行で訳と行数が合わない",
+  "fix_en": [
+   "Was the play exciting?",
+   "Yes, it was. It was very interesting."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1792,
+  "w": "point",
+  "problems": [
+   "ja"
+  ],
+  "why": "by 20% は「20％減らす」で「20％まで」ではない。budget は「予算」",
+  "fix_en": null,
+  "fix_ja": [
+   "それで私たちの予算は20％減りますね。",
+   "それが言いたいことなんです。"
+  ]
+ },
+ {
+  "id": 1795,
+  "w": "polar bear",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "ホッキョクグマは南極にいない（south pole は誤り）。2行目の訳も「生息地を失いつつある」の誤訳",
+  "fix_en": [
+   "The melting ice in the Arctic is bad for polar bears.",
+   "They're losing their habitat."
+  ],
+  "fix_ja": [
+   "北極の氷が溶けることはホッキョクグマにとってよくありません。",
+   "彼らはすみかを失いつつあります。"
+  ]
+ },
+ {
+  "id": 1797,
+  "w": "police officer",
+  "problems": [
+   "typo"
+  ],
+  "why": "an police officer → a police officer",
+  "fix_en": [
+   "What does she want to be?",
+   "Kyoko wants to be a police officer."
+  ],
+  "fix_ja": [
+   "彼女は何になりたいのですか。",
+   "京子は警察官になりたいと思っています。"
+  ]
+ },
+ {
+  "id": 1798,
+  "w": "political",
+  "problems": [
+   "ja"
+  ],
+  "why": "look up to は「尊敬する」で「調べる」は誤訳。fights を過去形で訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "彼女は民主主義のために戦う政治指導者です。",
+   "私は彼女を尊敬しています。"
+  ]
+ },
+ {
+  "id": 1801,
+  "w": "polo",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "polo shirt はシャツの名前で競技「ポロ」の意味ではない。Right over here の訳も不自然",
+  "fix_en": [
+   "Have you ever played polo?",
+   "No. You have to ride a horse to play it."
+  ],
+  "fix_ja": [
+   "あなたはポロをしたことがありますか。",
+   "いいえ。ポロは馬に乗ってするんですよ。"
+  ]
+ },
+ {
+  "id": 1802,
+  "w": "pond",
+  "problems": [
+   "ja"
+  ],
+  "why": "park を「庭」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "その公園には池がありますか。",
+   "はい、あります。"
+  ]
+ },
+ {
+  "id": 1811,
+  "w": "population",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "thirty - three の表記不正。訳の「たったの」は原文にない",
+  "fix_en": [
+   "Canada's population is thirty-three million.",
+   "That's big."
+  ],
+  "fix_ja": [
+   "カナダの人口は3,300万人です。",
+   "多いですね。"
+  ]
+ },
+ {
+  "id": 1831,
+  "w": "present",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が1832と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたの現在の住所はどこですか。",
+   "私は日本に住んでいます。"
+  ]
+ },
+ {
+  "id": 1832,
+  "w": "present",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が1831と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "彼は私にすてきなプレゼントをくれました。",
+   "彼はなんて親切なんでしょう。"
+  ]
+ },
+ {
+  "id": 1837,
+  "w": "prince",
+  "problems": [
+   "ja"
+  ],
+  "why": "Prince Charming を「チャーミング王」と訳している（王子）",
+  "fix_en": null,
+  "fix_ja": [
+   "私は白馬の王子様と結婚したいです。",
+   "それは絶対に起こりえないですよ。"
+  ]
+ },
+ {
+  "id": 1846,
+  "w": "professor",
+  "problems": [
+   "typo"
+  ],
+  "why": "talk my professors → talk to my professors",
+  "fix_en": [
+   "How do you practice Japanese?",
+   "I talk to my professors in Japanese."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1852,
+  "w": "protect",
+  "problems": [
+   "typo"
+  ],
+  "why": "「私ｈ賛成です」の誤字",
+  "fix_en": null,
+  "fix_ja": [
+   "私たちは温暖化から地球を守らなければならない。",
+   "私は賛成です。"
+  ]
+ },
+ {
+  "id": 1858,
+  "w": "purple",
+  "problems": [
+   "typo"
+  ],
+  "why": "「それは紫ブドウが好き」→「私は」",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたはどんな種類のブドウが好きですか。",
+   "私は紫色のブドウが好きです。"
+  ]
+ },
+ {
+  "id": 1870,
+  "w": "quiz",
+  "problems": [
+   "typo"
+  ],
+  "why": "quiz a class → quiz the class",
+  "fix_en": [
+   "Did the teacher quiz the class in English?",
+   "Yes, he did."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1879,
+  "w": "rain forest",
+  "problems": [
+   "ja"
+  ],
+  "why": "1行目の訳が「アマゾン川が…流れる」で英文と一致しない",
+  "fix_en": null,
+  "fix_ja": [
+   "ブラジルには巨大な熱帯雨林があります。",
+   "たくさんの動物たちがそこに住んでいます。"
+  ]
+ },
+ {
+  "id": 1883,
+  "w": "raise",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が別の会話（彼女はたくさんの子供を育てた）のもの",
+  "fix_en": null,
+  "fix_ja": [
+   "親は子どもを育てます。",
+   "そしてその子どもたちが親になるのです。"
+  ]
+ },
+ {
+  "id": 1889,
+  "w": "reading",
+  "problems": [
+   "ja"
+  ],
+  "why": "訳が別の会話（本を読むことは心を豊かにする）のもの",
+  "fix_en": null,
+  "fix_ja": [
+   "今日の授業の読む課題はやりましたか。",
+   "いいえ、忘れました。"
+  ]
+ },
+ {
+  "id": 1927,
+  "w": "restroom",
+  "problems": [
+   "typo"
+  ],
+  "why": "Where it → Where is",
+  "fix_en": [
+   "Where is the restroom?",
+   "Down the hallway."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1944,
+  "w": "right",
+  "problems": [
+   "typo"
+  ],
+  "why": "roadがrodeと誤記",
+  "fix_en": [
+   "What side of the road do Americans drive on?",
+   "The right side of the road."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1952,
+  "w": "river",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文はHirakawa(平川)なのに和訳が堤川",
+  "fix_en": [
+   "Do you often fish in the Hirakawa River?",
+   "Yes, I do."
+  ],
+  "fix_ja": [
+   "あなたはよく平川で釣りをしますか。",
+   "はい、します。"
+  ]
+ },
+ {
+  "id": 1963,
+  "w": "roof",
+  "problems": [
+   "typo"
+  ],
+  "why": "roof の後に不要な空白",
+  "fix_en": [
+   "How is the view from the roof?",
+   "It is very beautiful."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 1983,
+  "w": "sale",
+  "problems": [
+   "typo"
+  ],
+  "why": "「つもりでです」の誤記",
+  "fix_en": null,
+  "fix_ja": [
+   "この安売りを見のがすな！",
+   "私は今日お店に行くつもりです。"
+  ]
+ },
+ {
+  "id": 1994,
+  "w": "say",
+  "problems": [
+   "sense"
+  ],
+  "why": "物が主語の用法だが例文は人(医者)が主語",
+  "fix_en": [
+   "What does the sign say?",
+   "It says, \"No parking.\""
+  ],
+  "fix_ja": [
+   "その標識には何と書いてありますか。",
+   "「駐車禁止」と書いてあります。"
+  ]
+ },
+ {
+  "id": 1999,
+  "w": "scenery",
+  "problems": [
+   "ja"
+  ],
+  "why": "sometimeは「いつか」であり「時々」は誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "岩木山にはすてきな景色があります。",
+   "いつかそこにハイキングに行きましょう。"
+  ]
+ },
+ {
+  "id": 2010,
+  "w": "sea level rise",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "見出し語 sea level rise が英文になく、和訳に英文にない「私は～と思います」がある",
+  "fix_en": [
+   "Sea level rise is an important issue.",
+   "I agree."
+  ],
+  "fix_ja": [
+   "海面上昇は重要な問題です。",
+   "私もそう思います。"
+  ]
+ },
+ {
+  "id": 2011,
+  "w": "seal",
+  "problems": [
+   "typo"
+  ],
+  "why": "Michioは男性で和訳も「彼の」なのに英文がher",
+  "fix_en": [
+   "The seals were photographed by Michio.",
+   "Can I see his pictures?"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2028,
+  "w": "select",
+  "problems": [
+   "typo"
+  ],
+  "why": "relay team に冠詞theが欠落",
+  "fix_en": [
+   "I was selected as a member of the relay team.",
+   "Congrats! You'll do great."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2039,
+  "w": "set",
+  "problems": [
+   "sense"
+  ],
+  "why": "テニスのセットの意味だが例文は椅子一式(しかもchairが単数で誤り)",
+  "fix_en": [
+   "How many sets did you win in the tennis match?",
+   "I won two sets."
+  ],
+  "fix_ja": [
+   "テニスの試合で何セット取りましたか。",
+   "2セット取りました。"
+  ]
+ },
+ {
+  "id": 2041,
+  "w": "seventeen",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2042(時刻)のものと入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "彼は何冊マンガ本を持っていますか。",
+   "彼は17冊持っています。"
+  ]
+ },
+ {
+  "id": 2042,
+  "w": "seventeen",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2041(マンガ本)のものと入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "今何時ですか。",
+   "8時17分です。"
+  ]
+ },
+ {
+  "id": 2047,
+  "w": "several",
+  "problems": [
+   "typo"
+  ],
+  "why": "A/Bの2文が1行につながっている(和訳は2行)",
+  "fix_en": [
+   "One performer plays several different characters.",
+   "They must be very talented."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2050,
+  "w": "shake",
+  "problems": [
+   "sense"
+  ],
+  "why": "「～を振る」(他動詞)だが例文は地面が揺れる(自動詞)",
+  "fix_en": [
+   "What should I do with this bottle?",
+   "Shake it well before you drink."
+  ],
+  "fix_ja": [
+   "このボトルはどうすればいいですか。",
+   "飲む前によく振ってください。"
+  ]
+ },
+ {
+  "id": 2061,
+  "w": "shock",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2062のものと入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは彼が逮捕されたということを聞きましたか？",
+   "はい。とてもショックを受けました。"
+  ]
+ },
+ {
+  "id": 2062,
+  "w": "shock",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2061のものと入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "その映画館は閉鎖されました。",
+   "私はショックを受けています。"
+  ]
+ },
+ {
+  "id": 2064,
+  "w": "shoot",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が途中で改行され3行に崩れている",
+  "fix_en": [
+   "Don't shoot the lions!",
+   "Sorry, I have no choice."
+  ],
+  "fix_ja": [
+   "ライオンを撃たないで！",
+   "悪いけど、仕方がないんだよ。"
+  ]
+ },
+ {
+  "id": 2073,
+  "w": "shoulder",
+  "problems": [
+   "typo"
+  ],
+  "why": "「マッサージましょうか」は「し」が脱落",
+  "fix_en": null,
+  "fix_ja": [
+   "肩が痛みます。",
+   "マッサージしましょうか？"
+  ]
+ },
+ {
+  "id": 2084,
+  "w": "shyness",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "Even she people は shy people の誤り。和訳も「彼女でさえ」と誤訳",
+  "fix_en": [
+   "Shyness disappears on the stage.",
+   "Even shy people can be great actors."
+  ],
+  "fix_ja": [
+   "ステージ上では恥ずかしさは消えます。",
+   "内気な人でさえ、素晴らしい役者になれるんです。"
+  ]
+ },
+ {
+  "id": 2096,
+  "w": "since",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2097(前置詞)のものと入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたはこの町にどのくらい住んでいますか。",
+   "私は生まれてからずっとこの町に住んでいます。"
+  ]
+ },
+ {
+  "id": 2097,
+  "w": "since",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2096(接続詞)のものと入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "盛岡のお天気はいかがですか。",
+   "夕べからずっと雨降りです。"
+  ]
+ },
+ {
+  "id": 2098,
+  "w": "sincerely",
+  "problems": [
+   "sense"
+  ],
+  "why": "手紙の結び「敬具」の意味だが例文は「心から謝る」の用法",
+  "fix_en": [
+   "How should I end my letter?",
+   "Write \"Sincerely\" and then your name."
+  ],
+  "fix_ja": [
+   "手紙はどのように結べばいいですか。",
+   "「敬具」と書いて、その後に名前を書いてください。"
+  ]
+ },
+ {
+  "id": 2105,
+  "w": "site",
+  "problems": [
+   "ja"
+  ],
+  "why": "Where are we? の訳が「これは何ですか」",
+  "fix_en": null,
+  "fix_ja": [
+   "ここはどこですか？",
+   "ここは古代文明の遺跡です。"
+  ]
+ },
+ {
+  "id": 2111,
+  "w": "sixth",
+  "problems": [
+   "typo"
+  ],
+  "why": "There has been so many は文法誤り(have been)",
+  "fix_en": [
+   "This is the sixth earthquake of the year.",
+   "There have been so many already."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2119,
+  "w": "skin",
+  "problems": [
+   "typo"
+  ],
+  "why": "「色にによって」の誤記",
+  "fix_en": null,
+  "fix_ja": [
+   "人は肌の色によって差別されるべきではない。",
+   "賛成です。"
+  ]
+ },
+ {
+  "id": 2125,
+  "w": "slump",
+  "problems": [
+   "typo"
+  ],
+  "why": "come back,. の句読点誤り(名詞はcomeback)",
+  "fix_en": [
+   "I fell into a slump.",
+   "It's okay, you can still make a comeback."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2131,
+  "w": "smile",
+  "problems": [
+   "sense"
+  ],
+  "why": "名詞の用法だが例文はsmiledで動詞",
+  "fix_en": [
+   "She has a beautiful smile.",
+   "Yes, she always looks happy."
+  ],
+  "fix_ja": [
+   "彼女はすてきな笑顔をしていますね。",
+   "ええ、彼女はいつも幸せそうです。"
+  ]
+ },
+ {
+  "id": 2136,
+  "w": "sneaker",
+  "problems": [
+   "typo"
+  ],
+  "why": "I 'm の不要な空白",
+  "fix_en": [
+   "I'm looking for a pair of sneakers.",
+   "Aisle three."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2156,
+  "w": "some",
+  "problems": [
+   "ja"
+  ],
+  "why": "B文の和訳が「カップにミルク」で冷蔵庫のパスタと不一致",
+  "fix_en": null,
+  "fix_ja": [
+   "お腹がすいています。",
+   "冷蔵庫にまだパスタがいくらかありますよ。"
+  ]
+ },
+ {
+  "id": 2158,
+  "w": "some",
+  "problems": [
+   "ja"
+  ],
+  "why": "How big are the birds? を感嘆文「なんて大きいんでしょう」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "その鳥たちはどのくらいの大きさですか。",
+   "大きいものもいれば、小さいものもいます。"
+  ]
+ },
+ {
+  "id": 2159,
+  "w": "some",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳末尾の句点が重複「。。」",
+  "fix_en": null,
+  "fix_ja": [
+   "何があったのですか。",
+   "およそ1200人が抗議のために集まりました。"
+  ]
+ },
+ {
+  "id": 2170,
+  "w": "sort",
+  "problems": [
+   "ja"
+  ],
+  "why": "applicationsの分類なのに和訳が「今年からごみを分別」",
+  "fix_en": null,
+  "fix_ja": [
+   "私たちはすべての応募書類を分類する必要があります。",
+   "わかりました。始めることにします。"
+  ]
+ },
+ {
+  "id": 2175,
+  "w": "South Africa",
+  "problems": [
+   "typo"
+  ],
+  "why": "「精度」は「制度」の誤変換",
+  "fix_en": null,
+  "fix_ja": [
+   "アパルトヘイトは南アフリカ共和国のひどい制度でした。",
+   "それは何ですか。"
+  ]
+ },
+ {
+  "id": 2194,
+  "w": "spoke",
+  "problems": [
+   "typo"
+  ],
+  "why": "「日本語か」は「日本語が」の誤記",
+  "fix_en": null,
+  "fix_ja": [
+   "彼はどのようにして日本語がそんなに得意になったのですか。",
+   "彼は日本にいた時は、たいてい日本語を話しました。"
+  ]
+ },
+ {
+  "id": 2208,
+  "w": "staff",
+  "problems": [
+   "typo"
+  ],
+  "why": "「催し物のの」の重複",
+  "fix_en": null,
+  "fix_ja": [
+   "その催し物のスタッフ（職員）はどうでしたか。",
+   "彼らはとても助けになりました。"
+  ]
+ },
+ {
+  "id": 2213,
+  "w": "stand",
+  "problems": [
+   "sense"
+  ],
+  "why": "「立つ」(立ち上がる動作)の用法だが例文は城が立っている状態で1.と重複",
+  "fix_en": [
+   "Everyone, please stand up.",
+   "Yes, Mr. Sato."
+  ],
+  "fix_ja": [
+   "皆さん、立ってください。",
+   "はい、佐藤先生。"
+  ]
+ },
+ {
+  "id": 2227,
+  "w": "stay",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文がA/Bの2行に分かれていない",
+  "fix_en": [
+   "During my stay in Maine, I met some of my friends.",
+   "That's nice."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2228,
+  "w": "step",
+  "problems": [
+   "ja"
+  ],
+  "why": "step into my office は「私の部屋（事務所）に入る」で「会社に来て」はずれる",
+  "fix_en": null,
+  "fix_ja": [
+   "どうぞ私の部屋にお入りください。",
+   "ありがとうございます。"
+  ]
+ },
+ {
+  "id": 2230,
+  "w": "step",
+  "problems": [
+   "sense"
+  ],
+  "why": "140 steps は階段の段数で「段階」の意味ではない",
+  "fix_en": [
+   "What's the first step in making curry?",
+   "First, cut the vegetables."
+  ],
+  "fix_ja": [
+   "カレーを作る最初の段階は何ですか。",
+   "まず、野菜を切ります。"
+  ]
+ },
+ {
+  "id": 2234,
+  "w": "still",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "文脈がなく「それでも」の意味が出ていない。make the team を「すばらしい野球選手」と訳している",
+  "fix_en": [
+   "It was raining hard.",
+   "Still, they played soccer outside."
+  ],
+  "fix_ja": [
+   "雨が激しく降っていました。",
+   "それでも、彼らは外でサッカーをしました。"
+  ]
+ },
+ {
+  "id": 2238,
+  "w": "stop",
+  "problems": [
+   "ja"
+  ],
+  "why": "Where did he go? を「彼はどうしたのですか」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "彼はどこに行ったのですか。",
+   "彼は友達と話をするために立ち止まりました。"
+  ]
+ },
+ {
+  "id": 2242,
+  "w": "story",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が3行に分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "彼女は何をしていますか。",
+   "彼女は子供たちに物語を読んであげているところです。"
+  ]
+ },
+ {
+  "id": 2245,
+  "w": "straight",
+  "problems": [
+   "ja"
+  ],
+  "why": "sleek and shiny を「とても長い」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "彼女の髪はまっすぐです。（ストレートヘアーです）",
+   "とてもなめらかでつやがありますね。"
+  ]
+ },
+ {
+  "id": 2250,
+  "w": "stringed instrument",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文がA/Bの2行に分かれていない",
+  "fix_en": [
+   "I play the sanshin, a traditional stringed instrument.",
+   "Can you show me?"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2251,
+  "w": "strive",
+  "problems": [
+   "ja"
+  ],
+  "why": "our motto を「私のモットー」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "よりよい世界のために懸命に努力することが私たちのモットーです。",
+   "いいですね。"
+  ]
+ },
+ {
+  "id": 2252,
+  "w": "stroller",
+  "problems": [
+   "typo"
+  ],
+  "why": "「。。」の重複、We を「私」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "私たちは新しいベビーカーを買いました。",
+   "とてもいいですね。"
+  ]
+ },
+ {
+  "id": 2255,
+  "w": "struggle",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（人種差別の苦闘）になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "ここに来るのは大変な苦労でした。",
+   "ご迷惑をおかけしてすみません。"
+  ]
+ },
+ {
+  "id": 2270,
+  "w": "suggest",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別内容（修学旅行・横浜中華街）になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "どこか場所を提案してもらえますか。",
+   "はい、たくさん思いついています。"
+  ]
+ },
+ {
+  "id": 2282,
+  "w": "sunset",
+  "problems": [
+   "typo"
+  ],
+  "why": "「とても遅仕事をく終えました」が文字化け",
+  "fix_en": null,
+  "fix_ja": [
+   "日の入りのとき、彼は仕事を終えました。",
+   "彼はとても遅くまで働きましたね。"
+  ]
+ },
+ {
+  "id": 2288,
+  "w": "surf",
+  "problems": [
+   "ja"
+  ],
+  "why": "Bの和訳が「彼は友達と」になっており英文と不一致",
+  "fix_en": null,
+  "fix_ja": [
+   "ハワイでは何をしますか。",
+   "毎日サーフィンをするのが好きです。"
+  ]
+ },
+ {
+  "id": 2293,
+  "w": "survival",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "a island は an island の誤り、Michio と She の不一致、和訳も英文と不一致",
+  "fix_en": [
+   "Michio was stranded on an island for many months.",
+   "He really used his survival skills."
+  ],
+  "fix_ja": [
+   "ミチオは何か月も島に取り残されていました。",
+   "彼は生き残るための技術を本当に活用しました。"
+  ]
+ },
+ {
+  "id": 2295,
+  "w": "swallow",
+  "problems": [
+   "ja"
+  ],
+  "why": "英文にない「水と一緒に」を加えている",
+  "fix_en": null,
+  "fix_ja": [
+   "その薬はどうやって飲むのですか。",
+   "錠剤を飲み込んでください。"
+  ]
+ },
+ {
+  "id": 2299,
+  "w": "swim",
+  "problems": [
+   "typo"
+  ],
+  "why": "「あなたは私昨日」に余分な「私」",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたは昨日どこで泳いだのですか。",
+   "私は海で泳ぎました。"
+  ]
+ },
+ {
+  "id": 2302,
+  "w": "sword",
+  "problems": [
+   "ja"
+  ],
+  "why": "Do you have a model of one? を「本物を見たことがありますか」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "戦士たちは刀のような剣で戦います。",
+   "その模型を持っていますか。"
+  ]
+ },
+ {
+  "id": 2317,
+  "w": "take",
+  "problems": [
+   "ja"
+  ],
+  "why": "Aの和訳が質問になっておらず、Bは別内容（夕食で料理）",
+  "fix_en": null,
+  "fix_ja": [
+   "彼女はその卵をどうしましたか。",
+   "彼女はその卵を家に持ち帰りました。"
+  ]
+ },
+ {
+  "id": 2322,
+  "w": "talk",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文がA/Bの2行に分かれていない",
+  "fix_en": [
+   "A professor is coming to give a talk on dinosaurs.",
+   "Exciting! Let's go see it."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2347,
+  "w": "ten",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2348（時刻）の会話と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "彼は何歳ですか。",
+   "彼は10歳です。"
+  ]
+ },
+ {
+  "id": 2348,
+  "w": "ten",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2347（年齢）の会話と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "今何時ですか。",
+   "だいたい10時です。"
+  ]
+ },
+ {
+  "id": 2357,
+  "w": "Thailand",
+  "problems": [
+   "typo"
+  ],
+  "why": "答えの文末が「?」になっている",
+  "fix_en": [
+   "Where did you go last summer?",
+   "I went to Thailand."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2372,
+  "w": "the",
+  "problems": [
+   "typo"
+  ],
+  "why": "I 'm に余分なスペース",
+  "fix_en": [
+   "Where are you from?",
+   "I'm from the United States."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2377,
+  "w": "theme",
+  "problems": [
+   "typo"
+  ],
+  "why": "this years は this year's の誤り",
+  "fix_en": [
+   "What is this year's conference theme?",
+   "It will be \"Progress.\""
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2378,
+  "w": "themselves",
+  "problems": [
+   "typo"
+  ],
+  "why": "「ことｔが」に余分な文字",
+  "fix_en": null,
+  "fix_ja": [
+   "彼ら自身はチョコレートを食べたことがありません。",
+   "それでは彼らにいくらかあげましょう。"
+  ]
+ },
+ {
+  "id": 2380,
+  "w": "then",
+  "problems": [
+   "sense",
+   "typo"
+  ],
+  "why": "Then, how about ~? は「それでは」で「そうすれば」の用法ではない。和訳に「。。」",
+  "fix_en": [
+   "How can I get better at English?",
+   "Read English every day. Then you will improve."
+  ],
+  "fix_ja": [
+   "どうすれば英語が上達しますか。",
+   "毎日英語を読みなさい。そうすれば上達しますよ。"
+  ]
+ },
+ {
+  "id": 2383,
+  "w": "then",
+  "problems": [
+   "ja"
+  ],
+  "why": "take care of it を「大事にする」と訳しており意味が違う",
+  "fix_en": null,
+  "fix_ja": [
+   "私が戻るまで、その計画を始められません。",
+   "それまでは、私がそれを引き受けます。"
+  ]
+ },
+ {
+  "id": 2384,
+  "w": "these",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が別の会話（机の上の本）になっている",
+  "fix_en": null,
+  "fix_ja": [
+   "これらの人たちはみんなあなたの友達ですか。",
+   "はい、そうです。"
+  ]
+ },
+ {
+  "id": 2393,
+  "w": "thinking",
+  "problems": [
+   "ja"
+  ],
+  "why": "the plan を「その考え」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたの考えはどうですか。",
+   "私はその計画はいいと思います。"
+  ]
+ },
+ {
+  "id": 2394,
+  "w": "third",
+  "problems": [
+   "typo"
+  ],
+  "why": "「ありっます」の誤字",
+  "fix_en": null,
+  "fix_ja": [
+   "図書館はどこですか。",
+   "3階にあります。"
+  ]
+ },
+ {
+  "id": 2401,
+  "w": "thirteenth",
+  "problems": [
+   "typo"
+  ],
+  "why": "「誕生日はは」の重複",
+  "fix_en": null,
+  "fix_ja": [
+   "サリーの誕生日はいつですか。",
+   "6月13日です。"
+  ]
+ },
+ {
+  "id": 2414,
+  "w": "thought",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が3行に分割されている",
+  "fix_en": [
+   "I have decided to go to America after much thought.",
+   "Do you have enough money to go there?"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2426,
+  "w": "thrown",
+  "problems": [
+   "ja"
+  ],
+  "why": "on the street（通りに）が訳されていない",
+  "fix_en": null,
+  "fix_ja": [
+   "通りにたくさんのカードが捨てられていました。",
+   "どうしてですか。"
+  ]
+ },
+ {
+  "id": 2439,
+  "w": "to",
+  "problems": [
+   "typo"
+  ],
+  "why": "「プレゼントして」は「プレゼントとして」の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "誕生日プレゼントとして、娘に何をあげればいいでしょう。",
+   "彼女にCDをあげるのはどうでしょうか。"
+  ]
+ },
+ {
+  "id": 2464,
+  "w": "top",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文が3行に分割されている",
+  "fix_en": [
+   "Look! The top of Mt. Iwakisan is covered with snow.",
+   "Oh! It is very beautiful."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2465,
+  "w": "top",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が3行に分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "彼は学校で一番成績がよい。",
+   "彼は医者になるために頑張って勉強しているそうです。"
+  ]
+ },
+ {
+  "id": 2467,
+  "w": "touch",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳が3行に分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "その壁にさわってはいけません！ペンキ塗りたてです。",
+   "おおっ！わかりました。"
+  ]
+ },
+ {
+  "id": 2481,
+  "w": "tradition",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文・和訳とも3行に分割されている",
+  "fix_en": [
+   "Why do you want to go to Kanazawa?",
+   "Because I want to learn about the traditions of Japan."
+  ],
+  "fix_ja": [
+   "あなたはなぜ金沢に行きたいのですか。",
+   "日本の伝統について学びたいからです。"
+  ]
+ },
+ {
+  "id": 2486,
+  "w": "train",
+  "problems": [
+   "typo"
+  ],
+  "why": "everyday（形容詞）は every day の誤り",
+  "fix_en": [
+   "How can I become a good tennis player?",
+   "Training every day is important."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2488,
+  "w": "trainer",
+  "problems": [
+   "ja"
+  ],
+  "why": "in great shape を「声が素晴らしい」、trainer を「ボイストレーナー」と訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたはとても体の調子がいいですね。",
+   "ありがとう、私には個人トレーナーがついているんです。"
+  ]
+ },
+ {
+  "id": 2493,
+  "w": "traveling",
+  "problems": [
+   "ja"
+  ],
+  "why": "will ever perform（今後公演するか）を過去の経験として訳している",
+  "fix_en": null,
+  "fix_ja": [
+   "彼らはいつか日本で公演するでしょうか。",
+   "もちろんです。彼らは旅するパフォーマンスグループです。"
+  ]
+ },
+ {
+  "id": 2506,
+  "w": "Tube",
+  "problems": [
+   "typo"
+  ],
+  "why": "ロンドン地下鉄は通常 the Tube。a Tube は不自然",
+  "fix_en": [
+   "I took the Tube to Oxford Circus.",
+   "How was it?"
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2512,
+  "w": "turn",
+  "problems": [
+   "sense"
+  ],
+  "why": "例文は他動詞「（ドアノブを）回す」で、自動詞「回る」の用法ではない",
+  "fix_en": [
+   "Look at the windmill.",
+   "Wow, it's turning fast in the wind."
+  ],
+  "fix_ja": [
+   "風車を見て。",
+   "わあ、風で速く回っているね。"
+  ]
+ },
+ {
+  "id": 2513,
+  "w": "turn",
+  "problems": [
+   "sense"
+  ],
+  "why": "turn off（消す）の用法で、「回す、ひねる」の意味になっていない",
+  "fix_en": [
+   "How do I open this bottle?",
+   "Turn the cap to the left."
+  ],
+  "fix_ja": [
+   "このびんはどうやって開けるの？",
+   "ふたを左に回してね。"
+  ]
+ },
+ {
+  "id": 2514,
+  "w": "turn",
+  "problems": [
+   "typo"
+  ],
+  "why": "「変わりましょう」は「代わりましょう」の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "今度は私が運転する番です。",
+   "わかりました、代わりましょう。"
+  ]
+ },
+ {
+  "id": 2515,
+  "w": "turning",
+  "problems": [
+   "sense",
+   "typo"
+  ],
+  "why": "turning of the 20th century は不自然な英語で、見出しの turning point（転機）の用法も示せていない",
+  "fix_en": [
+   "Meeting my coach was a turning point in my life.",
+   "What did he teach you?"
+  ],
+  "fix_ja": [
+   "コーチに出会ったことが私の人生の転機でした。",
+   "彼は何を教えてくれたのですか。"
+  ]
+ },
+ {
+  "id": 2522,
+  "w": "twentieth",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳の行が途中で分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "太宰治は、20世紀で最も偉大な小説家の一人です。",
+   "私もそう思います。"
+  ]
+ },
+ {
+  "id": 2524,
+  "w": "twenty",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳の行が途中で分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "そのパーティーには何人の人たちを招待したのですか。",
+   "20人です。"
+  ]
+ },
+ {
+  "id": 2528,
+  "w": "twenty-first",
+  "problems": [
+   "typo"
+  ],
+  "why": "the twenty-first alphabet は誤り（letter of the alphabet が正しい）",
+  "fix_en": [
+   "What is the twenty-first letter of the alphabet?",
+   "It's U."
+  ],
+  "fix_ja": [
+   "アルファベットの21番目の文字は何ですか。",
+   "『U』です。"
+  ]
+ },
+ {
+  "id": 2532,
+  "w": "twenty-seventh",
+  "problems": [
+   "typo"
+  ],
+  "why": "「誕生は」は「誕生日は」の誤り",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたの誕生日はいつですか。",
+   "私の誕生日は11月27日です。"
+  ]
+ },
+ {
+  "id": 2533,
+  "w": "twenty-sixth",
+  "problems": [
+   "typo"
+  ],
+  "why": "the twenty-sixth alphabet は誤り（letter of the alphabet が正しい）",
+  "fix_en": [
+   "What is the twenty-sixth letter of the alphabet?",
+   "It's Z."
+  ],
+  "fix_ja": [
+   "アルファベットの26番目の文字は何ですか。",
+   "『Z』です。"
+  ]
+ },
+ {
+  "id": 2541,
+  "w": "U.K.",
+  "problems": [
+   "typo"
+  ],
+  "why": "見出し語 U.K. に対し英文は UK（表記不一致）",
+  "fix_en": [
+   "My uncle is now living in the U.K.",
+   "Oh! You had better go there before he leaves."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2543,
+  "w": "uncle",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文に「B:」の話者ラベルが混入",
+  "fix_en": [
+   "My uncle lives in Hirosaki.",
+   "That's a beautiful city."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2545,
+  "w": "under",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文の行が途中で分割されている",
+  "fix_en": [
+   "Look at the dog under that tree.",
+   "Oh, no! It is eating the lunch my mother made for me."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2561,
+  "w": "up",
+  "problems": [
+   "sense",
+   "ja"
+  ],
+  "why": "Go up two floors の up は副詞的で前置詞用法になっておらず、和訳も two floors を落としている",
+  "fix_en": [
+   "How do I get to the music room?",
+   "Go up the stairs and turn left."
+  ],
+  "fix_ja": [
+   "音楽室へはどうやって行きますか。",
+   "階段を上がって左に曲がってください。"
+  ]
+ },
+ {
+  "id": 2574,
+  "w": "useful",
+  "problems": [
+   "typo"
+  ],
+  "why": "英文の行が途中で分割されている",
+  "fix_en": [
+   "Do you have an English dictionary?",
+   "Yes, of course. It is very useful for studying English."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2579,
+  "w": "vast",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "「私はは」の誤字、wilderness を「野生」と訳している（荒野）",
+  "fix_en": null,
+  "fix_ja": [
+   "あなたはどこにいたのですか。",
+   "私は広大な荒野で迷子になりました。"
+  ]
+ },
+ {
+  "id": 2589,
+  "w": "view",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳の行が途中で分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "私は今度の日曜日に岩木山の頂上に登るつもりです。",
+   "そこからの眺めはすばらしいですよ。"
+  ]
+ },
+ {
+  "id": 2595,
+  "w": "visit",
+  "problems": [
+   "typo"
+  ],
+  "why": "和訳の行が途中で分割されている",
+  "fix_en": null,
+  "fix_ja": [
+   "毎日おとずれるウェブサイトはありますか。",
+   "はい。いくつかのスポーツサイトをおとずれます。"
+  ]
+ },
+ {
+  "id": 2606,
+  "w": "walk",
+  "problems": [
+   "sense"
+  ],
+  "why": "take the dog on a walk は名詞の walk で、動詞「散歩させる」の用法ではない",
+  "fix_en": [
+   "Can you walk the dog this evening?",
+   "Sure. I'll walk him after dinner."
+  ],
+  "fix_ja": [
+   "今晩、犬を散歩させてくれる？",
+   "いいよ。夕食のあとに散歩させるね。"
+  ]
+ },
+ {
+  "id": 2617,
+  "w": "warming",
+  "problems": [
+   "typo"
+  ],
+  "why": "an most important は文法的誤り",
+  "fix_en": [
+   "Global warming is the most important topic.",
+   "We have to protect the Earth."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2622,
+  "w": "waste",
+  "problems": [
+   "sense"
+  ],
+  "why": "reduce wastes は「ごみ（廃棄物）」の意味で、「浪費」の用法ではない",
+  "fix_en": [
+   "I played video games all day yesterday.",
+   "That's a waste of time."
+  ],
+  "fix_ja": [
+   "昨日は一日中テレビゲームをしていました。",
+   "それは時間の浪費ですね。"
+  ]
+ },
+ {
+  "id": 2638,
+  "w": "website",
+  "problems": [
+   "typo",
+   "ja"
+  ],
+  "why": "和訳の行が途中で分割、their を「それらの」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "私は、彼らのウェブサイトでこの情報を見つけました。",
+   "わかりました、見てみます。"
+  ]
+ },
+ {
+  "id": 2647,
+  "w": "well",
+  "problems": [
+   "ja"
+  ],
+  "why": "What do we have here? を「ここで何を食べるのですか」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "おやおや。これはどういうことかな。夕食の前にクッキーを食べているの？",
+   "ごめんなさい、我慢できませんでした。"
+  ]
+ },
+ {
+  "id": 2668,
+  "w": "while",
+  "problems": [
+   "ja"
+  ],
+  "why": "running a bit late（少し遅れていた）を「遅れて走っていた」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "しばらくしてメアリーがやってきました。",
+   "彼女は少し遅れていたのです。"
+  ]
+ },
+ {
+  "id": 2671,
+  "w": "white",
+  "problems": [
+   "ja"
+  ],
+  "why": "pigeons を「クジャク」と誤訳",
+  "fix_en": null,
+  "fix_ja": [
+   "白いハト（ダブ）は白い鳥です。",
+   "それでは、ふつうのハト（ピジョン）は何色ですか。"
+  ]
+ },
+ {
+  "id": 2687,
+  "w": "will",
+  "problems": [
+   "typo"
+  ],
+  "why": "lead は過去形 led の誤り",
+  "fix_en": [
+   "You won the championship!",
+   "Yes, our will to win led us to victory."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2697,
+  "w": "with",
+  "problems": [
+   "typo"
+  ],
+  "why": "「あってたので」の誤字",
+  "fix_en": null,
+  "fix_ja": [
+   "勝利、おめでとう。",
+   "ありがとう。友達の助けで成し遂げられました。"
+  ]
+ },
+ {
+  "id": 2702,
+  "w": "with",
+  "problems": [
+   "sense",
+   "typo"
+  ],
+  "why": "with my parents blessing は「原因・理由」の用法でなく、所有格のアポストロフィも欠落",
+  "fix_en": [
+   "Why are you shaking?",
+   "I'm shaking with cold."
+  ],
+  "fix_ja": [
+   "どうして震えているの？",
+   "寒さで震えているんです。"
+  ]
+ },
+ {
+  "id": 2705,
+  "w": "women",
+  "problems": [
+   "ja"
+  ],
+  "why": "More and more（ますます多くの）が訳出されていない",
+  "fix_en": null,
+  "fix_ja": [
+   "ますます多くの女性が企業を経営しています。",
+   "女性もとても有能ですからね。"
+  ]
+ },
+ {
+  "id": 2732,
+  "w": "would",
+  "problems": [
+   "typo"
+  ],
+  "why": "Why did he have friends? は文意が逆（didn't が欠落）",
+  "fix_en": [
+   "Why didn't he have any friends?",
+   "No one would go near him."
+  ],
+  "fix_ja": null
+ },
+ {
+  "id": 2764,
+  "w": "zero",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2765と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "水はカロリーがゼロです。",
+   "最高の飲み物ですね！"
+  ]
+ },
+ {
+  "id": 2765,
+  "w": "zero",
+  "problems": [
+   "ja"
+  ],
+  "why": "和訳が2764と入れ替わっている",
+  "fix_en": null,
+  "fix_ja": [
+   "今朝、気温は氷点下でした。",
+   "もう冬が終わってほしいです。"
+  ]
+ },
+ {
+  "id": 891,
+  "problems": [
+   "sense_text"
+  ],
+  "why": "意味の欄が「97」と崩れている",
+  "sense_fix": "満腹の、いっぱいの",
+  "fix_en": null,
+  "fix_ja": null
+ },
+ {
+  "id": 1997,
+  "problems": [
+   "sense_text"
+  ],
+  "why": "意味の欄の誤字「これい」",
+  "sense_fix": "こわい",
+  "fix_en": null,
+  "fix_ja": null
+ },
+ {
+  "id": 1270,
+  "problems": [
+   "sense_text"
+  ],
+  "why": "意味の欄の誤字「仮名部科目」",
+  "sense_fix": "言語技術（米国の多くの小・中学校で国語にあたる科目の一つ）",
+  "fix_en": null,
+  "fix_ja": null
+ },
+ {
+  "id": 2055,
+  "problems": [
+   "pos"
+  ],
+  "why": "品詞が動詞になっている（代名詞）",
+  "pos_fix": "代",
+  "fix_en": null,
+  "fix_ja": null
+ },
+ {
+  "id": 2294,
+  "problems": [
+   "fact"
+  ],
+  "why": "佐々木禎子さんが生き延びたのは地震ではなく原子爆弾",
+  "fix_en": [
+   "Sasaki Sadako was two years old when the atomic bomb hit Hiroshima.",
+   "She survived, but later became sick."
+  ],
+  "fix_ja": [
+   "佐々木禎子さんは、広島に原子爆弾が落とされたとき２歳でした。",
+   "彼女は生き残りましたが、のちに病気になりました。"
+  ]
+ }
+]

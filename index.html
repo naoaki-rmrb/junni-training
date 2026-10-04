@@ -83,6 +83,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .timer{font-variant-numeric:tabular-nums}
 .tile.fixed{opacity:.6;cursor:default}
 .partlab{width:100%;font-size:13px;color:var(--ink-soft);margin:0 0 2px}
+.subchips{width:100%;margin:2px 0 6px;padding:8px 0 8px 14px;border-left:3px solid var(--line)}
 .lscript{margin-top:8px;padding:10px 12px;border:1.5px dashed var(--ink-soft);border-radius:10px;background:rgba(255,255,255,.6)}
 .lscript .en{font-size:17px;line-height:1.55}
 .lscript .lja{font-size:14px;color:var(--ink-soft);margin-top:8px;line-height:1.6}
@@ -1310,6 +1311,8 @@ let tabKind = "sent";
 const kindOf = d => d.listen ? "listen" : d.usage ? "usage" : "sent";
 const catKind = c => LISTEN_CATS.includes(c) ? "listen" : USAGE_CATS.includes(c) ? "usage" : "sent";
 const inMode = d => kindOf(d) === tabKind;
+// ひとつ上の階層のカテゴリー
+const CAT_GROUPS = {"Wアカ": [...SK_CATS, TEST1, ...JR_CATS]};
 let cat = "すべて";
 let round = [], qi = 0, tiles = [], placed = [], words = [];
 let startT = 0, timerId = null, locked = false, hinted = false;
@@ -1318,12 +1321,32 @@ let results = [], deck = [];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 // 場面ボタンの表示名（長いテスト名を短く）
-const shortCat = c => c===BOOK ? "英検準二級合格レッスン直前ブック 表現" : c.startsWith("使い方 ") ? c.slice(4) : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Jr 演習" + c.slice(JR.length) : c===TEST1 ? "9月テスト 演習２" : c;
+const shortCat = c => c===BOOK ? "英検準二級合格レッスン直前ブック 表現" : c.startsWith("使い方 ") ? c.slice(4) : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "Wアカ 夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Wアカ Jr 演習" + c.slice(JR.length) : c===TEST1 ? "Wアカ 9月テスト 演習２" : c;
 function renderChips(){
   const box = $("chips"); box.innerHTML = "";
+  // ひとつ上の階層（Wアカ）：中の場面はまとめて1つのボタンにし、選ぶと下に中の場面を出す
+  const shown = [];
   CATS.filter(c=>c==="すべて" || catKind(c)===tabKind).forEach(c=>{
+    const g = Object.keys(CAT_GROUPS).find(k=>CAT_GROUPS[k].includes(c));
+    const item = g || c;
+    if(!shown.includes(item)) shown.push(item);
+  });
+  const sub = document.createElement("div"); sub.className = "chips subchips";
+  const openG = Object.keys(CAT_GROUPS).find(k=>cat===k || CAT_GROUPS[k].includes(cat));
+  sub.classList.add("hidden");
+  if(openG) [openG].concat(CAT_GROUPS[openG]).forEach(c=>{
     const b = document.createElement("button");
-    b.className = "chip"; b.textContent = shortCat(c);
+    b.className = "chip"; b.textContent = c===openG ? openG + " すべて" : shortCat(c);
+    b.setAttribute("aria-pressed", c===cat);
+    b.onclick = ()=>{cat=c; deck=[]; renderChips();};
+    sub.appendChild(b);
+  });
+  shown.forEach(c=>{
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = CAT_GROUPS[c] ? "📁 " + c : shortCat(c);
+    if(CAT_GROUPS[c]){ b.setAttribute("aria-pressed", c===cat || CAT_GROUPS[c].includes(cat)); b.onclick = ()=>{ cat = c; deck = []; renderChips(); }; box.appendChild(b);
+      if(c===openG){ sub.classList.remove("hidden"); box.appendChild(sub); }  // 中の場面は Wアカ のすぐ下に出す
+      return; }
     b.setAttribute("aria-pressed", c===cat);
     b.onclick = ()=>{cat=c; deck=[]; renderChips();};
     box.appendChild(b);
@@ -1343,9 +1366,9 @@ function show(id){
 
 function nextRound(list, keepOrder){
   if(list){ round = keepOrder ? list.slice() : shuffle(list); }
-  else if(ORDERED.includes(cat)){
-    // テストの順番どおりに10問ずつ。最後まで行ったら最初に戻る
-    if(!deck.length) deck = DATA.filter(d=>d.cat===cat);
+  else if(ORDERED.includes(cat) || CAT_GROUPS[cat]){
+    // テストの順番どおりに10問ずつ。最後まで行ったら最初に戻る（Wアカ すべて は中の場面を順に）
+    if(!deck.length) deck = CAT_GROUPS[cat] ? CAT_GROUPS[cat].flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat);
     round = deck.splice(0, Math.min(10, deck.length));
   }
   else{
@@ -2890,15 +2913,15 @@ function ngMinRow(boxId, show, items, st, cur, onPick){
 const PFILTERS = [["all","すべて"],["new","未学習"],["done","学習済み"],["ng","まちがえたことがある"],["ng7","1週間以内にまちがえた"],["ng30","1か月以内にまちがえた"],["last","最後にまちがえた"]];
 function pickItems(){
   if(pickMode==="sent"){
-    const list = cat==="すべて" ? DATA.filter(inMode) : DATA.filter(d=>d.cat===cat);
-    return list.map(q=>({q, key:"sent:"+q.en, t1: q.listen ? (q.listen.q || q.listen.lines[q.listen.lines.length-1][1]) : q.ja, t2: q.listen ? q.choices[q.answer] : q.en, sub: cat==="すべて" ? shortCat(q.cat) + (q.role ? "｜" + q.role : "") : (q.role || "")}));
+    const list = cat==="すべて" ? DATA.filter(inMode) : CAT_GROUPS[cat] ? CAT_GROUPS[cat].flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat);
+    return list.map(q=>({q, key:"sent:"+q.en, t1: q.listen ? (q.listen.q || q.listen.lines[q.listen.lines.length-1][1]) : q.ja, t2: q.listen ? q.choices[q.answer] : q.en, sub: cat==="すべて" || CAT_GROUPS[cat] ? shortCat(q.cat) + (q.role ? "｜" + q.role : "") : (q.role || "")}));
   }
   return curGroup().words.map(q=>({q, key:"vocab:"+q.en, t1:q.en, t2:q.ja, sub:q.pos}));
 }
 function openPick(m){ pickMode = m; pickFilter = "all"; pickNgMin = 1; drawPick(); show("pickScreen"); }
 function drawPick(){
   const st = qStats(), all = pickItems();
-  $("pickTitle").textContent = (pickMode==="sent" ? ({listen:"リスニング｜", usage:"使い方｜"}[tabKind] || "ならべかえ｜") + (cat==="すべて" ? "すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
+  $("pickTitle").textContent = (pickMode==="sent" ? ({listen:"リスニング｜", usage:"使い方｜"}[tabKind] || "ならべかえ｜") + (cat==="すべて" ? "すべて" : CAT_GROUPS[cat] ? cat + " すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
   chipRow("pfilter", PFILTERS, pickFilter, v=>{ pickFilter = v; drawPick(); });
   ngMinRow("pngmin", pickFilter==="ng", all, st, pickNgMin, v=>{ pickNgMin = v; drawPick(); });
   const done = all.filter(x=>st[x.key]);
@@ -3263,7 +3286,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004141050";
+const APP_VER = "20261004141254";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
