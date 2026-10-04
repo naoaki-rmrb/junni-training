@@ -1321,7 +1321,7 @@ let results = [], deck = [];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 // 場面ボタンの表示名（長いテスト名を短く）
-const shortCat = c => c===BOOK ? "英検準二級合格レッスン直前ブック 表現" : c.startsWith("使い方 ") ? c.slice(4) : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "Wアカ 夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Wアカ Jr 演習" + c.slice(JR.length) : c===TEST1 ? "Wアカ 9月テスト 演習２" : c;
+const shortCat = c => c===BOOK ? "英検準二級合格レッスン直前ブック 表現" : c.startsWith("使い方 ") ? c.slice(4) : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "Wアカ中2 夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Wアカ中2 Jr 演習" + c.slice(JR.length) : c===TEST1 ? "Wアカ中2 9月テスト 演習２" : c;
 function renderChips(){
   const box = $("chips"); box.innerHTML = "";
   // ひとつ上の階層（Wアカ）：中の場面はまとめて1つのボタンにし、選ぶと下に中の場面を出す
@@ -3286,7 +3286,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004141254";
+const APP_VER = "20261004141352";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
