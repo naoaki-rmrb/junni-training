@@ -4,7 +4,8 @@ await p.route('**/script.google.com/**', r=>r.abort()); await p.goto('file://'+p
 const out=await p.evaluate(()=>{
   const T=new Set(); const add=t=>{ if(t==null) return; const n=normEn(t); if(/[A-Za-z0-9]/.test(n)) T.add(n); };
   DATA.forEach(d=>{
-    if(d.listen){ d.choices.forEach(c=>add(c)); return; }  // リスニングは audio/listen の音声を使う
+    if(d.listen){ d.choices.forEach(c=>add(c)); return; }
+    if(d.kata){ add(d.kata.en); d.kata.chunks.forEach(c=>add(c.en.replace(/^[AB]:\s*/,""))); return; }  // かたまり和訳（en は日本語なので読まない）  // リスニングは audio/listen の音声を使う
     if(d.usage){ add(d.en); d.choices.forEach((c,i)=>{ if(d.usage==="fill"){ add(String(i+1)); add(c); } });
       if(d.usage==="fill") d.ja.split("（　　）").forEach(part=>{ if(part.trim().replace(/[.?!"]/g,"")) add(part.trim()); }); return; }  // 中学の使い方問題
     add(d.en);
