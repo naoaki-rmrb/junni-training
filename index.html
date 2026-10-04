@@ -119,7 +119,32 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 
 /* アバター */
 .whobar{gap:8px;align-items:center}
-.avbtn{font:inherit;display:flex;align-items:center;gap:5px;border:1.5px solid var(--ink);border-radius:999px;background:var(--tile);color:var(--ink);padding:2px 10px 2px 6px;cursor:pointer;margin-right:auto}
+.avbtn{font:inherit;display:flex;align-items:center;gap:5px;border:1.5px solid var(--ink);border-radius:999px;background:var(--tile);color:var(--ink);padding:2px 10px 2px 6px;cursor:pointer}
+.whbtn{margin-right:auto;max-width:42%;overflow:hidden;white-space:nowrap}
+.whbtn.hidden{display:none}
+.wmap{display:block;width:100%;height:auto;margin:8px 0;border-radius:10px;background:rgba(80,140,220,.12)}
+.wland{fill:var(--grid);stroke:var(--line);stroke-width:.3}
+.wdone{stroke:var(--ok);stroke-width:1;opacity:.9}
+.wtodo{stroke:var(--ink-soft);stroke-width:.6;stroke-dasharray:2 2;opacity:.7}
+.wv{fill:var(--ok)}.wn{fill:var(--ink-soft)}.wnow{fill:var(--orange);stroke:var(--paper);stroke-width:.8}
+.wpin{font-size:9px}
+.wlap{font-size:16px;margin:2px 60px 0 0}
+.warrive{font-size:20px;font-weight:700;color:var(--orange);margin:4px 0 8px;animation:avpop .5s}
+.wcard{margin-top:12px;padding:12px;border:2px solid var(--line);border-radius:12px}
+.wsite{display:flex;gap:10px;align-items:center}
+.wicon{font-size:46px;line-height:1}
+.wname{font-size:19px;font-weight:700}
+.wmeta{font-size:13px;color:var(--ink-soft);margin-top:2px}
+.wcatch{font-size:15px;font-weight:700;margin-top:8px}
+.wtriv{margin:0;padding-left:1.2em;font-size:14px;line-height:1.7}
+.whist{font-size:14px;line-height:1.8}
+.wen{font-size:16px}.wen .wja{font-size:13px;color:var(--ink-soft)}
+.wsrc{font-size:12px;color:var(--ink-soft);margin-top:10px;line-height:1.6}
+.wstamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.wst{font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;background:var(--tile);color:var(--ink);cursor:pointer}
+.wst span{display:block;font-size:26px}.wst small{display:block;font-size:11px;line-height:1.3}.wst b{font-size:12px}
+.wroute{margin:0;padding-left:1.6em;font-size:13px;line-height:1.8;color:var(--ink-soft)}
+.wroute .done{color:var(--ok)}.wroute .now{color:var(--orange);font-weight:700}
 .avbtn .avic{font-size:22px;line-height:1}
 .avbtn .avlv{font-size:13px;font-weight:700}
 .avbar{display:inline-block;width:46px;height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
@@ -328,7 +353,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 </head>
 <body>
 <main>
-<div class="whobar"><button class="avbtn" id="avBtn" aria-label="アバター"></button><button class="who" id="who" aria-label="プレイヤー名"></button></div>
+<div class="whobar"><button class="avbtn" id="avBtn" aria-label="アバター"></button><button class="avbtn whbtn hidden" id="whBtn" aria-label="今いるエリア"></button><button class="who" id="who" aria-label="プレイヤー名"></button></div>
+<div class="avpanel hidden" id="whPanel" role="dialog" aria-label="今いるエリア"><div class="avcard"><button class="btn ghost small avclose" id="whClose">とじる</button><div class="avbody"></div></div></div>
 <div class="avpanel hidden" id="avPanel" role="dialog" aria-label="アバター"><div class="avcard"><button class="btn ghost small avclose" id="avClose">とじる</button><div class="avbody"></div></div></div>
 <button class="updbar hidden" id="updBar">🔄 新しい版があります。ここを押すと更新します</button>
 
@@ -500,6 +526,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 <script src="data/usage.js"></script>
 <script src="data/pron.js"></script>
 <script src="data/kata.js"></script>
+<script src="data/heritage.js"></script>
+<script src="data/worldmap.js"></script>
 <script>
 const JR = "Wアカ Jr 文法・作文総合演習";
 const SK = "中2夏期到達度テスト";
@@ -1617,12 +1645,109 @@ function avGainHTML(before, after){
   return '<div class="avgain">' + lines.join("") + '</div>';
 }
 
+/* ===================== 世界遺産すごろく =====================
+   正解50問で1マス進む。1周は日本を出て日本に戻る20か所。周ごとに通る遺産を入れかえ、西回り・東回りを交互にする */
+const WH_STEP = 50;
+const WH_PLAN = [["japan",1],["eastasia",2],["seasia",2],["southasia",1],["mideast",2],["africa",2],["europe",4],["samerica",2],["namerica",2],["oceania",2]];
+const WH_REG = {japan:"日本", eastasia:"東アジア", seasia:"東南アジア", southasia:"南アジア", mideast:"中東", africa:"アフリカ", europe:"ヨーロッパ", namerica:"北アメリカ", samerica:"南アメリカ", oceania:"オセアニア"};
+const WH_TYPE = {"文化":"文化遺産", "自然":"自然遺産", "複合":"複合遺産"};
+const WH_ALL = (window.WH_SITES || []).slice().sort((a,b)=>a.id-b.id);
+const whCache = {};
+// lap 周目のルート（20か所）。奇数周は西回り（日本→アジア→中東→アフリカ→ヨーロッパ→南米→北米→オセアニア）、偶数周は東回り
+function whRoute(lap){
+  if(whCache[lap]) return whCache[lap];
+  const west = lap % 2 === 1, out = [];
+  let plan = WH_PLAN.slice(1); if(!west) plan = plan.reverse();
+  const pick = (reg, k)=>{ const pool = WH_ALL.filter(s=>s.region===reg); if(!pool.length) return [];
+    const off = ((lap-1) * k) % pool.length; return Array.from({length:Math.min(k, pool.length)}, (_, i)=>pool[(off + i) % pool.length]); };
+  out.push(...pick("japan", 1));
+  plan.forEach(([reg, k])=>{
+    // 同じ地域の中は、進む向き（西回りなら西へ）に並べる
+    const ss = pick(reg, k).sort((a,b)=> west ? b.lon - a.lon : a.lon - b.lon);
+    out.push(...ss);
+  });
+  return whCache[lap] = out;
+}
+const whLen = lap => whRoute(lap).length || 1;
+// 正解数 → いま何周目の何番目か
+function whPos(ok){
+  let s = Math.floor((ok || 0) / WH_STEP), lap = 1;
+  while(s >= whLen(lap)){ s -= whLen(lap); lap++; }
+  const r = whRoute(lap);
+  return {lap, i:s, site:r[s], next: s+1 < r.length ? r[s+1] : whRoute(lap+1)[0], route:r, stage: Math.floor((ok||0) / WH_STEP), left: WH_STEP - (ok||0) % WH_STEP};
+}
+const whOk = ()=> avState(myHistory()).ok;
+const whXY = s => [s.lon + 180, 85 - s.lat];
+function whMap(p){
+  if(!window.WORLD_PATH) return "";
+  const r = p.route, seg = [];
+  // ルートの線（日付変更線をまたぐところは左右に分けて描く）
+  const line = (a, b, cls)=>{ const [x1,y1] = whXY(a); let [x2,y2] = whXY(b);
+    // 日付変更線をまたぐときは、つながる側に360ずらして2本描く（地図の外ははみ出して見えない）
+    if(Math.abs(x2 - x1) > 180){ const d = x2 > x1 ? -360 : 360;
+      seg.push('<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + (x2 + d) + '" y2="' + y2 + '"/><line class="' + cls + '" x1="' + (x1 - d) + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'); }
+    else seg.push('<line class="' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'); };
+  const all = r.concat([whRoute(p.lap+1)[0]]);
+  for(let k = 0; k < all.length-1; k++) line(all[k], all[k+1], k < p.i ? "wdone" : "wtodo");
+  const dots = r.map((s,k)=>{ const [x,y] = whXY(s); return '<circle class="' + (k < p.i ? "wv" : k===p.i ? "wnow" : "wn") + '" cx="' + x + '" cy="' + y + '" r="' + (k===p.i ? 3.2 : 1.8) + '"/>'; }).join("");
+  const [cx, cy] = whXY(p.site);
+  return '<svg class="wmap" viewBox="0 0 360 145" role="img" aria-label="世界地図とルート"><path class="wland" d="' + WORLD_PATH + '"/>' + seg.join("") + dots
+    + '<text class="wpin" x="' + cx + '" y="' + (cy - 4) + '" text-anchor="middle">' + (avStage(avLevel(whOkCache).lv)[1]) + '</text></svg>';
+}
+let whOkCache = 0;
+function whSiteHTML(s, arrived){
+  return (arrived ? '<div class="warrive">🎉 ' + escHTML(s.name) + ' に到着！</div>' : '')
+    + '<div class="wsite"><div class="wicon">' + s.icon + '</div><div><div class="wname">' + escHTML(s.name) + '</div>'
+    + '<div class="wmeta">' + s.flag + ' ' + escHTML(s.country) + '｜' + (WH_TYPE[s.type] || s.type) + '｜' + s.year + '年登録</div></div></div>'
+    + '<div class="wcatch">' + escHTML(s.catch) + '</div>'
+    + '<p class="label" style="margin:12px 0 4px">うんちく</p><ul class="wtriv">' + s.trivia.map(t=>'<li>' + escHTML(t) + '</li>').join("") + '</ul>'
+    + '<p class="label" style="margin:12px 0 4px">歴史</p><div class="whist">' + escHTML(s.history) + '</div>'
+    + '<p class="label" style="margin:12px 0 4px">英語でひとこと</p><div class="wen"><span class="en">' + escHTML(s.en.s) + '</span> <button class="say" data-say="' + escHTML(s.en.s) + '" aria-label="発音を聞く">🔈</button><div class="wja">' + escHTML(s.en.ja) + '</div></div>'
+    + '<div class="wsrc">英語名：' + escHTML(s.nameEn) + '<br>出典：<a href="' + s.src + '" target="_blank" rel="noopener">UNESCO 世界遺産センター</a></div>';
+}
+// 今いるエリア。arrived＝着いたばかり（自動で開いたとき）
+function openWorld(arrived, showSite){
+  const ok = whOk(); whOkCache = ok;
+  const p = whPos(ok);
+  if(!p.site){ return; }
+  const s = showSite || p.site;
+  const visited = {};
+  for(let st = 0; st <= p.stage; st++){ const q = whPos(st * WH_STEP); visited[q.site.id] = (visited[q.site.id] || 0) + 1; }
+  const box = $("whPanel").querySelector(".avbody");
+  box.innerHTML = '<div class="wlap">🌍 世界 <b>' + p.lap + '</b> 周目　' + (p.i + 1) + ' / ' + p.route.length + ' か所目</div>'
+    + whMap(p)
+    + '<div class="avnote">次の目的地 ' + p.next.icon + ' <b>' + escHTML(p.next.name) + '</b>（' + p.next.flag + escHTML(p.next.country) + '）まで あと <b>' + p.left + '</b> 問正解</div>'
+    + '<div class="wcard">' + whSiteHTML(s, arrived && s===p.site) + '</div>'
+    + '<p class="label" style="margin:14px 0 6px">スタンプ帳（訪れた世界遺産 ' + Object.keys(visited).length + ' / ' + WH_ALL.length + '）</p><div class="wstamps">'
+    + WH_ALL.filter(x=>visited[x.id]).map(x=>'<button class="wst" data-id="' + x.id + '"><span>' + x.icon + '</span><small>' + escHTML(x.name) + '</small>' + (visited[x.id] > 1 ? '<b>×' + visited[x.id] + '</b>' : '') + '</button>').join("") + '</div>'
+    + '<p class="label" style="margin:14px 0 6px">この周のルート</p><ol class="wroute">' + p.route.map((x,k)=>'<li class="' + (k < p.i ? "done" : k===p.i ? "now" : "") + '">' + x.flag + ' ' + escHTML(x.name) + '</li>').join("") + '</ol>';
+  box.querySelectorAll(".wst").forEach(b=>b.onclick = ()=>{ openWorld(false, WH_ALL.find(x=>x.id===+b.dataset.id)); $("whPanel").querySelector(".wcard").scrollIntoView({behavior:"smooth"}); });
+  box.querySelectorAll(".say").forEach(b=>b.onclick = ()=>speak(b.dataset.say));
+  $("whPanel").classList.remove("hidden");
+  if(!showSite) $("whPanel").scrollTop = 0;
+}
+function renderWorldBtn(){
+  const b = $("whBtn"); if(!b) return;
+  const p = whPos(whOk());
+  if(!p.site){ b.classList.add("hidden"); return; }
+  b.classList.remove("hidden");
+  b.innerHTML = '<span class="avic">' + p.site.flag + '</span><span class="avlv">' + escHTML(p.site.name.length > 7 ? p.site.name.slice(0,7) + "…" : p.site.name) + '</span>';
+  b.setAttribute("aria-label", "今いるエリア " + p.site.name);
+}
+// まだ見ていない到着があれば、自動で開く
+function whCheckArrival(){
+  const p = whPos(whOk()); if(!p.site) return false;
+  let seen = -1; try{ const v = localStorage.getItem("jt-wh-seen"); if(v!==null) seen = +v; }catch(e){}
+  if(p.stage > seen){ try{ localStorage.setItem("jt-wh-seen", p.stage); }catch(e){} openWorld(true); return true; }
+  return false;
+}
+
 // プレイヤー名の表示。タップするとランキングタブの名前欄へ（ゲーム中はタップしても移動しない）
 function renderWho(){
   const n = (lsGet(LS.nick) || "").trim(), w = $("who");
   w.textContent = n ? "👤 " + n : "👤 名前を決める";
   w.classList.toggle("unset", !n);
-  try{ renderAv(); }catch(e){}
+  try{ renderAv(); renderWorldBtn(); }catch(e){}
 }
 function show(id){
   // 学習のあとスタート画面にもどったら、ヒートマップを最新の成績で塗り直す
@@ -3754,7 +3879,11 @@ async function saveRecord(ok, n, avg){
   saveStats(m, at);  // 先に：初回は過去の記録から作るので、今回分を二重に数えない
   const avBefore = avState(myHistory());
   saveHist([{at, mode:m, ok, n, avg:a, items}].concat(myHistory()));
-  try{ $("avGain").innerHTML = avGainHTML(avBefore, avState(myHistory())); renderAv(); }catch(e){}
+  try{ $("avGain").innerHTML = avGainHTML(avBefore, avState(myHistory())); renderAv(); renderWorldBtn(); }catch(e){}
+  // 世界遺産すごろく：次の世界遺産に着いたら、その説明を自動で開く
+  try{ const w0 = whPos(avBefore.ok), w1 = whPos(avState(myHistory()).ok);
+    if(w1.site && w1.stage > w0.stage) $("avGain").insertAdjacentHTML("beforeend", '<div class="avgain"><div class="avup">🌍 ' + w1.site.flag + ' ' + escHTML(w1.site.name) + ' に到着！</div></div>');
+    setTimeout(whCheckArrival, 1200); }catch(e){}
   if(!GAS_URL){ msg.textContent = "この端末に記録しました。"; return; }
   msg.textContent = "成績を記録中…";
   try{
@@ -3798,9 +3927,11 @@ $("nickSave").onclick = async ()=>{
 
 initRecords();
 renderWho();
+// 世界遺産すごろく：まだ見ていない到着があれば開く（初めて開いたときは今いる場所を紹介）
+setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004163335";
+const APP_VER = "20261004163616";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
@@ -3815,6 +3946,9 @@ async function checkUpdate(){
 checkUpdate();
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) checkUpdate(); });
 $("avBtn").onclick = openAv;
+$("whBtn").onclick = ()=>openWorld(false);
+$("whClose").onclick = ()=>$("whPanel").classList.add("hidden");
+$("whPanel").onclick = e=>{ if(e.target.id==="whPanel") $("whPanel").classList.add("hidden"); };
 $("avClose").onclick = ()=>$("avPanel").classList.add("hidden");
 $("avPanel").onclick = e=>{ if(e.target.id==="avPanel") $("avPanel").classList.add("hidden"); };
 $("who").onclick = ()=>{
