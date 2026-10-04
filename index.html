@@ -1314,7 +1314,9 @@ const kindOf = d => d.listen ? "listen" : d.usage ? "usage" : "sent";
 const catKind = c => LISTEN_CATS.includes(c) ? "listen" : USAGE_CATS.includes(c) ? "usage" : "sent";
 const inMode = d => kindOf(d) === tabKind;
 // ひとつ上の階層のカテゴリー
-const CAT_GROUPS = {"Wアカ": [...SK_CATS, TEST1, ...JR_CATS]};
+const CAT_GROUPS = {"英検準二級": [...LESSON_CATS, ...LISTEN_CATS, BOOK], "Wアカ": [...SK_CATS, TEST1, ...JR_CATS]};
+// いまのタブ（ならべかえ／リスニング）に出る中の場面だけ
+const groupCats = g => CAT_GROUPS[g].filter(c=>catKind(c)===tabKind);
 let cat = "すべて";
 let round = [], qi = 0, tiles = [], placed = [], words = [];
 let startT = 0, timerId = null, locked = false, hinted = false;
@@ -1336,7 +1338,7 @@ function renderChips(){
   const sub = document.createElement("div"); sub.className = "chips subchips";
   const openG = Object.keys(CAT_GROUPS).find(k=>cat===k || CAT_GROUPS[k].includes(cat));
   sub.classList.add("hidden");
-  if(openG) [openG].concat(CAT_GROUPS[openG]).forEach(c=>{
+  if(openG) [openG].concat(groupCats(openG)).forEach(c=>{
     const b = document.createElement("button");
     b.className = "chip"; b.textContent = c===openG ? openG + " すべて" : shortCat(c);
     b.setAttribute("aria-pressed", c===cat);
@@ -1370,7 +1372,7 @@ function nextRound(list, keepOrder){
   if(list){ round = keepOrder ? list.slice() : shuffle(list); }
   else if(ORDERED.includes(cat) || CAT_GROUPS[cat]){
     // テストの順番どおりに10問ずつ。最後まで行ったら最初に戻る（Wアカ すべて は中の場面を順に）
-    if(!deck.length) deck = CAT_GROUPS[cat] ? CAT_GROUPS[cat].flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat);
+    if(!deck.length) deck = CAT_GROUPS[cat] ? groupCats(cat).flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat);
     round = deck.splice(0, Math.min(10, deck.length));
   }
   else{
@@ -2458,7 +2460,7 @@ function setTab(t){
   $("tabListen").setAttribute("aria-pressed", t==="sent" && tabKind==="listen");
   $("tabUsage").setAttribute("aria-pressed", t==="sent" && tabKind==="usage");
   if(t==="sent"){
-    if(cat!=="すべて" && catKind(cat)!==tabKind){ cat = tabKind==="sent" ? "すべて" : tabKind==="listen" ? LISTEN_CATS[0] : USAGE_CATS[0]; deck = []; }
+    if(cat!=="すべて" && (CAT_GROUPS[cat] ? !groupCats(cat).length : catKind(cat)!==tabKind)){ cat = tabKind==="sent" ? "すべて" : tabKind==="listen" ? LISTEN_CATS[0] : USAGE_CATS[0]; deck = []; }
     $("sentLead").textContent = tabKind==="listen" ? "英語を聞いて、質問の答えを選びます。1回10問。答えたあと、放送文と訳が見られます。"
       : tabKind==="usage" ? "中学で習う単語を、意味ごとの会話の中で練習します。「空所」は（　）に入る語を、「意味」は太字の語がどの意味かを選びます。" : "日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。";
     renderChips();
@@ -2915,7 +2917,7 @@ function ngMinRow(boxId, show, items, st, cur, onPick){
 const PFILTERS = [["all","すべて"],["new","未学習"],["done","学習済み"],["ng","まちがえたことがある"],["ng7","1週間以内にまちがえた"],["ng30","1か月以内にまちがえた"],["last","最後にまちがえた"]];
 function pickItems(){
   if(pickMode==="sent"){
-    const list = cat==="すべて" ? DATA.filter(inMode) : CAT_GROUPS[cat] ? CAT_GROUPS[cat].flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat);
+    const list = cat==="すべて" ? DATA.filter(inMode) : CAT_GROUPS[cat] ? groupCats(cat).flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat);
     return list.map(q=>({q, key:"sent:"+q.en, t1: q.listen ? (q.listen.q || q.listen.lines[q.listen.lines.length-1][1]) : q.ja, t2: q.listen ? q.choices[q.answer] : q.en, sub: cat==="すべて" || CAT_GROUPS[cat] ? shortCat(q.cat) + (q.role ? "｜" + q.role : "") : (q.role || "")}));
   }
   return curGroup().words.map(q=>({q, key:"vocab:"+q.en, t1:q.en, t2:q.ja, sub:q.pos}));
@@ -3288,7 +3290,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004141734";
+const APP_VER = "20261004141847";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
