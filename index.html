@@ -2648,7 +2648,7 @@ function eSentences(){
 }
 const eWords = txt => (txt.match(/[A-Za-z0-9'’-]+/g) || []).length;
 // カテゴリー：教材（準二級合格レッスン LESSON 28）に出てきたお題と、似たお題
-const ESSAY_CATS = [["all","すべて"],["book","合格レッスン LESSON 28（教材のお題）"],["more","似たお題（練習用）"],["mail","Eメール（教材）"],["mailmore","Eメール（似た問題）"]];
+const ESSAY_CATS = [["all","すべて"],["book","英検準二級 合格レッスン LESSON 28（教材のお題）"],["more","英検準二級 似たお題（練習用）"],["mail","英検準二級 Eメール（教材）"],["mailmore","英検準二級 Eメール（似た問題）"]];
 const ESSAY_BOOK = {parttime:"p.95 やってみよう！", smartphone:"p.98 6"};
 let essayCat = "all";
 function renderEssayList(){
@@ -3286,7 +3286,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004141352";
+const APP_VER = "20261004141626";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
