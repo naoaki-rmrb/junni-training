@@ -435,6 +435,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 </main>
 <script src="data/vocab_ext.js"></script>
 <script src="data/usage.js"></script>
+<script src="data/pron.js"></script>
 <script>
 const JR = "Wアカ Jr 文法・作文総合演習";
 const SK = "中2夏期到達度テスト";
@@ -2745,7 +2746,10 @@ const markHL = t => escHTML(t).replace(/\*([^*]+)\*/g, '<b class="hl">$1</b>');
 function dictCard(q){
   const d = DICT[q.en];
   const box = document.createElement("div"); box.className = "dict";
-  const [pos, senses, ex, exJa, syl, ipa] = d || [q.pos, [q.ja], "", "", "", ""];
+  let [pos, senses, ex, exJa, syl, ipa] = d || [q.pos, [q.ja], "", "", "", ""];
+  // 音節の区切り・発音記号がないときは、CMU 発音辞書から作ったもの（data/pron.js）で補う
+  const pr = (window.PRON || {})[q.en];
+  if(pr){ if(!ipa) ipa = pr[1]; const dots = t => (t.match(/·/g) || []).length; if(!syl || dots(pr[0]) > dots(syl)) syl = pr[0]; }
   box.innerHTML = '<div class="dh"><span class="hw"></span><button class="say" aria-label="発音を聞く">🔈</button></div>'
     + (ipa ? '<div class="ipa"></div>' : '')
     + '<span class="dpos"></span><ol></ol>'
@@ -3457,7 +3461,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004144845";
+const APP_VER = "20261004145234";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
