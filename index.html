@@ -285,6 +285,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   </div>
   <div id="essayPanel" class="hidden">
     <p class="lead">英検の英作文（50〜60語）を、意見 → 理由1 → 理由2 → 結論 の順に組み立てます。アイデアの出し方と、使える表現を身につけよう。</p>
+    <p class="label">カテゴリーをえらぶ</p>
+    <div class="chips" id="essayCats" style="margin-bottom:12px"></div>
     <p class="label">お題をえらぶ（✓＝完成したことがある）</p>
     <div id="essayList" class="elist"></div>
   </div>
@@ -2567,14 +2569,20 @@ function eSentences(){
   return out;
 }
 const eWords = txt => (txt.match(/[A-Za-z0-9'’-]+/g) || []).length;
+// カテゴリー：教材（準二級合格レッスン LESSON 28）に出てきたお題と、似たお題
+const ESSAY_CATS = [["all","すべて"],["book","合格レッスン LESSON 28（教材のお題）"],["more","似たお題（練習用）"]];
+const ESSAY_BOOK = {parttime:"p.95 やってみよう！", smartphone:"p.98 6"};
+let essayCat = "all";
 function renderEssayList(){
+  chipRow("essayCats", ESSAY_CATS, essayCat, v=>{ essayCat = v; renderEssayList(); });
   const box = $("essayList"); box.innerHTML = "";
   let done = {}; try{ done = JSON.parse(lsGet("jt-essay-done") || "{}"); }catch(e){}
   ESSAY.forEach((t,i)=>{
+    if(essayCat==="book" && !ESSAY_BOOK[t.id] || essayCat==="more" && ESSAY_BOOK[t.id]) return;
     const b = document.createElement("button"); b.className = "etopic";
     b.innerHTML = '<span class="en"></span><small></small>';
     b.querySelector(".en").textContent = (done[t.id] ? "✓ " : "") + (i+1) + ". " + t.q;
-    b.querySelector("small").textContent = t.qJa;
+    b.querySelector("small").textContent = t.qJa + (ESSAY_BOOK[t.id] ? "（合格レッスン " + ESSAY_BOOK[t.id] + "）" : "");
     b.onclick = ()=>{ ac(); E = {t, step:0}; show("essayScreen"); eRender(); };
     box.appendChild(b);
   });
@@ -3032,7 +3040,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004122307";
+const APP_VER = "20261004122351";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
