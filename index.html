@@ -123,7 +123,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .whbtn{margin-right:auto;max-width:42%;overflow:hidden;white-space:nowrap}
 .whbtn.hidden{display:none}
 .wmap{display:block;width:100%;height:auto;margin:8px 0;border-radius:10px;background:rgba(80,140,220,.12)}
-.wland{fill:var(--grid);stroke:var(--line);stroke-width:.3}
+.wland{fill:var(--line);fill-opacity:.55;stroke:var(--line);stroke-width:.3}
 .wdone{stroke:var(--ok);stroke-width:1;opacity:.9}
 .wtodo{stroke:var(--ink-soft);stroke-width:.6;stroke-dasharray:2 2;opacity:.7}
 .wv{fill:var(--ok)}.wn{fill:var(--ink-soft)}.wnow{fill:var(--orange);stroke:var(--paper);stroke-width:.8}
@@ -3932,7 +3932,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004163704";
+const APP_VER = "20261004163933";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
