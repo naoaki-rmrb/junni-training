@@ -2138,6 +2138,8 @@ function vGroups(m){
     return [{name:"まちがえたことがある", words:VOCAB.filter(v=>sk(v) && sk(v).ng>0)},
             {name:"2回以上まちがえた", words:VOCAB.filter(v=>sk(v) && sk(v).ng>=2)},
             {name:"3回以上まちがえた", words:VOCAB.filter(v=>sk(v) && sk(v).ng>=3)},
+            {name:"1週間以内にまちがえた", words:VOCAB.filter(v=>ngWithin(sk(v),7))},
+            {name:"1か月以内にまちがえた", words:VOCAB.filter(v=>ngWithin(sk(v),30))},
             {name:"最後にまちがえた", words:VOCAB.filter(v=>sk(v) && sk(v).last!=="正解")},
             {name:"まだやっていない", words:VOCAB.filter(v=>!sk(v))}];
   }
@@ -2841,7 +2843,7 @@ function ngMinRow(boxId, show, items, st, cur, onPick){
   if(!show) return;
   chipRow(boxId, NG_MINS.map(n=>[n, "×" + n + "回以上（" + items.filter(x=>st[x.key] && st[x.key].ng>=n).length + "）"]), cur, onPick);
 }
-const PFILTERS = [["all","すべて"],["new","未学習"],["done","学習済み"],["ng","まちがえたことがある"],["last","最後にまちがえた"]];
+const PFILTERS = [["all","すべて"],["new","未学習"],["done","学習済み"],["ng","まちがえたことがある"],["ng7","1週間以内にまちがえた"],["ng30","1か月以内にまちがえた"],["last","最後にまちがえた"]];
 function pickItems(){
   if(pickMode==="sent"){
     const list = cat==="すべて" ? DATA.filter(inMode) : DATA.filter(d=>d.cat===cat);
@@ -2860,7 +2862,7 @@ function drawPick(){
     + "　まちがえたことがある " + done.filter(x=>st[x.key].ng>0).length;
   const list = all.filter(x=>{
     const s2 = st[x.key];
-    return pickFilter==="all" || (pickFilter==="new" ? !s2 : !!s2 && (pickFilter==="done" || (pickFilter==="ng" ? s2.ng>=pickNgMin : s2.last!=="正解")));
+    return pickFilter==="all" || (pickFilter==="new" ? !s2 : !!s2 && (pickFilter==="done" || (pickFilter==="ng" ? s2.ng>=pickNgMin : pickFilter==="ng7" ? ngWithin(s2,7) : pickFilter==="ng30" ? ngWithin(s2,30) : s2.last!=="正解")));
   });
   const ul = $("plist"); ul.innerHTML = "";
   if(!list.length){ const li = document.createElement("li"); li.textContent = "あてはまる問題はありません。"; li.style.padding = "8px 2px"; ul.appendChild(li); return; }
@@ -3069,6 +3071,16 @@ function qStats(){
     st = statsFrom(myHistory());
     lsSet(QS_KEY, JSON.stringify(st));
   }
+  if(!st["#ngAt"]){
+    // 「最後にまちがえた日時」がない古い成績表には、残っている1問ずつの記録から付ける
+    myHistory().forEach(h=>(h.items||[]).forEach(it=>{
+      if(it.res!=="まちがい") return;
+      const en = h.mode==="vocab" ? (VOCAB.find(v=>v.en===it.qs||v.en===it.cor)||{}).en : it.cor;
+      const o = en && st[h.mode + ":" + en];
+      if(o && (!o.ngAt || o.ngAt < h.at)) o.ngAt = h.at;
+    }));
+    st["#ngAt"] = 1; lsSet(QS_KEY, JSON.stringify(st));
+  }
   return st;
 }
 // 学習の記録（1問ずつの結果）から、問題ごとの成績（○△×の回数・最後の結果）を作る
@@ -3080,9 +3092,11 @@ function statsFrom(hist){
   }));
   return st;
 }
+// 最近 days 日以内にまちがえたか
+const ngWithin = (o, days)=> !!(o && o.ngAt && Date.now() - new Date(o.ngAt).getTime() <= days*86400000);
 function addStat(st, key, res, at){
   const o = st[key] || (st[key] = {ok:0, hint:0, ng:0});
-  if(res==="正解") o.ok++; else if(res==="ヒントで正解") o.hint++; else o.ng++;
+  if(res==="正解") o.ok++; else if(res==="ヒントで正解") o.hint++; else { o.ng++; o.ngAt = at; }  // ngAt＝最後にまちがえた日時
   o.last = res; o.at = at;
 }
 function saveStats(m, at){
@@ -3092,7 +3106,7 @@ function saveStats(m, at){
 }
 
 let lmode = "sent", lfilter = "all", lNgMin = 1;
-const LFILTERS = [["all","すべて"],["ng","まちがえたことがある"],["last","最後にまちがえた"],["new","まだやっていない"]];
+const LFILTERS = [["all","すべて"],["ng","まちがえたことがある"],["ng7","1週間以内にまちがえた"],["ng30","1か月以内にまちがえた"],["last","最後にまちがえた"],["new","まだやっていない"]];
 // きろくタブの表示切り替え（日付ごと／問題一覧）。最初は日付ごと
 let lview = "day";
 function setLogView(v){
@@ -3116,7 +3130,7 @@ function drawLog(){
   $("lsum").textContent = "全" + all.length + "問　やった " + done.length + "問　最後に正解 " + lastOk + "問　まちがえたことがある " + everNg + "問";
   const list = all.filter(q=>{
     const s = st[q.key];
-    return lfilter==="all" || (lfilter==="new" ? !s : s && (lfilter==="ng" ? s.ng>=lNgMin : s.last!=="正解"));
+    return lfilter==="all" || (lfilter==="new" ? !s : s && (lfilter==="ng" ? s.ng>=lNgMin : lfilter==="ng7" ? ngWithin(s,7) : lfilter==="ng30" ? ngWithin(s,30) : s.last!=="正解"));
   });
   const ul = $("qlist"); ul.innerHTML = "";
   if(!list.length){ const li = document.createElement("li"); li.textContent = "あてはまる問題はありません。"; li.style.padding = "8px 2px"; ul.appendChild(li); }
@@ -3205,7 +3219,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004133647";
+const APP_VER = "20261004133830";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
