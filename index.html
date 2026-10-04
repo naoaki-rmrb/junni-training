@@ -78,6 +78,9 @@ h1 .q{color:var(--red)}
 .kline{position:relative;margin-top:6px;padding:12px;border:2px dashed var(--line);border-radius:12px;font-size:18px;line-height:1.9;min-height:2em}
 .kline .stamp{position:absolute;right:-4px;top:-34px;width:64px;height:64px}
 .ksofar .fix{color:var(--ok);font-weight:700}
+.ksent.ja{font-size:20px;font-weight:700}
+.ksent.ja .ck{display:inline-block}
+.kopts.en .kopt,.ktiles.en .ktile,.kline.en,.ksofar.en .sf{font-family:Georgia,"Times New Roman",serif}
 .ktiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .ktile{font-size:16px}
 .kmap{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.8}
@@ -198,14 +201,14 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .misslist .ja{font-size:14px;color:var(--ink-soft)}
 .misslist .en{font-size:22px}
 .stack{display:grid;gap:10px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 20px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 20px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
 .tabs button{font:inherit;font-weight:700;font-size:15px;padding:10px 2px;white-space:nowrap;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .tabs button{border-left:2px solid var(--ink)!important}
-.tabs button:nth-child(4n+1){border-left:0!important}
-.tabs button:nth-child(n+5){border-top:2px solid var(--ink)}
+.tabs button:nth-child(3n+1){border-left:0!important}
+.tabs button:nth-child(n+4){border-top:2px solid var(--ink)}
 .tabs .tabfill{border-left:2px solid var(--ink);border-top:2px solid var(--ink)}
-.subtabs{border-width:1.5px;border-radius:10px}
+.subtabs{border-width:1.5px;border-radius:10px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
 .subtabs button{font-size:14px;padding:8px 6px}
 .subtabs button + button{border-left-width:1.5px}
 .rank{list-style:none;padding:0;margin:0 0 24px}
@@ -305,6 +308,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <button id="tabSent" aria-pressed="true">ならべかえ</button>
     <button id="tabListen" aria-pressed="false">リスニング</button>
     <button id="tabKata" aria-pressed="false">和訳</button>
+    <button id="tabEiyaku" aria-pressed="false">英訳</button>
     <button id="tabVocab" aria-pressed="false">単語テスト</button>
     <button id="tabUsage" aria-pressed="false">使い方</button>
     <button id="tabEssay" aria-pressed="false">英作文</button>
@@ -1217,6 +1221,9 @@ USAGE_ORDER.forEach(p=>["空所","意味"].forEach(k=>{ const c = "使い方 " +
 const KATA = "和訳｜";
 const kataJa = x => x.orders[0].map(k=>x.chunks[k].ja + (x.stops.includes(k) ? "。" : "")).join("") + "。";
 (window.KATA_Q || []).forEach(x=>DATA.push({cat: KATA + x.cat, kata: x, ja: x.en, en: kataJa(x)}));
+// かたまり英訳：問題（ja）は和文、答え（en）は英文。ならべかえと同じ文でも記録が混ざらないよう、見えない印（\u2060）を付ける
+const EIYAKU = "英訳｜";
+(window.KATA_Q || []).forEach(x=>{ if(x.chunks.every(c=>c.edis)) DATA.push({cat: EIYAKU + x.cat, kata: x, kdir: "en", ja: kataJa(x), en: x.en + "\u2060"}); });
 const EMAIL = "メール返信の型";
 
 const $ = id => document.getElementById(id);
@@ -1362,14 +1369,16 @@ const CATS = [...new Set(["すべて", ...LESSON_CATS, ...LISTEN_CATS, ...USAGE_
 // リスニングのタブは、ならべかえと同じ画面で、リスニングの場面だけを出す
 // ならべかえ・リスニング・使い方 のタブは同じ画面で、場面だけを切りかえる（tabKind）
 let tabKind = "sent";
-const kindOf = d => d.listen ? "listen" : d.usage ? "usage" : d.kata ? "kata" : "sent";
-const catKind = c => LISTEN_CATS.includes(c) ? "listen" : USAGE_CATS.includes(c) ? "usage" : c.startsWith(KATA) ? "kata" : "sent";
+const kindOf = d => d.listen ? "listen" : d.usage ? "usage" : d.kata ? (d.kdir==="en" ? "eiyaku" : "kata") : "sent";
+const catKind = c => LISTEN_CATS.includes(c) ? "listen" : USAGE_CATS.includes(c) ? "usage" : c.startsWith(KATA) ? "kata" : c.startsWith(EIYAKU) ? "eiyaku" : "sent";
 const inMode = d => kindOf(d) === tabKind;
 // ひとつ上の階層のカテゴリー
 const CAT_GROUPS = {"英検準二級": [...LESSON_CATS, ...LISTEN_CATS, BOOK], "Wアカ": [...SK_CATS, TEST1, ...JR_CATS]};
 // 和訳の場面も、もとの場面と同じ階層・同じ順番に入れる
-Object.values(CAT_GROUPS).forEach(a=>a.slice().forEach(c=>{ if(CATS.includes(KATA + c)) a.push(KATA + c); }));
-ORDERED.slice().forEach(c=>{ if(CATS.includes(KATA + c)) ORDERED.push(KATA + c); });
+[KATA, EIYAKU].forEach(P=>{
+  Object.values(CAT_GROUPS).forEach(a=>a.filter(c=>!c.startsWith(KATA)).forEach(c=>{ if(CATS.includes(P + c)) a.push(P + c); }));
+  ORDERED.filter(c=>!c.startsWith(KATA)).forEach(c=>{ if(CATS.includes(P + c)) ORDERED.push(P + c); });
+});
 // いまのタブ（ならべかえ／リスニング）に出る中の場面だけ
 const groupCats = g => CAT_GROUPS[g].filter(c=>catKind(c)===tabKind);
 let cat = "すべて";
@@ -1380,7 +1389,7 @@ let results = [], deck = [];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 // 場面ボタンの表示名（長いテスト名を短く）
-const shortCat = c => c.startsWith(KATA) ? shortCat(c.slice(KATA.length)) : c===BOOK ? "英検準二級合格レッスン直前ブック 表現" : c.startsWith("使い方 ") ? c.slice(4) : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "Wアカ中2 夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Wアカ中2 Jr 演習" + c.slice(JR.length) : c===TEST1 ? "Wアカ中2 9月テスト 演習２" : c;
+const shortCat = c => c.startsWith(KATA) || c.startsWith(EIYAKU) ? shortCat(c.slice(KATA.length)) : c===BOOK ? "英検準二級合格レッスン直前ブック 表現" : c.startsWith("使い方 ") ? c.slice(4) : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "Wアカ中2 夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Wアカ中2 Jr 演習" + c.slice(JR.length) : c===TEST1 ? "Wアカ中2 9月テスト 演習２" : c;
 // ヒートマップ：場面ごとに「最後に正解（○）した問題の数 / 全問題数」を数え、赤（0%）→黄→緑（100%）で色をつける
 // 記録・一覧で、答えの文のうち「解答すべき部分」（問題の（　　）に入る語、使い方問題の太字の語）をハイライトする
 function hlAns(qText, ans){
@@ -1592,84 +1601,112 @@ function loadQ(){
 
 function tileById(id){return tiles.find(t=>t.id===id);}
 
-/* かたまり和訳：かたまりごとに4択 → 最後に日本語の順に並べる */
+/* かたまり和訳・かたまり英訳：かたまりごとに4択 → 最後に並べて文を完成させる
+   和訳（dir "ja"）：英文のかたまりを日本語にし、日本語の順に並べる
+   英訳（dir "en"）：和文のかたまりを英語にし、英語の順に並べる */
 let K = null;
+// 英訳の並べかえカード：文頭の大文字はヒントになるので小文字にする（I や人名などはそのまま）
+const kLow = t => /^(I\b|I'|A:|B:)/.test(t) || PROPER.test(t.split(" ")[0]) ? t : t.charAt(0).toLowerCase() + t.slice(1);
 function loadKataQ(q){
   ["answer","pool","stools","schoices"].forEach(id=>$(id).classList.add("hidden"));
   const oldRp = $("choiceReplay"); if(oldRp) oldRp.remove();
   $("trans").classList.add("hidden");
   locked = false; hinted = false; words = [q.en]; placed = [];
-  const x = q.kata;
-  K = {q, x, i:0, ans:[], first:[], placed:[], misses:0,
-    opts: x.chunks.map(c=>shuffle([[c.ja, ""], ...c.dis])),
+  const x = q.kata, en = q.kdir === "en", n = x.chunks.length;
+  K = {q, x, en, i:0, ans:[], first:[], placed:[], misses:0,
+    seq: en ? x.orders[0].slice() : x.chunks.map((c,k)=>k),             // かたまりを出す順（問題文の順）
+    goal: en ? (x.eorders || [x.chunks.map((c,k)=>k)]) : x.orders,       // 並べかえで認める順
+    opts: x.chunks.map(c=>shuffle(en ? [[kLow(c.en), ""], ...(c.edis||[])] : [[c.ja, ""], ...c.dis])),
     tiles: shuffle(x.chunks.map((c,k)=>k))};
+  K.right = k => en ? kLow(x.chunks[k].en) : x.chunks[k].ja;   // かたまり k の正解
+  K.src = k => en ? x.chunks[k].ja : x.chunks[k].en;            // かたまり k の問題
   $("qnum").textContent = qi+1;
-  $("cat").textContent = shortCat(q.cat) + "｜かたまりごとに日本語にしよう";
+  $("cat").textContent = shortCat(q.cat) + (en ? "｜かたまりごとに英語にしよう" : "｜かたまりごとに日本語にしよう");
   $("feedback").innerHTML = "";
-  const rp = document.createElement("button"); rp.className = "btn ghost small"; rp.style.margin = "4px 0 0"; rp.textContent = "🔈 英文を聞く"; rp.id = "choiceReplay";
-  rp.onclick = ()=>speak(x.en);
-  $("kbox").before(rp);
+  if(!en){
+    const rp = document.createElement("button"); rp.className = "btn ghost small"; rp.style.margin = "4px 0 0"; rp.textContent = "🔈 英文を聞く"; rp.id = "choiceReplay";
+    rp.onclick = ()=>speak(x.en);
+    $("kbox").before(rp);
+  }
   $("kbox").classList.remove("hidden");
   kShow();
-  if(soundOn) speak(x.en);
+  if(soundOn && !en) speak(x.en);
   startT = performance.now();
   clearInterval(timerId);
   timerId = setInterval(()=>{$("timer").textContent = ((performance.now()-startT)/1000).toFixed(1);},100);
 }
-// 英文：いまのかたまりを色づけ、終わったものは下線（○緑／×赤）
+// 問題文：いまのかたまりを色づけ、終わったものは下線（○緑／×赤）
 function kSent(){
-  const {x, i, ans} = K, p = /[.?!]$/.test(x.en) ? x.en.slice(-1) : "";
-  $("prompt").innerHTML = '<span class="en ksent">' + x.chunks.map((c,k)=>'<span class="ck ' + (k===i ? "now" : ans[k]!==undefined ? (ans[k]===c.ja ? "done" : "bad") : "") + '">' + escHTML(c.en) + '</span>').join(" ") + p + '</span>';
+  const {x, ans, seq} = K, cur = seq[K.i];
+  const cls = k => k===cur ? "now" : ans[k]!==undefined ? (ans[k]===K.right(k) ? "done" : "bad") : "";
+  if(K.en){
+    $("prompt").innerHTML = '<span class="ksent ja">' + seq.map((k,j)=>'<span class="ck ' + cls(k) + '">' + escHTML(x.chunks[k].ja) + '</span>' + (x.stops.includes(k) && j<seq.length-1 ? "。" : "")).join("") + "。</span>";
+  }else{
+    const p = /[.?!]$/.test(x.en) ? x.en.slice(-1) : "";
+    $("prompt").innerHTML = '<span class="en ksent">' + seq.map(k=>'<span class="ck ' + cls(k) + '">' + escHTML(x.chunks[k].en) + '</span>').join(" ") + p + '</span>';
+  }
 }
-// ここまでに選んだ日本語（英語の順）。つねに表示
+// ここまでに選んだ答え（問題文の順）。つねに表示
 function kSofar(){
-  const {x, i, ans} = K;
-  return '<div class="ksofar"><div class="kstep" style="margin:0 0 4px">ここまでの訳</div>' + x.chunks.map((c,k)=>
-    '<span class="sf' + (k===i ? " now" : "") + '">' + (ans[k]!==undefined ? (ans[k]===c.ja ? escHTML(c.ja) : '<span class="bad">' + escHTML(ans[k]) + '</span> <span class="fix">' + escHTML(c.ja) + '</span>') : '<span class="blank">？</span>') + '</span>').join(" ") + '</div>';
+  const {ans, seq} = K, cur = seq[K.i];
+  return '<div class="ksofar' + (K.en ? " en" : "") + '"><div class="kstep" style="margin:0 0 4px">ここまでの' + (K.en ? "英語" : "訳") + '</div>' + seq.map(k=>{
+    const r = K.right(k);
+    return '<span class="sf' + (k===cur ? " now" : "") + '">' + (ans[k]!==undefined ? (ans[k]===r ? escHTML(r) : '<span class="bad">' + escHTML(ans[k]) + '</span> <span class="fix">' + escHTML(r) + '</span>') : '<span class="blank">？</span>') + '</span>';
+  }).join(" ") + '</div>';
 }
 function kShow(){
   if(!K || round[qi]!==K.q) return;
   kSent();
   const box = $("kbox"), {x} = K, n = x.chunks.length;
   if(K.i >= n) return kOrder();
-  const c = x.chunks[K.i], done = K.ans[K.i] !== undefined;
+  const k = K.seq[K.i], c = x.chunks[k], r = K.right(k), done = K.ans[k] !== undefined;
   box.innerHTML = kSofar() + '<div class="kstep">かたまり ' + (K.i+1) + ' / ' + n + '　<span class="krole">' + escHTML(c.role) + '</span></div>'
-    + '<div class="kchunk en"><span></span><button class="say" aria-label="発音を聞く">🔈</button></div><div class="kopts"></div><div class="knav"></div>';
-  box.querySelector(".kchunk span").textContent = c.en;
-  box.querySelector(".kchunk .say").onclick = ()=>speak(c.en.replace(/^[AB]:\s*/,""));
+    + '<div class="kchunk' + (K.en ? "" : " en") + '"><span></span>' + (K.en ? "" : '<button class="say" aria-label="発音を聞く">🔈</button>') + '</div><div class="kopts' + (K.en ? " en" : "") + '"></div><div class="knav"></div>';
+  box.querySelector(".kchunk span").textContent = K.src(k);
+  if(!K.en) box.querySelector(".kchunk .say").onclick = ()=>speak(c.en.replace(/^[AB]:\s*/,""));
   const opts = box.querySelector(".kopts"), nav = box.querySelector(".knav");
-  K.opts[K.i].forEach(([t, why])=>{
+  K.opts[k].forEach(([t, why])=>{
     const b = document.createElement("button"); b.className = "choice kopt"; b.textContent = t;
     if(done){
-      if(t===c.ja) b.classList.add("ok"); else if(t===K.ans[K.i]) b.classList.add("ng");
+      if(t===r) b.classList.add("ok"); else if(t===K.ans[k]) b.classList.add("ng");
       if(why){ const sm = document.createElement("small"); sm.textContent = "ひっかけ（" + why + "）"; b.appendChild(sm); }
     }
     b.onclick = ()=>{
-      const right = t === c.ja;
-      if(K.first[K.i] === undefined) K.first[K.i] = right;
-      K.ans[K.i] = t;
-      if(right && !done){ play("tap"); b.classList.add("ok"); const at = K.i; setTimeout(()=>{ if(K && K.i===at && round[qi]===K.q){ K.i++; kShow(); } }, 550); return; }  // 正解なら自動で次へ
+      const right = t === r;
+      if(K.first[k] === undefined) K.first[k] = right;
+      K.ans[k] = t;
+      if(right && soundOn && K.en) speak(c.en.replace(/^[AB]:\s*/,""));
+      if(right && !done){ play("tap"); b.classList.add("ok"); const at = K.i; setTimeout(()=>{ if(K && K.i===at && round[qi]===K.q){ K.i++; kShow(); } }, K.en ? 900 : 550); return; }  // 正解なら自動で次へ
       if(!right && !done) play("wrong");
       kShow();
     };
     opts.appendChild(b);
   });
-  if(done){ const e = document.createElement("div"); e.className = "kexp"; e.textContent = (K.ans[K.i]===c.ja ? "○ " : "× ") + c.exp; opts.after(e); }
+  if(done){ const e = document.createElement("div"); e.className = "kexp"; e.textContent = (K.ans[k]===r ? "○ " : "× ") + ((K.en ? c.eexp : c.exp) || ""); opts.after(e); }
   if(K.i > 0){ const bk = document.createElement("button"); bk.className = "btn ghost small"; bk.textContent = "← 前のかたまり"; bk.onclick = ()=>{ K.i--; kShow(); }; nav.appendChild(bk); }
-  if(done){ const nb = document.createElement("button"); nb.className = "btn small"; nb.style.marginLeft = "auto"; nb.textContent = K.i+1 < n ? "次のかたまりへ →" : "和訳を組み立てる →"; nb.onclick = ()=>{ K.i++; kShow(); }; nav.appendChild(nb); }
+  if(done){ const nb = document.createElement("button"); nb.className = "btn small"; nb.style.marginLeft = "auto"; nb.textContent = K.i+1 < n ? "次のかたまりへ →" : (K.en ? "英文を組み立てる →" : "和訳を組み立てる →"); nb.onclick = ()=>{ K.i++; kShow(); }; nav.appendChild(nb); }
 }
-// 最後に：選んだ日本語を日本語らしい順にタップして並べる（認める並びは x.orders）
+// 並べた文（和訳は「。」で区切る。英訳は空白でつなぎ、文頭を大文字にして文末記号を付ける）
+function kText(ks, full){
+  const {x} = K;
+  if(K.en){
+    const s = ks.map(k=>x.chunks[k].en).join(" ");
+    if(!full) return ks.map((k,j)=>j ? kLow(x.chunks[k].en) : x.chunks[k].en).join(" ");
+    return ks.map((k,j)=>j ? kLow(x.chunks[k].en) : x.chunks[k].en).join(" ").replace(/^./, m=>m.toUpperCase()) + (/[.?!]$/.test(x.en) ? x.en.slice(-1) : "");
+  }
+  return ks.map((k,j)=>x.chunks[k].ja + (x.stops.includes(k) && j<ks.length-1 ? "。" : "")).join("") + (full ? "。" : "");
+}
+// 最後に：選んだ答えを正しい順にタップして並べる（認める並びは K.goal）
 function kOrder(){
   const box = $("kbox"), {x} = K, n = x.chunks.length, pl = K.placed;
-  const fits = k => x.orders.some(o=>pl.every((v,j)=>o[j]===v) && o[pl.length]===k);
+  const fits = k => K.goal.some(o=>pl.every((v,j)=>o[j]===v) && o[pl.length]===k);
   const done = pl.length === n;
-  const jtext = ks => ks.map(k=>x.chunks[k].ja + (x.stops.includes(k) && k!==ks[ks.length-1] ? "。" : "")).join("");
-  box.innerHTML = kSofar() + '<div class="kstep">最後に：選んだ日本語を、日本語らしい順番にタップして並べよう</div>'
-    + '<div class="kline"></div><div class="ktiles"></div><div class="kexp hidden"></div><div class="knav"></div>';
+  box.innerHTML = kSofar() + '<div class="kstep">最後に：選んだ' + (K.en ? "英語を、英語の語順" : "日本語を、日本語らしい順番") + 'にタップして並べよう</div>'
+    + '<div class="kline' + (K.en ? " en" : "") + '"></div><div class="ktiles' + (K.en ? " en" : "") + '"></div><div class="kexp hidden"></div><div class="knav"></div>';
   const line = box.querySelector(".kline"), tl = box.querySelector(".ktiles"), msg = box.querySelector(".kexp"), nav = box.querySelector(".knav");
-  line.innerHTML = pl.length ? pl.map((k,j)=>'<span class="kp">' + escHTML(x.chunks[k].ja) + '</span>' + (x.stops.includes(k) && j<pl.length-1 ? "。" : "")).join("") + (done ? "。" : "") : '<span class="blank">ここに日本語の文ができます</span>';
+  line.innerHTML = pl.length ? escHTML(kText(pl, done)) : '<span class="blank">ここに' + (K.en ? "英文" : "日本語の文") + 'ができます</span>';
   if(!done) K.tiles.filter(k=>!pl.includes(k)).forEach(k=>{
-    const b = document.createElement("button"); b.className = "tile ktile"; b.textContent = x.chunks[k].ja;
+    const b = document.createElement("button"); b.className = "tile ktile"; b.textContent = K.right(k);
     b.onclick = ()=>{
       if(locked) return;
       if(fits(k)){ play("tap"); pl.push(k); kOrder(); return; }
@@ -1677,29 +1714,32 @@ function kOrder(){
       b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
       const nexts = x.chunks.map((c,j)=>j).filter(fits).map(j=>"「" + x.chunks[j].role + "」");
       msg.classList.remove("hidden");
-      msg.textContent = "× その順番だと日本語として不自然。次に来るのは " + [...new Set(nexts)].join("か") + " のかたまり。日本語では「どうした」が文の最後に来ることが多い。";
+      msg.textContent = (K.en ? "× その順番だと英語として不自然。次に来るのは " : "× その順番だと日本語として不自然。次に来るのは ") + [...new Set(nexts)].join("か") + " のかたまり。"
+        + (K.en ? "英語はふつう「だれが → どうする → 何を → どこで → いつ」の順。" : "日本語では「どうした」が文の最後に来ることが多い。");
     };
     tl.appendChild(b);
   });
   if(!done && pl.length){ const u = document.createElement("button"); u.className = "btn ghost small"; u.textContent = "1つ戻す"; u.onclick = ()=>{ pl.pop(); kOrder(); }; nav.appendChild(u); }
   if(!pl.length){ const bk = document.createElement("button"); bk.className = "btn ghost small"; bk.textContent = "← 前のかたまり"; bk.onclick = ()=>{ K.i = n-1; kShow(); }; nav.appendChild(bk); }
-  if(done) kDone(jtext(pl) + "。");
+  if(done) kDone(kText(pl, true));
 }
-function kDone(ja){
+function kDone(txt){
   if(locked) return;
   locked = true; clearInterval(timerId);
   const t = (performance.now()-startT)/1000; $("timer").textContent = t.toFixed(1);
   const {x, q} = K, n = x.chunks.length, okN = K.first.filter(Boolean).length;
   const ok = okN === n && K.misses === 0;
-  results.push({q, ok, t, res: ok ? "正解" : "まちがい", ans: ja});
+  results.push({q, ok, t, res: ok ? "正解" : "まちがい", ans: txt});
   $("okCount").textContent = results.filter(r=>r.ok).length;
   play(ok ? "correct" : "hintOk");
   if(ok) $("kbox").querySelector(".kline").insertAdjacentHTML("beforeend", '<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" transform="rotate(-80 50 50)"/></svg>');
   const fb = $("feedback");
+  const others = K.goal.filter(o=>o.join()!==K.placed.join()).map(o=>escHTML(kText(o, true)));
   fb.innerHTML = (ok ? '<span class="right">正解</span>' : '完成（' + (okN<n ? "かたまりで1回目にまちがえたものがある" : "") + (okN<n && K.misses ? "・" : "") + (K.misses ? "並べる順番をまちがえた" : "") + 'ので × で記録）')
-    + '<div class="kmap">かたまり：1回目で正解 ' + okN + ' / ' + n + '　並べかえ：まちがい ' + K.misses + ' 回<br>英語の順：' + x.chunks.map(c=>escHTML(c.role)).join(" → ")
-    + '<br>日本語の順：' + K.placed.map(k=>escHTML(x.chunks[k].role)).join(" → ") + '</div>'
-    + (x.orders.length > 1 ? '<div class="kmap">ほかの言い方：' + x.orders.filter(o=>o.join()!==K.placed.join()).map(o=>escHTML(o.map(k=>x.chunks[k].ja + (x.stops.includes(k) && k!==o[o.length-1] ? "。" : "")).join("") + "。")).join("／") + '</div>' : '');
+    + '<div class="kmap">かたまり：1回目で正解 ' + okN + ' / ' + n + '　並べかえ：まちがい ' + K.misses + ' 回<br>問題の順：' + K.seq.map(k=>escHTML(x.chunks[k].role)).join(" → ")
+    + '<br>' + (K.en ? "英語" : "日本語") + 'の順：' + K.placed.map(k=>escHTML(x.chunks[k].role)).join(" → ") + '</div>'
+    + (K.en ? '<div class="kmap">和文：' + escHTML(q.ja) + '</div>' : '')
+    + (others.length ? '<div class="kmap">ほかの言い方：' + others.join("／") + '</div>' : '');
   const say = document.createElement("button"); say.className = "btn ghost small"; say.style.margin = "10px 8px 0 0"; say.textContent = "🔈 もう一度聞く";
   say.onclick = ()=>speak(x.en);
   const nb = document.createElement("button"); nb.className = "btn small"; nb.style.marginTop = "10px";
@@ -2768,17 +2808,21 @@ function renderVChips(){
   $("vStartBtn").innerHTML = vWords(g).length ? '<span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span>' : '<span class="vt">' + [..."単語なし"].map(c=>"<span>"+c+"</span>").join("") + '</span>';
 }
 function setTab(t){
-  if(t==="listen" || t==="usage" || t==="kata"){ tabKind = t; t = "sent"; }
+  if(t==="listen" || t==="usage" || t==="kata" || t==="eiyaku"){ tabKind = t; t = "sent"; }
   else if(t==="sent") tabKind = "sent";
   $("tabListen").setAttribute("aria-pressed", t==="sent" && tabKind==="listen");
   $("tabUsage").setAttribute("aria-pressed", t==="sent" && tabKind==="usage");
   $("tabKata").setAttribute("aria-pressed", t==="sent" && tabKind==="kata");
+  $("tabEiyaku").setAttribute("aria-pressed", t==="sent" && tabKind==="eiyaku");
   if(t==="sent"){
-    if(cat!=="すべて" && (CAT_GROUPS[cat] ? !groupCats(cat).length : catKind(cat)!==tabKind)){ cat = tabKind==="sent" || tabKind==="kata" ? "すべて" : tabKind==="listen" ? LISTEN_CATS[0] : USAGE_CATS[0]; deck = []; }
+    if(cat!=="すべて" && (CAT_GROUPS[cat] ? !groupCats(cat).length : catKind(cat)!==tabKind)){ cat = tabKind==="sent" || tabKind==="kata" || tabKind==="eiyaku" ? "すべて" : tabKind==="listen" ? LISTEN_CATS[0] : USAGE_CATS[0]; deck = []; }
     $("sentLead").textContent = tabKind==="listen" ? "英語を聞いて、質問の答えを選びます。1回10問。答えたあと、放送文と訳が見られます。"
+      : tabKind==="eiyaku" && !DATA.some(d=>d.kdir==="en") ? "英訳の問題は準備中です。もうすぐ使えるようになります。"
+      : tabKind==="eiyaku" ? "日本語の文をかたまり（意味のまとまり）ごとに区切り、それぞれの英語を4択で選びます。最後に、選んだ英語を英語の語順に並べて英文を完成させます。1回10問。"
       : tabKind==="kata" ? "英文をかたまり（意味のまとまり）ごとに区切り、それぞれの日本語を4択で選びます。最後に、選んだ日本語を日本語らしい順番に並べて和訳を完成させます。1回10問。"
       : tabKind==="usage" ? "中学で習う単語を、意味ごとの会話の中で練習します。「空所」は（　）に入る語を、「意味」は太字の語がどの意味かを選びます。" : "日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。";
     renderChips();
+    $("startBtn").disabled = !DATA.some(inMode);
   }
   if(t==="sent" || t==="vocab") mode = t;
   [["tabSent","sentPanel","sent"],["tabVocab","vocabPanel","vocab"],["tabEssay","essayPanel","essay"],["tabLog","logPanel","log"],["tabRank","rankPanel","rank"]].forEach(([b,pn,k])=>{
@@ -3233,6 +3277,7 @@ $("tabSent").onclick = ()=>setTab("sent");
 $("tabListen").onclick = ()=>setTab("listen");
 $("tabUsage").onclick = ()=>setTab("usage");
 $("tabKata").onclick = ()=>setTab("kata");
+$("tabEiyaku").onclick = ()=>setTab("eiyaku");
 $("tabVocab").onclick = ()=>setTab("vocab");
 $("vStartBtn").onclick = ()=>{ ac(); nextVocab(); };
 $("speakBtn").onclick = ()=> vdir==="e2j" ? speak(round[qi].en) : vdir==="fill" ? speakJa(DICT[round[qi].en][3].replace(/\*/g,"")) : speakJa(round[qi].ja);
@@ -3262,7 +3307,7 @@ function pickItems(){
 function openPick(m){ pickMode = m; pickFilter = "all"; pickNgMin = 1; drawPick(); show("pickScreen"); }
 function drawPick(){
   const st = qStats(), all = pickItems();
-  $("pickTitle").textContent = (pickMode==="sent" ? ({listen:"リスニング｜", usage:"使い方｜", kata:"和訳｜"}[tabKind] || "ならべかえ｜") + (cat==="すべて" ? "すべて" : CAT_GROUPS[cat] ? cat + " すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
+  $("pickTitle").textContent = (pickMode==="sent" ? ({listen:"リスニング｜", usage:"使い方｜", kata:"和訳｜", eiyaku:"英訳｜"}[tabKind] || "ならべかえ｜") + (cat==="すべて" ? "すべて" : CAT_GROUPS[cat] ? cat + " すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
   chipRow("pfilter", PFILTERS, pickFilter, v=>{ pickFilter = v; drawPick(); });
   ngMinRow("pngmin", pickFilter==="ng", all, st, pickNgMin, v=>{ pickNgMin = v; drawPick(); });
   const done = all.filter(x=>st[x.key]);
@@ -3632,7 +3677,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004152032";
+const APP_VER = "20261004152651";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
