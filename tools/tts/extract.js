@@ -4,6 +4,7 @@ await p.goto('file://'+process.cwd()+'/index.html');await p.waitForTimeout(500);
 const out=await p.evaluate(()=>{
   const T=new Set(); const add=t=>{ if(t==null) return; const n=normEn(t); if(/[A-Za-z0-9]/.test(n)) T.add(n); };
   DATA.forEach(d=>{
+    if(d.listen){ d.choices.forEach(c=>add(c)); return; }  // リスニングは audio/listen の音声を使う
     add(d.en);
     if(d.choices){ const [be,af]=d.ja.split("（　　）"); if(be.trim()) add(be.trim()); if(af && af.trim().replace(/[.?!]/g,"")) add(af.trim());
       d.choices.forEach((c,i)=>{add(String(i+1)); add(c);}); }
