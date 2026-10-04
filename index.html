@@ -187,6 +187,9 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .srcsec[open] .srctitle{margin-bottom:2px}
 .srcsub{font-size:13px;color:var(--ink-soft);margin:2px 0 8px}
 .srcbtns{display:flex;flex-wrap:wrap;gap:8px}
+.recbtn{display:block;width:100%;text-align:left;margin:0 0 12px;padding:14px 16px}
+.recbtn b{display:block;font-size:16px}
+.recbtn small{display:block;font-size:12px;font-weight:400;opacity:.85;margin-top:4px}
 /* game */
 .bar{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--ink-soft);margin-bottom:18px}
 .bar b{color:var(--ink);font-size:18px}
@@ -394,7 +397,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <button id="tabLog" aria-pressed="false">きろく</button>
     <button id="tabRank" aria-pressed="false">ランキング</button>
     <button id="tabSrc" aria-pressed="false">テキスト・試験</button>
-    <span class="tabfill" aria-hidden="true"></span><span class="tabfill" aria-hidden="true"></span>
+    <button id="tabRec" aria-pressed="false">おすすめ</button>
+    <span class="tabfill" aria-hidden="true"></span>
   </div>
   <div id="sentPanel">
     <p class="lead" id="sentLead">日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。</p>
@@ -406,6 +410,10 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
       </div>
       <button class="btn startv" id="startBtn"><span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span></button>
     </div>
+  </div>
+  <div id="recPanel" class="hidden">
+    <p class="lead">おすすめの10問：最近まちがえた問題から6問、まだやっていない問題から4問を、ランダムに出します。</p>
+    <div id="recList"></div>
   </div>
   <div id="srcPanel" class="hidden">
     <p class="lead">使っているテキストや受けた試験ごとに、問題をまとめて学習できます。ボタンを押すとすぐに始まります。</p>
@@ -3221,6 +3229,35 @@ function renderSrc(){
     ...JR_CATS.filter(c=>n(EIYAKU + c)).map(c=>["英訳 " + shortCat(c), ()=>srcSent("eiyaku", EIYAKU + c), ks(EIYAKU + c)])
   ]);
 }
+
+/* おすすめ：最近まちがえた問題から6問（まちがえた日が新しい順に上位から、ランダムに）＋まだやっていない問題から4問 */
+function recPick(items, prefix){
+  let st = {}; try{ st = qStats(); }catch(e){}
+  const t = allTags();
+  const usable = items.filter(d=>!(t[prefix + d.en] || []).includes("ok"));
+  const miss = usable.filter(d=>{ const o = st[prefix + d.en]; return o && o.ng > 0 && o.last !== "正解"; })
+    .sort((a,b)=>((st[prefix + b.en].ngAt || st[prefix + b.en].at || "") > (st[prefix + a.en].ngAt || st[prefix + a.en].at || "") ? 1 : -1));
+  const recent = shuffle(miss.slice(0, 30)), fresh = shuffle(usable.filter(d=>!st[prefix + d.en]));
+  // ふつうは まちがえた6問＋未学習4問。どちらかが足りないときは、もう一方から補う
+  const a = recent.slice(0, 6), b = fresh.slice(0, 10 - a.length);
+  const more = miss.filter(d=>!a.includes(d)).slice(0, 10 - a.length - b.length);
+  const out = a.concat(b, more);
+  return {list: shuffle(out), miss: a.length + more.length, fresh: b.length, missAll: miss.length, freshAll: fresh.length};
+}
+const recSentItems = ()=> DATA;
+const recVocabItems = ()=>{ const ex = new Set((window.EXAM_WORDS || {}).all || []); return VOCAB.filter(v=>!v.ext || v.exam || ex.has(v.en) || ["3","p2"].includes(v.lv)); };
+function renderRec(){
+  const box = $("recList"); box.innerHTML = "";
+  [["問題（ならべかえ・リスニング・和訳・英訳・4択など）", "sent:", recSentItems, list=>{ mode = "sent"; nextRound(list); }],
+   ["単語（3級・準2級レベルと本番試験の語句）", "vocab:", recVocabItems, list=>{ nextVocab(list); }]].forEach(([name, prefix, items, go])=>{
+    const r = recPick(items(), prefix);
+    const b = document.createElement("button"); b.className = "btn recbtn";
+    b.innerHTML = '<b>おすすめ10問：' + name + '</b><small>最近まちがえた ' + r.miss + '問（候補 ' + r.missAll + '）＋ まだやっていない ' + r.fresh + '問</small>';
+    b.disabled = !r.list.length;
+    b.onclick = ()=>{ ac(); srcSel = "__rec__"; const x = recPick(items(), prefix); go(x.list); };
+    box.appendChild(b);
+  });
+}
 function setTab(t){
   if(t==="listen" || t==="usage" || t==="kata" || t==="eiyaku"){ tabKind = t; t = "sent"; }
   else if(t==="sent") tabKind = "sent";
@@ -3239,12 +3276,13 @@ function setTab(t){
     $("startBtn").disabled = !DATA.some(inMode);
   }
   if(t==="sent" || t==="vocab") mode = t;
-  [["tabSent","sentPanel","sent"],["tabVocab","vocabPanel","vocab"],["tabEssay","essayPanel","essay"],["tabLog","logPanel","log"],["tabRank","rankPanel","rank"],["tabSrc","srcPanel","src"]].forEach(([b,pn,k])=>{
+  [["tabSent","sentPanel","sent"],["tabVocab","vocabPanel","vocab"],["tabEssay","essayPanel","essay"],["tabLog","logPanel","log"],["tabRank","rankPanel","rank"],["tabSrc","srcPanel","src"],["tabRec","recPanel","rec"]].forEach(([b,pn,k])=>{
     $(b).setAttribute("aria-pressed", t===k && !(k==="sent" && tabKind!=="sent"));
     $(pn).classList.toggle("hidden", t!==k);
   });
   if(t==="rank") renderRanking();
   if(t==="src") renderSrc();
+  if(t==="rec") renderRec();
   if(t==="essay") renderEssayList();
   if(t==="log") drawLog();
 }
@@ -3696,12 +3734,14 @@ $("tabUsage").onclick = ()=>setTab("usage");
 $("tabKata").onclick = ()=>setTab("kata");
 $("tabEiyaku").onclick = ()=>setTab("eiyaku");
 $("tabSrc").onclick = ()=>setTab("src");
+$("tabRec").onclick = ()=>setTab("rec");
 $("tabVocab").onclick = ()=>setTab("vocab");
 $("vStartBtn").onclick = ()=>{ ac(); srcSel = null; nextVocab(); };
 $("speakBtn").onclick = ()=> vdir==="e2j" ? speak(round[qi].en) : vdir==="fill" ? speakJa(DICT[round[qi].en][3].replace(/\*/g,"")) : speakJa(round[qi].ja);
 const _home = $("homeBtn").onclick;
 // 選びなおし：「テキスト・試験」から始めたときはそのタブ（選んでいたボタンを選択した状態）に、ほかは同じタブ・同じ場面の画面にもどる
 $("homeBtn").onclick = ()=>{
+  if(srcSel==="__rec__"){ show("startScreen"); setTab("rec"); return; }
   if(srcSel){ show("startScreen"); setTab("src"); return; }
   renderChips(); renderVChips(); setTab(mode==="vocab" ? "vocab" : tabKind); show("startScreen");
 };
@@ -4108,7 +4148,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261005012530";
+const APP_VER = "20261005013502";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
