@@ -1388,6 +1388,8 @@ function fillTagBar(el, key){
     el.appendChild(b);
   });
 }
+// 💯 もう大丈夫 を付けた問題は、ふつうの「10問スタート」では出さない（全部付いているときはそのまま出す）。問題一覧から選んだときは出る
+function skipOk(list, prefix){ const t = allTags(); const r = list.filter(d=>!(t[prefix + d.en] || []).includes("ok")); return r.length ? r : list; }
 const curKey = ()=>{ const q = round[qi]; return q ? (mode==="vocab" ? "vocab:" : "sent:") + q.en : ""; };
 // 問題を出したら上に、答えたら下にもタグの欄を出す
 function topTags(){ const k = curKey(); fillTagBar($(mode==="vocab" ? "vtags" : "gtags"), k); }
@@ -1463,12 +1465,12 @@ function nextRound(list, keepOrder){
   if(list){ round = keepOrder ? list.slice() : shuffle(list); }
   else if(ORDERED.includes(cat) || CAT_GROUPS[cat]){
     // テストの順番どおりに10問ずつ。最後まで行ったら最初に戻る（Wアカ すべて は中の場面を順に）
-    if(!deck.length) deck = CAT_GROUPS[cat] ? groupCats(cat).flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat);
+    if(!deck.length) deck = skipOk(CAT_GROUPS[cat] ? groupCats(cat).flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat), "sent:");
     round = deck.splice(0, Math.min(10, deck.length));
   }
   else{
     // draw from a deck so questions don't repeat until the category runs out
-    if(deck.length < 10){ deck = deck.concat(shuffle(DATA.filter(d=>(cat==="すべて" && inMode(d))||d.cat===cat))); }
+    if(deck.length < 10){ deck = deck.concat(shuffle(skipOk(DATA.filter(d=>(cat==="すべて" && inMode(d))||d.cat===cat), "sent:"))); }
     round = deck.splice(0, Math.min(10, deck.length));
   }
   qi = 0; results = [];
@@ -2610,7 +2612,7 @@ function nextVocab(list, keepOrder){
   mode = "vocab";
   if(list){ round = keepOrder ? list.slice() : shuffle(list); }
   else{
-    if(vdeck.length < 10){ vdeck = vdeck.concat(shuffle(vWords(curGroup()).filter(v=>!vdeck.includes(v)))); }
+    if(vdeck.length < 10){ vdeck = vdeck.concat(shuffle(skipOk(vWords(curGroup()), "vocab:").filter(v=>!vdeck.includes(v)))); }
     round = vdeck.splice(0, Math.min(10, vdeck.length));
   }
   qi = 0; results = [];
@@ -3444,7 +3446,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004144647";
+const APP_VER = "20261004144803";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
