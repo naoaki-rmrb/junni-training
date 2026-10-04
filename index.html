@@ -50,6 +50,11 @@ h1 .q{color:var(--red)}
 .chip small{font-size:11px;opacity:.7;margin-left:3px}
 .chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 .qalab{font-family:"Zen Maru Gothic",sans-serif;font-size:12px;font-weight:700;color:var(--ink-soft);margin-right:4px}
+.tagbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px}
+.tagbar .taglab{font-size:12px;color:var(--ink-soft);margin-right:2px}
+.tagbtn{font:inherit;font-size:13px;padding:3px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;opacity:.55}
+.tagbtn[aria-pressed="true"]{opacity:1;border-color:var(--ink);background:rgba(255,200,60,.25);font-weight:700}
+.tagbottom{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
 mark.ansmk{background:rgba(255,120,100,.35);color:inherit;border-radius:4px;padding:0 2px}
 .chip.heat{background:var(--heat);border-color:var(--heatb)}
 .chip.heat[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 -5px 0 var(--heatb)}
@@ -382,6 +387,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <button class="btn ghost small quit" aria-label="やめて問題選択にもどる">やめる</button>
     <button class="btn ghost small" id="soundBtn" style="padding:6px 10px" aria-label="音のオンオフ">🔊</button>
   </div>
+  <div class="tagbar" id="gtags"></div>
   <div class="prompt" id="prompt"></div>
   <div class="cat" id="cat"></div>
   <div class="trans hidden" id="trans"></div>
@@ -405,6 +411,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <button class="btn ghost small quit" aria-label="やめて問題選択にもどる">やめる</button>
     <button class="btn ghost small" id="soundBtn2" style="padding:6px 10px" aria-label="音のオンオフ">🔊</button>
   </div>
+  <div class="tagbar" id="vtags"></div>
   <div class="cat" id="vpos"></div>
   <div class="vword"><span id="vq"></span><button class="speak" id="speakBtn" aria-label="発音を聞く">🔈</button></div>
   <div class="choices" id="choices"></div>
@@ -1357,6 +1364,38 @@ function hlAns(qText, ans){
 // 問題の文：（　　）と太字の語をハイライトし、先頭に「問題：」
 const hlQ = qText => '<span class="qalab">問題：</span>' + escHTML(String(qText||"").replace(/\u200b/g,"")).replace(/（　　）/g,'<mark class="ansmk">（　　）</mark>').replace(/\*([^*]+)\*/g,'<mark class="ansmk">$1</mark>');
 const hlA = (qText, ans) => '<span class="qalab">答え：</span>' + hlAns(qText, ans);
+// ===== タグ付け：どの問題にも、解答前（上）・解答後（下）のどちらからでもタグを付けられる。この端末に保存 =====
+const TAGS = [["star","⭐","気になる"],["again","🔁","もう一度やる"],["ask","❓","質問したい"],["test","📌","テスト前に見る"],["ok","💯","もう大丈夫"]];
+const TAG_KEY = "jt-tags";
+function allTags(){ try{ return JSON.parse(lsGet(TAG_KEY) || "{}"); }catch(e){ return {}; } }
+const tagsOf = key => allTags()[key] || [];
+function toggleTag(key, id){
+  const a = allTags(), t = new Set(a[key] || []);
+  t.has(id) ? t.delete(id) : t.add(id);
+  if(t.size) a[key] = [...t]; else delete a[key];
+  lsSet(TAG_KEY, JSON.stringify(a));
+  document.querySelectorAll(".tagbar").forEach(el=>{ if(el.dataset.key===key) fillTagBar(el, key); });
+}
+function fillTagBar(el, key){
+  el.dataset.key = key; el.innerHTML = "";
+  const on = tagsOf(key);
+  const lab = document.createElement("span"); lab.className = "taglab"; lab.textContent = "タグ"; el.appendChild(lab);
+  TAGS.forEach(([id, ic, nm])=>{
+    const b = document.createElement("button"); b.className = "tagbtn"; b.type = "button";
+    b.setAttribute("aria-pressed", on.includes(id)); b.title = nm;
+    b.textContent = ic + (on.includes(id) ? " " + nm : "");
+    b.onclick = e=>{ e.stopPropagation(); toggleTag(key, id); };
+    el.appendChild(b);
+  });
+}
+const curKey = ()=>{ const q = round[qi]; return q ? (mode==="vocab" ? "vocab:" : "sent:") + q.en : ""; };
+// 問題を出したら上に、答えたら下にもタグの欄を出す
+function topTags(){ const k = curKey(); fillTagBar($(mode==="vocab" ? "vtags" : "gtags"), k); }
+function bottomTags(){
+  const fb = $(mode==="vocab" ? "vfeedback" : "feedback");
+  if(!fb || fb.querySelector(".tagbar")) return;
+  const el = document.createElement("div"); el.className = "tagbar tagbottom"; fillTagBar(el, curKey()); fb.appendChild(el);
+}
 function heatOf(keys, st){
   let done = 0, tried = 0;
   keys.forEach(k=>{ const o = st[k]; if(o){ tried++; if(o.last==="正解") done++; } });
@@ -2997,6 +3036,12 @@ function mailAllSentences(){
 }
 $("tabEssay").onclick = ()=>setTab("essay");
 $("essayBack").onclick = ()=>{ stopVoice(); show("startScreen"); setTab("essay"); };
+// 出題・解答の関数のあとにタグの欄を出す（関数を包む）
+loadQ = (f=>function(){ const r = f.apply(this, arguments); try{ topTags(); }catch(e){} return r; })(loadQ);
+loadV = (f=>function(){ const r = f.apply(this, arguments); try{ topTags(); }catch(e){} return r; })(loadV);
+check = (f=>function(){ const r = f.apply(this, arguments); if(locked) try{ bottomTags(); }catch(e){} return r; })(check);
+pickChoice = (f=>function(){ const r = f.apply(this, arguments); try{ bottomTags(); }catch(e){} return r; })(pickChoice);
+pickV = (f=>function(){ const r = f.apply(this, arguments); try{ bottomTags(); }catch(e){} return r; })(pickV);
 $("tabSent").onclick = ()=>setTab("sent");
 $("tabListen").onclick = ()=>setTab("listen");
 $("tabUsage").onclick = ()=>setTab("usage");
@@ -3017,7 +3062,8 @@ function ngMinRow(boxId, show, items, st, cur, onPick){
   if(!show) return;
   chipRow(boxId, NG_MINS.map(n=>[n, "×" + n + "回以上（" + items.filter(x=>st[x.key] && st[x.key].ng>=n).length + "）"]), cur, onPick);
 }
-const PFILTERS = [["all","すべて"],["new","未学習"],["done","学習済み"],["ng","まちがえたことがある"],["ng7","1週間以内にまちがえた"],["ng30","1か月以内にまちがえた"],["last","最後にまちがえた"]];
+const PFILTERS = [["all","すべて"],["new","未学習"],["done","学習済み"],["ok","正解済み"],["ng","まちがえたことがある"],["ng7","1週間以内にまちがえた"],["ng30","1か月以内にまちがえた"],["last","最後にまちがえた"]];
+TAGS.forEach(([id,ic,nm])=>PFILTERS.push(["tag:"+id, ic+" "+nm]));
 function pickItems(){
   if(pickMode==="sent"){
     const list = cat==="すべて" ? DATA.filter(inMode) : CAT_GROUPS[cat] ? groupCats(cat).flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat);
@@ -3036,6 +3082,8 @@ function drawPick(){
     + "　まちがえたことがある " + done.filter(x=>st[x.key].ng>0).length;
   const list = all.filter(x=>{
     const s2 = st[x.key];
+    if(pickFilter.startsWith("tag:")) return tagsOf(x.key).includes(pickFilter.slice(4));
+    if(pickFilter==="ok") return !!s2 && s2.last==="正解";
     return pickFilter==="all" || (pickFilter==="new" ? !s2 : !!s2 && (pickFilter==="done" || (pickFilter==="ng" ? s2.ng>=pickNgMin : pickFilter==="ng7" ? ngWithin(s2,7) : pickFilter==="ng30" ? ngWithin(s2,30) : s2.last!=="正解")));
   });
   const ul = $("plist"); ul.innerHTML = "";
@@ -3280,7 +3328,8 @@ function saveStats(m, at){
 }
 
 let lmode = "sent", lfilter = "all", lNgMin = 1;
-const LFILTERS = [["all","すべて"],["ng","まちがえたことがある"],["ng7","1週間以内にまちがえた"],["ng30","1か月以内にまちがえた"],["last","最後にまちがえた"],["new","まだやっていない"]];
+const LFILTERS = [["all","すべて"],["ok","正解済み"],["ng","まちがえたことがある"],["ng7","1週間以内にまちがえた"],["ng30","1か月以内にまちがえた"],["last","最後にまちがえた"],["new","まだやっていない"]];
+TAGS.forEach(([id,ic,nm])=>LFILTERS.push(["tag:"+id, ic+" "+nm]));
 // きろくタブの表示切り替え（日付ごと／問題一覧）。最初は日付ごと
 let lview = "day";
 function setLogView(v){
@@ -3304,6 +3353,8 @@ function drawLog(){
   $("lsum").textContent = "全" + all.length + "問　やった " + done.length + "問　最後に正解 " + lastOk + "問　まちがえたことがある " + everNg + "問";
   const list = all.filter(q=>{
     const s = st[q.key];
+    if(lfilter.startsWith("tag:")) return tagsOf(q.key).includes(lfilter.slice(4));
+    if(lfilter==="ok") return !!s && s.last==="正解";
     return lfilter==="all" || (lfilter==="new" ? !s : s && (lfilter==="ng" ? s.ng>=lNgMin : lfilter==="ng7" ? ngWithin(s,7) : lfilter==="ng30" ? ngWithin(s,30) : s.last!=="正解"));
   });
   const ul = $("qlist"); ul.innerHTML = "";
@@ -3393,7 +3444,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004144216";
+const APP_VER = "20261004144647";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
