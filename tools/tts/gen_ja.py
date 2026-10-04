@@ -1,4 +1,4 @@
-# 日本語の音声ファイル（audio/ja/）を作る。声は jf_gongitsune、読みとアクセントは misaki（pyopenjtalk）
+# 日本語の音声ファイル（audio/ja_alpha/）を作る。声は jf_alpha、読みとアクセントは misaki（pyopenjtalk）
 # 使い方：for w in 0 1 2 3; do KOKORO_DIR=... python3 tools/tts/gen_ja.py $w 4 & done; wait
 import json, os, sys, subprocess, numpy as np, onnxruntime as ort
 from kokoro_onnx import Kokoro
@@ -12,7 +12,7 @@ g = ja.JAG2P(version="pyopenjtalk", unk="")
 # 辞書で読みが決まらない語の読み
 READ = {"種": "たね"}
 items = json.load(open(os.path.join(here, "texts_ja.json"), encoding="utf-8"))
-out = os.path.join(here, "..", "..", "audio", "ja")
+out = os.path.join(here, "..", "..", "audio", "ja_alpha")
 for i, it in enumerate(items):
     if i % n != wid: continue
     d = f"{out}/{it['k'][:2]}"; f = f"{d}/{it['k']}.mp3"
@@ -20,7 +20,7 @@ for i, it in enumerate(items):
     os.makedirs(d, exist_ok=True)
     try:
         s, _ = g(READ.get(it["t"], it["t"])); ps = s[:len(s)//2].strip()
-        a, sr = k.create(ps, voice="jf_gongitsune", speed=1.0, lang="ja", is_phonemes=True)
+        a, sr = k.create(ps, voice="jf_alpha", speed=1.0, lang="ja", is_phonemes=True)
     except Exception as e:
         print("ERR", it, e, flush=True); continue
     pcm = (np.clip(a, -1, 1) * 32767).astype("<i2").tobytes()

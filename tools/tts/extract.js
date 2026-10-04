@@ -15,6 +15,7 @@ const out=await p.evaluate(()=>{
     }
   });
   VOCAB.forEach(v=>{ add(v.en); const d=DICT[v.en]; if(d && d[2]) add(d[2].replace(/\*/g,"")); });
+  essayAllSentences().forEach(add);  // 英作文
   add("Hello. This is my voice for the English test."); add("Jenny didn't like Tim's attitude because he was very rude to the waiter.");
   return [...T].map(t=>({k:cyrb53(t), t}));
 });

@@ -86,6 +86,30 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .lscript{margin-top:8px;padding:10px 12px;border:1.5px dashed var(--ink-soft);border-radius:10px;background:rgba(255,255,255,.6)}
 .lscript .en{font-size:17px;line-height:1.55}
 .lscript .lja{font-size:14px;color:var(--ink-soft);margin-top:8px;line-height:1.6}
+.elist{display:grid;gap:8px}
+.etopic{font:inherit;text-align:left;padding:12px 14px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);cursor:pointer}
+.etopic .en{display:block;font-size:17px;line-height:1.35}
+.etopic small{display:block;color:var(--ink-soft);font-size:13px;margin-top:3px}
+.eq{margin:8px 0 12px;padding:12px 14px;border:2px solid var(--ink);border-radius:12px}
+.eq .en{font-size:19px;font-weight:700;line-height:1.4}
+.eqja{font-size:14px;color:var(--ink-soft);margin-top:4px}
+.estep{font-size:15px;line-height:1.6}
+.estep h3{font-size:17px;margin:4px 0 6px}
+.eopts{display:grid;gap:8px;margin:8px 0}
+.eopt{font:inherit;text-align:left;padding:11px 13px;border:1.5px solid var(--ink-soft);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;line-height:1.45}
+.eopt[aria-pressed="true"]{border:2.5px solid var(--ink);background:rgba(30,40,70,.06)}
+.eopt .en{font-size:17px}
+.eopt small{display:block;color:var(--ink-soft);font-size:13px}
+.eview{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--ink-soft);margin-right:6px;color:var(--ink-soft)}
+.ehint{font-size:13px;color:var(--ink-soft);margin:6px 0}
+.ememo{width:100%;min-height:70px;font:inherit;font-size:15px;padding:8px;border:1.5px solid var(--ink-soft);border-radius:10px;background:var(--paper);color:var(--ink)}
+.edraft{margin-top:16px;padding:10px 12px;border:1.5px dashed var(--ink-soft);border-radius:10px;font-size:15px;line-height:1.6}
+.edraft:empty{display:none}
+.edraft .en{font-size:16px}
+.etag{font-size:11px;font-weight:700;padding:0 6px;border-radius:6px;margin-right:4px;color:var(--paper);background:var(--ink-soft);vertical-align:2px}
+.ewc{font-weight:700}
+.ewc.ok{color:var(--ok)} .ewc.ng{color:var(--red)}
+.etip{font-size:14px;padding:8px 10px;border-radius:10px;background:rgba(220,60,60,.07);margin:8px 0;line-height:1.55}
 .trans{font-size:15px;color:#4a5568;margin:2px 0 6px;line-height:1.5}
 .prompt{font-size:26px;font-weight:700;line-height:1.45;margin:6px 0 4px;min-height:2.9em}
 .cat{font-size:13px;color:var(--ink-soft);margin-bottom:18px}
@@ -135,10 +159,12 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .misslist .ja{font-size:14px;color:var(--ink-soft)}
 .misslist .en{font-size:22px}
 .stack{display:grid;gap:10px}
-.tabs{display:flex;gap:0;margin:0 0 20px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
-.tabs button{flex:1;font:inherit;font-weight:700;font-size:13px;padding:11px 2px;letter-spacing:-.02em;white-space:nowrap;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 20px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.tabs button{font:inherit;font-weight:700;font-size:15px;padding:10px 2px;white-space:nowrap;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.tabs button + button{border-left:2px solid var(--ink)}
+.tabs button{border-left:2px solid var(--ink)!important}
+.tabs button:nth-child(3n+1){border-left:0!important}
+.tabs button:nth-child(n+4){border-top:2px solid var(--ink)}
 .subtabs{border-width:1.5px;border-radius:10px}
 .subtabs button{font-size:14px;padding:8px 6px}
 .subtabs button + button{border-left-width:1.5px}
@@ -231,6 +257,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <button id="tabSent" aria-pressed="true">ならべかえ</button>
     <button id="tabListen" aria-pressed="false">リスニング</button>
     <button id="tabVocab" aria-pressed="false">単語テスト</button>
+    <button id="tabEssay" aria-pressed="false">英作文</button>
     <button id="tabLog" aria-pressed="false">きろく</button>
     <button id="tabRank" aria-pressed="false">ランキング</button>
   </div>
@@ -255,6 +282,11 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <ul class="rank" id="rankList"></ul>
     <button class="btn ghost small" id="wipeBtn" style="margin-top:6px;border-color:var(--red);color:var(--red)">この端末の記録を消す</button>
     <p class="label" style="margin-top:6px">この端末の名前・学習の記録・問題ごとの○×を消して、最初からにします。スプレッドシート（ランキング）の記録は消えません。</p>
+  </div>
+  <div id="essayPanel" class="hidden">
+    <p class="lead">英検の英作文（50〜60語）を、意見 → 理由1 → 理由2 → 結論 の順に組み立てます。アイデアの出し方と、使える表現を身につけよう。</p>
+    <p class="label">お題をえらぶ（✓＝完成したことがある）</p>
+    <div id="essayList" class="elist"></div>
   </div>
   <div id="logPanel" class="hidden">
     <div class="tabs subtabs" role="group" aria-label="きろくの表示">
@@ -296,9 +328,19 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <p class="label">英語の声</p><div class="nickrow"><select id="voiceEn"></select><button class="btn small" id="voiceEnTest">試す</button></div>
     <p class="label">日本語の声</p><div class="nickrow"><select id="voiceJa"></select><button class="btn small" id="voiceJaTest">試す</button></div>
     <p class="label" id="voiceDiag" style="font-size:12px"></p>
-    <p class="label">英語は「AI の声（heart）」、日本語は「AI の声（gongitsune）」がおすすめです（前もって作った音声なので、どの端末でも同じ声）。ほかは、この端末に入っている声です。</p>
+    <p class="label">英語は「AI の声（heart）」、日本語は「AI の声（alpha）」がおすすめです（前もって作った音声なので、どの端末でも同じ声）。ほかは、この端末に入っている声です。</p>
     <p class="label">iPhone では、「設定」でダウンロードした声（拡張・プレミアム）がブラウザから使えないことがあります。同じ名前が①②③と並んでいても、中身は同じ声のことがあります。</p>
   </details>
+</section>
+
+<section id="essayScreen" class="hidden">
+  <div class="bar" style="align-items:center">
+    <button class="btn ghost small" id="essayBack">← お題にもどる</button>
+    <span id="essayStepName" style="font-size:13px;text-align:right"></span>
+  </div>
+  <div class="eq"><div class="en" id="essayQ"></div><div class="eqja" id="essayQja"></div></div>
+  <div id="essayBody"></div>
+  <div id="essayDraft" class="edraft"></div>
 </section>
 
 <section id="pickScreen" class="hidden">
@@ -1272,7 +1314,7 @@ function renderWho(){
   w.classList.toggle("unset", !n);
 }
 function show(id){
-  ["startScreen","pickScreen","gameScreen","vocabScreen","endScreen"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
+  ["startScreen","pickScreen","gameScreen","vocabScreen","endScreen","essayScreen"].forEach(s=>$(s).classList.toggle("hidden", s!==id));
   window.scrollTo(0,0);
 }
 
@@ -2213,7 +2255,7 @@ function renderVoicePick(){
     vs.forEach(v=>{ const o = document.createElement("option"); o.value = voiceKey(v, vs); const k = voiceLabel(v)+v.lang; seen[k] = (seen[k]||0)+1;
       o.textContent = voiceLabel(v) + (cnt[k]>1 ? " " + "①②③④⑤⑥⑦⑧⑨⑩"[seen[k]-1] : "") + "（" + v.lang + "）"; if(cur && o.value===curKey) o.selected = true; sel.appendChild(o); });
     if(id==="voiceEn"){ const o = document.createElement("option"); o.value = "ai"; o.textContent = "AI の声（heart）おすすめ"; if(useAiEn) o.selected = true; sel.insertBefore(o, sel.firstChild); }
-    else if(id==="voiceJa"){ const o = document.createElement("option"); o.value = "ai"; o.textContent = "AI の声（gongitsune）おすすめ"; if(useAiJa) o.selected = true; sel.insertBefore(o, sel.firstChild); }
+    else if(id==="voiceJa"){ const o = document.createElement("option"); o.value = "ai"; o.textContent = "AI の声（alpha）おすすめ"; if(useAiJa) o.selected = true; sel.insertBefore(o, sel.firstChild); }
     else if(!vs.length){ const o = document.createElement("option"); o.textContent = "この端末に声がありません"; sel.appendChild(o); }
   };
   fill("voiceEn", /^en[-_]/i, /Ava|Zoe|Samantha|Allison|Evan|Nathan|Joelle|Google US|Aria|Jenny|Guy/i, enKey);
@@ -2240,13 +2282,13 @@ function voiceLabel(v){
 // iPhone では声の一覧があとから届くことがあるので、少し待って何回か読み直す
 if("speechSynthesis" in window) [300, 1000, 2500, 5000].forEach(ms=>setTimeout(()=>{ pickVoice(); pickJaVoice(); }, ms));
 function jaText(text){ return String(text).replace(/[〜～]/g,"なになに").replace(/（[^）]*）/g,"").replace(/[()]/g,"").replace(/\s+/g," ").trim(); }
-// 日本語も AI 音声（Kokoro・gongitsune）の音声ファイル（audio/ja/）があればそれを流す。ないときは端末の声
+// 日本語も AI 音声（Kokoro・alpha）の音声ファイル（audio/ja_alpha/）があればそれを流す。ないときは端末の声
 let JA_FILES = null;
-try{ fetch("audio/ja/list.json").then(r=>r.ok ? r.json() : null).then(a=>{ if(a) JA_FILES = new Set(a); }).catch(()=>{}); }catch(e){}
+try{ fetch("audio/ja_alpha/list.json").then(r=>r.ok ? r.json() : null).then(a=>{ if(a) JA_FILES = new Set(a); }).catch(()=>{}); }catch(e){}
 function jaFileURL(t){
   if(!JA_FILES || !useAiJa) return null;
   const k = cyrb53(t);
-  return JA_FILES.has(k) ? "audio/ja/" + k.slice(0,2) + "/" + k + ".mp3" : null;
+  return JA_FILES.has(k) ? "audio/ja_alpha/" + k.slice(0,2) + "/" + k + ".mp3" : null;
 }
 function ttsJa(t, onend){
   if(!("speechSynthesis" in window)){ if(onend) onend(); return; }
@@ -2348,11 +2390,12 @@ function setTab(t){
     renderChips();
   }
   if(t==="sent" || t==="vocab") mode = t;
-  [["tabSent","sentPanel","sent"],["tabVocab","vocabPanel","vocab"],["tabLog","logPanel","log"],["tabRank","rankPanel","rank"]].forEach(([b,pn,k])=>{
+  [["tabSent","sentPanel","sent"],["tabVocab","vocabPanel","vocab"],["tabEssay","essayPanel","essay"],["tabLog","logPanel","log"],["tabRank","rankPanel","rank"]].forEach(([b,pn,k])=>{
     $(b).setAttribute("aria-pressed", t===k && !(k==="sent" && listenMode));
     $(pn).classList.toggle("hidden", t!==k);
   });
   if(t==="rank") renderRanking();
+  if(t==="essay") renderEssayList();
   if(t==="log") drawLog();
 }
 
@@ -2482,6 +2525,149 @@ function dictCard(q){
   return box;
 }
 
+/* ===================== 英作文（意見 → 理由1 → 理由2 → 結論 を選んで組み立てる） ===================== */
+// 合格レッスン LESSON 28（p.94〜95, 98）のお題2つと、似たお題20。理由・裏付けの文は直前BOOK「理由・根拠となる例文集」の表現を多く使う
+const ESSAY = [{"id": "parttime", "q": "Do you think it is good for students to work part-time?", "qJa": "学生がアルバイトをするのはよいことだと思いますか。", "type": "yn", "st": [["yes", "賛成（よい）", "it is good for students to work part-time"], ["no", "反対（よくない）", "it is good for students to work part-time"]], "ideas": {"yes": [["お金", "お金の大切さがわかる", "Students can learn how important money is.", "They will understand how hard their parents work.", "親がどれだけ一生けんめい働いているかわかる。"], ["社会経験", "将来に役立つ経験になる", "Working part-time is a good experience for the future.", "They can learn how to talk with adults.", "大人と話す方法を学べる。"], ["時間", "時間の使い方を学べる", "They can learn how to manage their time.", "They have to plan both work and study.", "仕事と勉強の両方の計画を立てなければならない。"], ["友達", "職場で友達ができる", "They can make friends at work.", "They can meet people of different ages.", "いろいろな年齢の人に会える。"]], "no": [["勉強", "勉強の方が大切", "Studying is more important than working for students.", "If they work, they will have less time to study.", "働くと、勉強する時間が減ってしまう。"], ["部活", "部活動に時間を使うべき", "Students should spend time on club activities.", "They can learn teamwork by playing sports.", "スポーツをしてチームワークを学べる。"], ["健康", "疲れてしまう", "Working after school can make students tired.", "They may not get enough sleep.", "十分に眠れないかもしれない。"], ["安全", "危ない仕事もある", "Some jobs can be dangerous for young people.", "Students may have trouble with customers.", "客とトラブルになるかもしれない。"]]}, "tip": "×「I don't think that students to work part-time.」→ that のあとは文（主語＋動詞）。○「I don't think that students should work part-time.」または「I don't think that it is good for students to work part-time.」"}, {"id": "smartphone", "q": "What is the best age to start using a smartphone?", "qJa": "スマートフォンを使い始めるのに最適な年齢は何歳ですか。", "type": "what", "st": [["12", "12歳（中学生になる年）", "12 is the best age to start using a smartphone"], ["15", "15歳（高校生になる年）", "15 is the best age to start using a smartphone"], ["18", "18歳（大人になる年）", "18 is the best age to start using a smartphone"]], "ideas": {"12": [["連絡", "親と連絡がとれる", "Junior high school students often go out without their parents.", "With a smartphone, they can contact their family easily.", "スマホがあれば、家族と簡単に連絡がとれる。"], ["勉強", "勉強に役立つ", "Smartphones are useful for studying.", "Students can look up words and watch learning videos.", "単語を調べたり、学習動画を見たりできる。"], ["安全", "緊急のときに助けを呼べる", "A smartphone can help children in an emergency.", "They can call for help or check maps.", "助けを呼んだり、地図を見たりできる。"], ["友達", "友達との連絡に使う", "Many students use smartphones to talk with friends.", "Without one, they may feel left out.", "持っていないと、仲間外れに感じるかもしれない。"]], "15": [["判断力", "ネットの危険がわかる年齢", "Fifteen-year-olds can understand the dangers of the Internet.", "They can use smartphones more safely.", "より安全にスマホを使える。"], ["勉強", "中学生は勉強に集中すべき", "Younger children may spend too much time on games.", "They should study hard in junior high school.", "中学校では一生けんめい勉強すべきだ。"], ["睡眠", "睡眠が大切", "Sleep is very important for young children.", "If they use smartphones at night, they will sleep less.", "夜にスマホを使うと、睡眠が減ってしまう。"], ["高校", "高校は遠くに通う", "Many students start high school at fifteen.", "They often travel far and need to contact their family.", "遠くまで通うことが多く、家族と連絡をとる必要がある。"]], "18": [["お金", "自分でお金を払える", "Smartphones and their monthly fees are expensive.", "At eighteen, people can pay for them by themselves.", "18歳なら、自分でお金を払える。"], ["責任", "ネットでの行動に責任をもてる", "Adults can take responsibility for their actions online.", "They are less likely to have trouble on social media.", "SNSでトラブルになりにくい。"], ["勉強", "スマホがない方が勉強に集中できる", "Students can focus on their studies without smartphones.", "Their grades may become better.", "成績が上がるかもしれない。"], ["健康", "画面は若い目に悪い", "Using a screen for a long time is bad for young eyes.", "It is better to wait until they grow up.", "大人になるまで待つ方がよい。"]]}, "tip": "×「15 age」→ ○「15」「the age of 15」「15 years old」。I think (that) 15 is the best age … の形で年齢をはっきり書く。"}, {"id": "pets", "q": "Do you think it is good for children to have pets?", "qJa": "子どもがペットを飼うのはよいことだと思いますか。", "type": "yn", "st": [["yes", "賛成", "it is good for children to have pets"], ["no", "反対", "it is good for children to have pets"]], "ideas": {"yes": [["責任", "責任感が身につく", "Having pets can teach children responsibility.", "They have to feed and take care of their pets every day.", "毎日ペットにえさをやり、世話をしなければならない。"], ["心", "気持ちが明るくなる", "Pets can make children happy.", "Playing with a dog or a cat helps them relax.", "犬やねこと遊ぶとリラックスできる。"], ["命", "命の大切さがわかる", "Children can learn that life is important.", "They can learn how to be kind to animals.", "動物にやさしくする方法を学べる。"], ["運動", "散歩で運動になる", "Walking a dog is good exercise.", "Children can spend more time outside.", "子どもが外で過ごす時間が増える。"]], "no": [["お金", "お金がかかる", "Owning a pet can cost a lot of money.", "Food and visits to the vet are expensive.", "えさ代や動物病院の費用が高い。"], ["時間", "世話をする時間がない", "Children are often too busy to take care of pets.", "They have school, homework, and club activities.", "学校、宿題、部活動がある。"], ["住まい", "ペット禁止の住まいが多い", "Many apartments do not allow pets.", "Some pets also make noise and bother neighbors.", "うるさくして近所に迷惑をかけるペットもいる。"], ["健康", "アレルギーの人もいる", "Some people have allergies to animals.", "Pets can make their family members sick.", "ペットのせいで家族が体調をくずすことがある。"]]}, "tip": ""}, {"id": "uniform", "q": "Do you think students should wear school uniforms?", "qJa": "生徒は制服を着るべきだと思いますか。", "type": "yn", "st": [["yes", "賛成", "students should wear school uniforms"], ["no", "反対", "students should wear school uniforms"]], "ideas": {"yes": [["お金", "服をたくさん買わなくてすむ", "If students wear uniforms, they won't have to buy many clothes.", "This can save money for their families.", "家族のお金の節約になる。"], ["時間", "毎朝服を選ばなくてよい", "Students do not have to choose clothes every morning.", "They can get ready for school quickly.", "すばやく学校の準備ができる。"], ["一体感", "学校に誇りをもてる", "Uniforms make students feel like a team.", "They feel proud of their school.", "自分の学校に誇りをもてる。"], ["平等", "服で比べ合わない", "With uniforms, everyone looks the same.", "Students will not compare their clothes.", "生徒が服を比べ合わなくなる。"]], "no": [["自由", "好きな服を着たい", "Many students want to wear what they like to school.", "Choosing clothes is a way to show their personality.", "服を選ぶことは個性を表す方法だ。"], ["快適", "暑い日は着心地が悪い", "Uniforms are not comfortable in hot weather.", "Students can study better in comfortable clothes.", "楽な服の方がよく勉強できる。"], ["お金", "制服は高い", "School uniforms are expensive.", "Families have to buy new ones when children grow.", "子どもが成長すると新しいのを買わなければならない。"], ["洗濯", "毎日洗うのが大変", "Uniforms are hard to wash every day.", "Casual clothes are easier to keep clean.", "ふだん着の方が清潔に保ちやすい。"]]}, "tip": ""}, {"id": "abroad", "q": "Do you think it is good for students to study abroad?", "qJa": "学生が留学するのはよいことだと思いますか。", "type": "yn", "st": [["yes", "賛成", "it is good for students to study abroad"], ["no", "反対", "it is good for students to study abroad"]], "ideas": {"yes": [["英語", "英語がすぐ上達する", "Students can improve their English quickly.", "They have to use English every day.", "毎日英語を使わなければならない。"], ["文化", "ちがう文化を学べる", "They can learn about different cultures.", "This will help them understand people from other countries.", "外国の人を理解するのに役立つ。"], ["自立", "自立できる", "Living abroad helps students become independent.", "They have to do many things by themselves.", "多くのことを自分でしなければならない。"], ["友達", "世界中に友達ができる", "They can make friends from around the world.", "These friends may help them in the future.", "その友達が将来助けてくれるかもしれない。"]], "no": [["お金", "お金がかかる", "Studying abroad costs a lot of money.", "Not every family can pay for it.", "すべての家族が払えるわけではない。"], ["気持ち", "さびしくなる", "Some students may feel lonely or homesick.", "It can be hard to live without their families.", "家族と離れて暮らすのはつらいことがある。"], ["安全", "外国は危ないこともある", "Living in a foreign country can be dangerous.", "Students may get into trouble without help.", "助けがなくてトラブルにあうかもしれない。"], ["日本で", "日本でも英語は学べる", "Students can learn English in Japan, too.", "There are many online lessons and English schools.", "オンラインレッスンや英語学校がたくさんある。"]]}, "tip": ""}, {"id": "city", "q": "Do you think it is better to live in the city or in the countryside?", "qJa": "都会と田舎では、住むのにどちらがよいと思いますか。", "type": "ab", "st": [["city", "都会", "it is better to live in the city than in the countryside"], ["country", "田舎", "it is better to live in the countryside than in the city"]], "ideas": {"city": [["買い物", "買い物に便利", "Living in the city is convenient for shopping.", "There are many stores near your home.", "家の近くにたくさん店がある。"], ["交通", "交通の便がよい", "Public transportation is better in the city.", "You do not need a car to go to places.", "出かけるのに車がいらない。"], ["仕事", "仕事が多い", "There are more jobs in the city.", "People can choose the work they like.", "好きな仕事を選べる。"], ["文化", "美術館や劇場が多い", "The city has many museums and theaters.", "You can enjoy different events on weekends.", "週末にいろいろなイベントを楽しめる。"]], "country": [["自然", "自然が豊か", "Nature is abundant in the countryside.", "People can enjoy fresh air and beautiful views.", "新鮮な空気と美しい景色を楽しめる。"], ["お金", "家賃が安い", "Rent is cheaper in the countryside.", "You can live in a bigger house.", "もっと大きな家に住める。"], ["静か", "静かで落ち着く", "The countryside is quiet and peaceful.", "People can relax and sleep well.", "リラックスしてよく眠れる。"], ["混雑", "混雑していない", "Some places in the city can be too crowded.", "In the countryside, you do not have to wait in long lines.", "田舎では長い列に並ばなくてよい。"]]}, "tip": ""}, {"id": "eathome", "q": "Do you think it is better to eat at home than to eat out?", "qJa": "外食するより家で食べる方がよいと思いますか。", "type": "yn", "st": [["yes", "賛成（家で食べる方がよい）", "it is better to eat at home than to eat out"], ["no", "反対（外食の方がよい）", "it is better to eat at home than to eat out"]], "ideas": {"yes": [["健康", "バランスのよい食事", "You can eat well-balanced meals at home.", "You can choose healthy food for your family.", "家族のために健康的な食べ物を選べる。"], ["お金", "安くすむ", "Cooking at home is usually cheaper.", "You can save money for other things.", "ほかのことのためにお金を節約できる。"], ["家族", "家族と話せる", "Families can talk with each other during dinner.", "It is a good time to share the day's events.", "その日の出来事を話すよい時間だ。"], ["好み", "好きなものを食べられる", "At home, you can eat whatever you like.", "You can also make the food taste the way you want.", "好きな味つけにもできる。"]], "no": [["忙しさ", "忙しい人に便利", "Eating out is more convenient for busy people.", "They do not have to cook or wash the dishes.", "料理や皿洗いをしなくてよい。"], ["楽しさ", "いろいろな料理を楽しめる", "People can enjoy many kinds of food at restaurants.", "They can try dishes they cannot make at home.", "家で作れない料理を食べてみられる。"], ["時間", "料理は時間がかかる", "Cooking takes a lot of time.", "People can use that time to relax.", "その時間をくつろぐのに使える。"], ["味", "プロの料理はおいしい", "Restaurant food is made by professional cooks.", "It often tastes better than home cooking.", "家の料理よりおいしいことが多い。"]]}, "tip": ""}, {"id": "studyalone", "q": "Do you think it is better for students to study alone or with friends?", "qJa": "生徒は1人で勉強するのと友達と勉強するのでは、どちらがよいと思いますか。", "type": "ab", "st": [["alone", "1人で", "it is better for students to study alone"], ["friends", "友達と", "it is better for students to study with friends"]], "ideas": {"alone": [["集中", "集中できる", "Students can concentrate better when they study alone.", "Friends may start talking about other things.", "友達はほかの話を始めるかもしれない。"], ["ペース", "自分のペースで進める", "They can study at their own pace.", "They can spend more time on difficult subjects.", "難しい教科にもっと時間を使える。"], ["時間", "好きなときに勉強できる", "They can study whenever they like.", "They do not have to match their friends' plans.", "友達の予定に合わせなくてよい。"], ["静か", "静かで覚えやすい", "Studying alone is quiet.", "It is easier to remember what they learn.", "学んだことを覚えやすい。"]], "friends": [["質問", "わからないことを聞ける", "Students can ask friends about things they don't understand.", "Teaching each other also helps them remember.", "教え合うことも記憶の助けになる。"], ["やる気", "楽しくてあきらめない", "Studying with friends is more fun.", "Students will not give up easily.", "簡単にはあきらめなくなる。"], ["視野", "視野が広がる", "By exchanging ideas, students can broaden their horizons.", "They can learn new ways of thinking.", "新しい考え方を学べる。"], ["習慣", "よい習慣を続けられる", "Friends can help each other keep good study habits.", "They can check each other's homework.", "おたがいの宿題を確認できる。"]]}, "tip": ""}, {"id": "cram", "q": "Do you think students should go to cram schools?", "qJa": "生徒は塾に通うべきだと思いますか。", "type": "yn", "st": [["yes", "賛成", "students should go to cram schools"], ["no", "反対", "students should go to cram schools"]], "ideas": {"yes": [["成績", "成績が上がる", "Cram schools can help students get better grades.", "Teachers explain difficult points clearly.", "先生が難しいところをわかりやすく説明してくれる。"], ["受験", "受験の準備ができる", "Students can prepare for entrance exams.", "Cram schools have a lot of information about exams.", "塾は試験の情報をたくさん持っている。"], ["習慣", "勉強の習慣がつく", "Students can develop good study habits.", "They study at the same time every week.", "毎週同じ時間に勉強する。"], ["友達", "ほかの学校の友達ができる", "Students can meet friends from other schools.", "They can encourage each other to study harder.", "もっと勉強するよう励まし合える。"]], "no": [["学校", "学校で十分学べる", "Students can learn enough at school.", "They should review their lessons at home.", "家で授業の復習をすべきだ。"], ["お金", "お金がかかる", "It costs a lot to go to cram schools.", "This can be a heavy burden for families.", "家族にとって大きな負担になりうる。"], ["休み", "休む時間がなくなる", "Students become too busy to rest.", "They need time for sports and hobbies.", "スポーツや趣味の時間が必要だ。"], ["効率", "もっと効率的な方法がある", "There are more efficient ways to study.", "For example, students can use online lessons.", "たとえば、オンラインレッスンを使える。"]]}, "tip": ""}, {"id": "homework", "q": "Do you think homework is necessary for students?", "qJa": "生徒にとって宿題は必要だと思いますか。", "type": "yn", "st": [["yes", "賛成（必要）", "homework is necessary for students"], ["no", "反対（必要ない）", "homework is necessary for students"]], "ideas": {"yes": [["習慣", "勉強の習慣がつく", "Homework helps children develop good study habits.", "They learn to study a little every day.", "毎日少しずつ勉強することを身につける。"], ["復習", "授業の復習になる", "It is important to review what you have learned in class.", "Homework helps students remember lessons.", "宿題は授業を覚えるのに役立つ。"], ["理解", "先生が理解度を確かめられる", "Teachers can check how much students understand.", "They can help students who have problems.", "困っている生徒を助けられる。"], ["責任", "期限を守る力がつく", "Students learn to finish work by the deadline.", "This skill is important in the future.", "この力は将来大切だ。"]], "no": [["部活", "部活で忙しい", "Students are too busy with their club activities.", "They do not have enough time for homework.", "宿題をする十分な時間がない。"], ["効率", "もっと効率的な勉強法がある", "There are more efficient ways to study than doing homework.", "Students can choose what they need to study.", "必要な勉強を自分で選べる。"], ["休み", "休む時間が必要", "Students need time to rest after school.", "Too much homework can cause stress.", "宿題が多すぎるとストレスになる。"], ["家族", "家族との時間がへる", "Homework takes away time with family.", "Talking with family is also important.", "家族と話すことも大切だ。"]]}, "tip": ""}, {"id": "games", "q": "Do you think it is good for children to play video games?", "qJa": "子どもがテレビゲームをするのはよいことだと思いますか。", "type": "yn", "st": [["yes", "賛成", "it is good for children to play video games"], ["no", "反対", "it is good for children to play video games"]], "ideas": {"yes": [["教育", "勉強になるゲームもある", "Some video games are educational.", "Children can learn math or English while playing.", "遊びながら算数や英語を学べる。"], ["友達", "友達と遊べる", "Children can play games with their friends.", "It helps them make friends.", "友達を作るのに役立つ。"], ["ストレス", "ストレス解消になる", "Playing games can reduce stress.", "Children can relax after studying.", "勉強のあとにリラックスできる。"], ["将来", "コンピュータに慣れる", "Children can learn how to use computers.", "This skill will be useful in the future.", "この力は将来役に立つ。"]], "no": [["目", "目に悪い", "Playing games for a long time is bad for your eyes.", "Children may need glasses at a young age.", "小さいうちからめがねが必要になるかもしれない。"], ["勉強", "勉強しなくなる", "Children may stop studying because games are fun.", "Their grades may go down.", "成績が下がるかもしれない。"], ["運動", "運動不足になる", "Children who play games spend less time outside.", "They do not get enough exercise.", "十分に運動しない。"], ["お金", "お金を使いすぎる", "Some games make children spend a lot of money.", "They may buy items in the game without thinking.", "考えずにゲームの中のアイテムを買うかもしれない。"]]}, "tip": ""}, {"id": "sports", "q": "Do you think it is important for children to play sports?", "qJa": "子どもがスポーツをすることは大切だと思いますか。", "type": "yn", "st": [["yes", "賛成（大切）", "it is important for children to play sports"], ["no", "反対（大切ではない）", "it is important for children to play sports"]], "ideas": {"yes": [["健康", "健康によい", "Playing sports is good for children's health.", "They can grow strong bodies.", "じょうぶな体を作れる。"], ["チーム", "チームワークを学べる", "Children can learn teamwork by playing sports.", "They have to work together to win.", "勝つために協力しなければならない。"], ["友達", "友達がたくさんできる", "They can make many friends.", "Playing sports together makes friendships stronger.", "いっしょにスポーツをすると友情が深まる。"], ["ストレス", "すっきりする", "Sports help children reduce stress.", "They feel refreshed after moving their bodies.", "体を動かしたあとすっきりする。"]], "no": [["勉強", "勉強の方が大切な子もいる", "Studying is more important for some children.", "They need time to prepare for tests.", "テストの準備の時間が必要だ。"], ["けが", "けがをするかもしれない", "Children may get hurt while playing sports.", "Some injuries can be serious.", "大けがになることもある。"], ["好み", "スポーツが好きでない子もいる", "Not all children like sports.", "They can enjoy music or art instead.", "代わりに音楽や美術を楽しめる。"], ["お金", "お金がかかる", "Some sports cost a lot of money.", "Families have to buy uniforms and equipment.", "ユニフォームや道具を買わなければならない。"]]}, "tip": ""}, {"id": "computers", "q": "Do you think students should use computers at school?", "qJa": "生徒は学校でコンピュータを使うべきだと思いますか。", "type": "yn", "st": [["yes", "賛成", "students should use computers at school"], ["no", "反対", "students should use computers at school"]], "ideas": {"yes": [["将来", "将来の仕事に役立つ", "Computer skills will be useful for work in the future.", "Students should learn them early.", "早いうちに学ぶべきだ。"], ["調べる", "すぐに調べられる", "Students can look up information quickly.", "They can learn more than what is in textbooks.", "教科書にあること以上を学べる。"], ["楽しさ", "授業がおもしろくなる", "Lessons with computers are more interesting.", "Students can watch videos to learn.", "動画を見て学べる。"], ["環境", "紙の節約になる", "Using computers can save paper.", "This is good for the environment.", "環境によい。"]], "no": [["目", "目が悪くなる", "Staring at a screen for too long will hurt your eyes.", "Students already use screens a lot at home.", "生徒は家ですでに画面をたくさん使っている。"], ["書く", "手で書く練習が必要", "Students need to practice writing by hand.", "Handwriting helps them remember new words.", "手で書くと新しい単語を覚えやすい。"], ["情報", "ネットの情報は正しいとは限らない", "The information on the Internet is not always correct.", "Students may learn wrong things.", "まちがったことを覚えるかもしれない。"], ["お金", "コンピュータは高い", "Computers are expensive.", "Some schools cannot buy enough computers for everyone.", "全員分を買えない学校もある。"]]}, "tip": ""}, {"id": "online", "q": "Do you think online shopping is better than shopping at stores?", "qJa": "店で買い物をするよりオンラインショッピングの方がよいと思いますか。", "type": "yn", "st": [["yes", "賛成（オンラインの方がよい）", "online shopping is better than shopping at stores"], ["no", "反対（店の方がよい）", "online shopping is better than shopping at stores"]], "ideas": {"yes": [["便利", "家から注文できる", "Online shopping is convenient because you can order from home.", "You do not have to go out on rainy days.", "雨の日に出かけなくてよい。"], ["時間", "いつでも買える", "You can buy things whenever you like.", "Online shopping is possible 24 hours a day.", "オンラインショッピングは24時間できる。"], ["値段", "値段を比べやすい", "It is easy to compare prices online.", "You can find cheaper items quickly.", "安いものをすぐに見つけられる。"], ["種類", "品数が多い", "There are many kinds of items online.", "You can buy things that local stores do not have.", "近くの店にないものも買える。"]], "no": [["試着", "試着できない", "You cannot try on clothes or shoes online.", "They may not fit you when they arrive.", "届いたときにサイズが合わないかもしれない。"], ["実物", "実物を見られない", "You cannot see the real items before you buy them.", "The color may be different from the picture.", "色が写真とちがうかもしれない。"], ["待つ", "届くまで待つ", "You have to wait for the items to arrive.", "In a store, you can get them right away.", "店ならすぐに手に入る。"], ["楽しさ", "店での買い物は楽しい", "Shopping at stores is fun.", "You can enjoy shopping with friends or family.", "友達や家族と買い物を楽しめる。"]]}, "tip": ""}, {"id": "transport", "q": "Do you think people should use public transportation more?", "qJa": "人々はもっと公共交通機関を使うべきだと思いますか。", "type": "yn", "st": [["yes", "賛成", "people should use public transportation more"], ["no", "反対", "people should use public transportation more"]], "ideas": {"yes": [["環境", "環境によい", "Using buses and trains is good for the environment.", "Cars cause a lot of air pollution.", "車は多くの大気汚染を引き起こす。"], ["渋滞", "渋滞がへる", "There will be fewer traffic jams.", "People can get to places on time.", "時間通りに目的地に着ける。"], ["お金", "車より安い", "Public transportation is cheaper than driving a car.", "People do not have to pay for gas or parking.", "ガソリン代や駐車代を払わなくてよい。"], ["安全", "事故が少ない", "Trains are safer than cars.", "There are fewer traffic accidents.", "交通事故が少ない。"]], "no": [["田舎", "田舎では不便", "There are fewer public transportation systems in the countryside.", "People there need cars to live.", "そこの人々は暮らすのに車が必要だ。"], ["混雑", "朝は混みすぎる", "Trains can be too crowded in the morning.", "Many people feel tired before work.", "多くの人が仕事の前に疲れてしまう。"], ["荷物", "重い荷物が大変", "It is hard to carry heavy bags on trains.", "Cars are more convenient for shopping.", "買い物には車の方が便利だ。"], ["時間", "時間通りに来ないことも", "Buses do not always come on time.", "People may have to wait a long time.", "長い時間待たなければならないかもしれない。"]]}, "tip": ""}, {"id": "volunteer", "q": "Do you think it is good for students to do volunteer work?", "qJa": "学生がボランティア活動をするのはよいことだと思いますか。", "type": "yn", "st": [["yes", "賛成", "it is good for students to do volunteer work"], ["no", "反対", "it is good for students to do volunteer work"]], "ideas": {"yes": [["経験", "学校でできない経験", "Students can have experiences they cannot get at school.", "They can learn how to work with others.", "ほかの人と協力する方法を学べる。"], ["地域", "地域の役に立つ", "Volunteer work helps the local community.", "For example, students can clean parks.", "たとえば、公園を掃除できる。"], ["自信", "感謝されて自信がつく", "Students feel happy when people thank them.", "They become more confident.", "もっと自信がつく。"], ["将来", "将来の仕事を考えられる", "Students can think about their future jobs.", "They may find work they want to do.", "やりたい仕事が見つかるかもしれない。"]], "no": [["勉強", "勉強の時間が必要", "Students need time to study.", "Volunteer work can take a lot of time.", "ボランティアは時間がかかることがある。"], ["部活", "部活で忙しい", "Students are busy with club activities.", "They do not have time for other activities.", "ほかの活動の時間がない。"], ["自由", "自分で選ぶべき", "Volunteer work should be a free choice.", "If students are forced to do it, they will not enjoy it.", "無理にやらされたら楽しめない。"], ["安全", "危ない活動もある", "Some volunteer work can be dangerous for students.", "For example, helping after disasters needs special skills.", "たとえば、災害のあとの手伝いには特別な技術が必要だ。"]]}, "tip": ""}, {"id": "plastic", "q": "Do you think people should stop using plastic bags?", "qJa": "人々はビニール袋を使うのをやめるべきだと思いますか。", "type": "yn", "st": [["yes", "賛成", "people should stop using plastic bags"], ["no", "反対", "people should stop using plastic bags"]], "ideas": {"yes": [["海", "海をよごす", "Plastic bags cause damage to the sea.", "Many sea animals eat them by mistake.", "多くの海の動物がまちがえて食べてしまう。"], ["ゴミ", "ゴミをへらせる", "We can reduce garbage.", "Plastic bags are often used only once.", "ビニール袋は1回しか使われないことが多い。"], ["簡単", "自分の袋を持てばよい", "It is easy to carry our own bags.", "Many people already use eco bags.", "多くの人がすでにエコバッグを使っている。"], ["資源", "石油から作られる", "Plastic is made from oil.", "We should save natural resources.", "天然資源を節約すべきだ。"]], "no": [["便利", "とても便利", "Plastic bags are very convenient.", "They are light and strong.", "軽くてじょうぶだ。"], ["再利用", "家で再利用している", "Many people use plastic bags again at home.", "For example, they put garbage in them.", "たとえば、ゴミを入れる。"], ["清潔", "食べ物を清潔に保てる", "Plastic bags keep food clean.", "They are useful for meat and fish.", "肉や魚に便利だ。"], ["ほか", "もっと大きな問題がある", "There are bigger problems for the environment.", "Factories and cars cause more pollution.", "工場や車の方が汚染を引き起こしている。"]]}, "tip": ""}, {"id": "apartment", "q": "Which do you think is better, living in an apartment or living in a house?", "qJa": "マンションと一軒家では、住むのにどちらがよいと思いますか。", "type": "ab", "st": [["apt", "マンション（アパート）", "it is better to live in an apartment than in a house"], ["house", "一軒家", "it is better to live in a house than in an apartment"]], "ideas": {"apt": [["安全", "防犯がしっかり", "Apartments are often safer.", "Many have locked doors and security cameras.", "多くはドアにかぎがあり、防犯カメラがある。"], ["便利", "駅に近い", "Apartments are usually near stations.", "It is easy to go to school or work.", "学校や仕事に行きやすい。"], ["掃除", "掃除が楽", "Apartments are easier to clean.", "They are smaller than houses.", "一軒家より小さい。"], ["お金", "安い", "Apartments are cheaper than houses.", "People can save money.", "お金を節約できる。"]], "house": [["広さ", "広い", "Houses are usually larger than apartments.", "Each family member can have a room.", "家族一人ひとりが部屋を持てる。"], ["音", "音を気にしなくてよい", "You do not have to worry about noise.", "Children can play freely at home.", "子どもが家で自由に遊べる。"], ["庭", "庭がある", "Many houses have gardens.", "People can grow vegetables or flowers.", "野菜や花を育てられる。"], ["ペット", "ペットを飼いやすい", "It is easier to have pets in a house.", "Many apartments do not allow pets.", "ペット禁止のマンションが多い。"]]}, "tip": ""}, {"id": "english", "q": "What is the best age to start learning English?", "qJa": "英語を学び始めるのに最適なのは何歳ですか。", "type": "what", "st": [["6", "6歳（小学校に入る年）", "6 is the best age to start learning English"], ["10", "10歳", "10 is the best age to start learning English"], ["13", "13歳（中学生）", "13 is the best age to start learning English"]], "ideas": {"6": [["耳", "音をすぐ覚えられる", "Young children can learn sounds quickly.", "They can speak English with good pronunciation.", "よい発音で英語を話せる。"], ["楽しさ", "歌やゲームを楽しめる", "Small children enjoy songs and games in English.", "They are not afraid of making mistakes.", "まちがいをこわがらない。"], ["時間", "長く勉強できる", "If they start early, they can study for a long time.", "They will be good at English when they grow up.", "大人になったとき英語が得意になる。"], ["興味", "外国に興味をもつ", "Children can become interested in other countries.", "This will help them in the future.", "将来役に立つ。"]], "10": [["日本語", "まず日本語を身につける", "Children should learn Japanese well first.", "At ten, they can read and write Japanese well.", "10歳なら日本語をよく読み書きできる。"], ["理解", "文法を理解できる", "Ten-year-olds can understand grammar better.", "They can learn English more efficiently.", "英語をより効率的に学べる。"], ["やる気", "自分から勉強できる", "At ten, children can choose to study by themselves.", "They will study harder if they want to.", "自分でやりたいなら、もっと勉強する。"], ["学校", "学校の授業が始まる", "Many schools start English classes at this age.", "Children can learn with their classmates.", "クラスメートといっしょに学べる。"]], "13": [["文法", "文法がわかる", "Junior high school students can understand grammar.", "They can learn English step by step.", "一歩ずつ英語を学べる。"], ["日本語", "母語が土台", "Children need to master Japanese first.", "Their first language is the base of all learning.", "母語はすべての学習の土台だ。"], ["目標", "目標を立てられる", "Students at thirteen can set clear goals.", "For example, they can study for the Eiken test.", "たとえば、英検に向けて勉強できる。"], ["遊び", "小さいうちは遊ぶべき", "Younger children should spend time playing.", "Playing outside is important for their growth.", "外で遊ぶことは成長に大切だ。"]]}, "tip": "×「13 age」→ ○「13」「the age of 13」。I think (that) 13 is the best age … の形で年齢をはっきり書く。"}, {"id": "phoneschool", "q": "Do you think students should be allowed to bring smartphones to school?", "qJa": "生徒が学校にスマートフォンを持ってくるのを許可すべきだと思いますか。", "type": "yn", "st": [["yes", "賛成", "students should be allowed to bring smartphones to school"], ["no", "反対", "students should be allowed to bring smartphones to school"]], "ideas": {"yes": [["連絡", "緊急のとき連絡できる", "Students can contact their parents in an emergency.", "Parents feel safe when their children have phones.", "子どもが電話を持っていると親は安心する。"], ["勉強", "勉強に使える", "Smartphones can be used for studying.", "Students can use dictionary apps in class.", "授業で辞書アプリを使える。"], ["予定", "予定を確認できる", "Students can check their schedules easily.", "They will not forget important events.", "大事な行事を忘れない。"], ["帰り道", "地図を使える", "Students can use maps on their way home.", "This is helpful when they go to new places.", "初めての場所に行くとき役に立つ。"]], "no": [["集中", "授業に集中できない", "Students may not concentrate on their lessons.", "They will want to check messages.", "メッセージを見たくなる。"], ["なくす", "なくしたり盗まれたりする", "Smartphones may be lost or stolen at school.", "They are very expensive.", "とても高価だ。"], ["いじめ", "いじめに使われる", "Some students may use phones to bully others.", "Problems on social media can happen at school.", "SNSの問題が学校で起こりうる。"], ["不公平", "持っていない生徒もいる", "Not all students have smartphones.", "Some students may feel left out.", "仲間外れに感じる生徒もいるかもしれない。"]]}, "tip": ""}, {"id": "reading", "q": "Do you think it is good for children to read books every day?", "qJa": "子どもが毎日本を読むのはよいことだと思いますか。", "type": "yn", "st": [["yes", "賛成", "it is good for children to read books every day"], ["no", "反対", "it is good for children to read books every day"]], "ideas": {"yes": [["言葉", "言葉をたくさん覚える", "Children can learn many new words.", "This helps them write better essays.", "作文が上手になる。"], ["想像", "想像力がつく", "Reading books helps children use their imagination.", "They can enjoy stories in their minds.", "頭の中で物語を楽しめる。"], ["知識", "世界のことを知れる", "Books teach children many things about the world.", "They can learn about history and science.", "歴史や科学について学べる。"], ["集中", "集中力がつく", "Reading helps children concentrate for a long time.", "This is useful when they study.", "勉強するときに役立つ。"]], "no": [["時間", "毎日は時間がない", "Children are busy with school and club activities.", "It is hard to find time every day.", "毎日時間を見つけるのは難しい。"], ["好み", "読書が好きでない子もいる", "Some children do not like reading.", "If they are forced to read, they will hate books.", "無理に読まされると本がきらいになる。"], ["ほか", "ほかのものからも学べる", "Children can learn from other things, too.", "For example, they can watch the news.", "たとえば、ニュースを見られる。"], ["遊び", "外で遊ぶべき", "Children should play outside more.", "Playing is also important for growing up.", "遊ぶことも成長に大切だ。"]]}, "tip": ""}, {"id": "summer", "q": "Do you think schools should have longer summer vacations?", "qJa": "学校の夏休みはもっと長くすべきだと思いますか。", "type": "yn", "st": [["yes", "賛成", "schools should have longer summer vacations"], ["no", "反対", "schools should have longer summer vacations"]], "ideas": {"yes": [["休息", "しっかり休める", "Students can rest and relax.", "They are tired after studying hard for months.", "何か月も一生けんめい勉強して疲れている。"], ["経験", "いろいろな経験ができる", "Students can have many experiences.", "For example, they can travel or join camps.", "たとえば、旅行したりキャンプに参加したりできる。"], ["家族", "家族と過ごせる", "Students can spend more time with their families.", "They can visit their grandparents.", "祖父母を訪ねられる。"], ["暑さ", "夏は暑すぎる", "Summer in Japan is very hot.", "It is dangerous to go to school on hot days.", "暑い日に学校に行くのは危ない。"]], "no": [["勉強", "習ったことを忘れる", "Students may forget what they have learned.", "They will need time to review after vacation.", "休みのあとに復習する時間が必要になる。"], ["生活", "生活が乱れる", "Students may stay up late every night.", "Their daily life may become unhealthy.", "毎日の生活が不健康になるかもしれない。"], ["親", "親が困る", "Some parents have to work during the day.", "It is hard for them to take care of their children.", "子どもの世話をするのが大変だ。"], ["給食", "給食がなくなる", "Some children get healthy meals at school.", "Long vacations can be difficult for them.", "長い休みはその子たちにとって大変なことがある。"]]}, "tip": ""}];
+const E_OPEN = {
+  yes:[["I think that {c}.","私は…だと思います。"],["I agree with the idea that {c}.","私は…という考えに賛成です。"]],
+  no:[["I don't think that {c}.","私は…だとは思いません。"],["I disagree with the idea that {c}.","私は…という考えに反対です。"]],
+  pick:[["I think that {c}.","私は…だと思います。"],["In my opinion, {c}.","私の意見では、…です。"]]
+};
+const E_C1 = [["First, ","第一に、"],["To begin with, ","まず、"],["One reason is that ","1つ目の理由は…ということです。"]];
+const E_C2 = [["Second, ","第二に、"],["Also, ","また、"],["In addition, ","さらに、"],["Another reason is that ","もう1つの理由は…ということです。"]];
+const E_CC = [["For these reasons, ","これらの理由で、"],["Therefore, ","したがって、"],["That is why ","そういうわけで、"]];
+const E_VIEWS = ["お金","時間","健康","勉強","友達","家族","安全","将来","便利さ","環境","気持ち"];
+let E = null;
+const eKind = (t, st)=> t.type==="yn" ? st : "pick";
+const lc1 = s => /^I\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+const eJoin = (c, r)=> c[0].startsWith("One reason") || c[0].startsWith("Another reason") ? c[0] + lc1(r) : c[0] + r;
+function eOpenText(t, st, k){ const c = t.st.find(x=>x[0]===st)[2]; return E_OPEN[eKind(t,st)][k][0].replace("{c}", c); }
+function eConclText(t, st, k){ const c = t.st.find(x=>x[0]===st)[2]; return E_CC[k][0] + (eKind(t,st)==="no" ? "I don't think that " : "I think that ") + c + "."; }
+function eSentences(){
+  // 作文を文のリストで返す：[種類, 英文, 日本語]
+  if(!E) return [];
+  const t = E.t, out = [];
+  if(E.open!=null) out.push(["意見", eOpenText(t, E.st, E.open), ""]);
+  [[E.i1, E.c1, E_C1, "理由1"], [E.i2, E.c2, E_C2, "理由2"]].forEach(([i, c, C, tag])=>{
+    if(i==null) return;
+    const id = t.ideas[E.st][i];
+    out.push([tag, eJoin(C[c==null ? 0 : c], id[2]), id[1]]);
+    out.push(["裏付け", id[3], id[4]]);
+  });
+  if(E.cc!=null && E.cc>=0) out.push(["結論", eConclText(t, E.st, E.cc), ""]);
+  return out;
+}
+const eWords = txt => (txt.match(/[A-Za-z0-9'’-]+/g) || []).length;
+function renderEssayList(){
+  const box = $("essayList"); box.innerHTML = "";
+  let done = {}; try{ done = JSON.parse(lsGet("jt-essay-done") || "{}"); }catch(e){}
+  ESSAY.forEach((t,i)=>{
+    const b = document.createElement("button"); b.className = "etopic";
+    b.innerHTML = '<span class="en"></span><small></small>';
+    b.querySelector(".en").textContent = (done[t.id] ? "✓ " : "") + (i+1) + ". " + t.q;
+    b.querySelector("small").textContent = t.qJa;
+    b.onclick = ()=>{ ac(); E = {t, step:0}; show("essayScreen"); eRender(); };
+    box.appendChild(b);
+  });
+}
+function eBtn(label, cls, onclick){ const b = document.createElement("button"); b.className = cls || "btn small"; b.innerHTML = label; b.onclick = onclick; return b; }
+function eOpt(html, pressed, onclick){ const b = document.createElement("button"); b.className = "eopt"; b.innerHTML = html; b.setAttribute("aria-pressed", !!pressed); b.onclick = onclick; return b; }
+function eDraft(){
+  const d = $("essayDraft"), ss = eSentences();
+  if(!ss.length || E.step>=5){ d.innerHTML = ""; return; }
+  d.innerHTML = '<div style="font-size:13px;color:var(--ink-soft)">ここまでの作文（' + eWords(ss.map(x=>x[1]).join(" ")) + '語）</div><div class="en"></div>';
+  d.querySelector(".en").textContent = ss.map(x=>x[1]).join(" ");
+}
+function eRender(){
+  const t = E.t, body = $("essayBody"); body.innerHTML = "";
+  $("essayQ").textContent = "QUESTION: " + t.q; $("essayQja").textContent = t.qJa;
+  const names = ["① まず考える","② 意見","③ 理由1","④ 理由2","⑤ 結論","⑥ 完成"];
+  $("essayStepName").textContent = names[E.step] + "（" + (E.step+1) + "/6）";
+  const st = document.createElement("div"); st.className = "estep"; body.appendChild(st);
+  const next = (n)=>{ E.step = n; eRender(); window.scrollTo(0,0); };
+  if(E.step===0){
+    st.innerHTML = '<h3>① まず自分で考えよう（日本語でOK）</h3><p>賛成？反対？（どれを選ぶ？）その理由を2つ、メモしてみよう。思いつかないときは、下の「視点」をヒントにしよう。</p>'
+      + '<p class="ehint">視点のヒント：' + E_VIEWS.map(v=>'<span class="eview">' + v + '</span>').join("") + '</p>';
+    const m = document.createElement("textarea"); m.className = "ememo"; m.placeholder = "例：反対。勉強の時間がへる。部活の方が大事。"; m.value = E.memo || ""; m.oninput = ()=>{ E.memo = m.value; };
+    st.appendChild(m);
+    st.appendChild(eBtn("次へ（意見を決める）", "btn small", ()=>next(1)));
+    const s0 = eBtn("🔈 QUESTION を聞く", "btn ghost small", ()=>speak(t.q)); s0.style.marginLeft = "8px"; st.appendChild(s0);
+  }
+  if(E.step===1){
+    st.innerHTML = '<h3>② 意見を決めよう</h3><p>' + (t.type==="what" ? "何歳にする？具体的な年齢を答えよう。" : t.type==="ab" ? "どちらにする？" : "賛成？反対？") + '</p>';
+    const o1 = document.createElement("div"); o1.className = "eopts"; st.appendChild(o1);
+    t.st.forEach(([k, lab])=>o1.appendChild(eOpt(lab, E.st===k, ()=>{ if(E.st!==k){ E.st = k; E.open = 0; E.i1 = E.i2 = E.c1 = E.c2 = E.cc = null; } eRender(); })));
+    if(E.st){
+      const p2 = document.createElement("p"); p2.innerHTML = "書き出しの表現をえらぼう"; st.appendChild(p2);
+      const o2 = document.createElement("div"); o2.className = "eopts"; st.appendChild(o2);
+      E_OPEN[eKind(t, E.st)].forEach(([en, ja], k)=>o2.appendChild(eOpt('<span class="en"></span><small>' + ja + '</small>', E.open===k, ()=>{ E.open = k; speak(eOpenText(t, E.st, k)); eRender(); })));
+      [...o2.children].forEach((b,k)=>b.querySelector(".en").textContent = eOpenText(t, E.st, k));
+      if(t.tip){ const tp = document.createElement("div"); tp.className = "etip"; tp.textContent = "注意：" + t.tip; st.appendChild(tp); }
+      st.appendChild(eBtn("次へ（理由1）", "btn small", ()=>next(2)));
+    }
+  }
+  if(E.step===2 || E.step===3){
+    const r1 = E.step===2, key = r1 ? "i1" : "i2", ckey = r1 ? "c1" : "c2", C = r1 ? E_C1 : E_C2;
+    const ideas = t.ideas[E.st];
+    st.innerHTML = '<h3>' + (r1 ? "③ 理由1" : "④ 理由2") + 'をえらぼう</h3>'
+      + '<p class="ehint">この意見に使える視点：' + [...new Set(ideas.map(x=>x[0]))].map(v=>'<span class="eview">' + v + '</span>').join("") + '<br>どの視点なら説明しやすい？ まず考えてから、アイデアカードを選ぼう。</p>';
+    const o = document.createElement("div"); o.className = "eopts"; st.appendChild(o);
+    ideas.forEach((id, i)=>{
+      if(!r1 && i===E.i1) return;
+      const b = eOpt('<span class="eview">' + id[0] + '</span>' + escHTML(id[1]) + (E[key]===i ? '<span class="en" style="display:block;margin-top:4px"></span><small></small>' : ''), E[key]===i, ()=>{ E[key] = i; if(E[ckey]==null) E[ckey] = (!r1 && E.c1===2) ? 3 : 0; speak(eJoin(C[E[ckey]], id[2])); eRender(); });
+      if(E[key]===i){ b.querySelector(".en").textContent = id[2] + " " + id[3]; b.querySelector("small").textContent = "（裏付け）" + id[4]; }
+      o.appendChild(b);
+    });
+    if(E[key]!=null){
+      const p2 = document.createElement("p"); p2.textContent = "理由の前につける「つなぎの表現」をえらぼう"; st.appendChild(p2);
+      const o2 = document.createElement("div"); o2.className = "eopts"; st.appendChild(o2);
+      C.forEach(([en, ja], k)=>{ const b = eOpt('<span class="en"></span><small>' + ja + '</small>', E[ckey]===k, ()=>{ E[ckey] = k; speak(eJoin(C[k], ideas[E[key]][2])); eRender(); }); b.querySelector(".en").textContent = en.trim() + " …"; o2.appendChild(b); });
+      if(!r1 && E.c1===2 && E.c2!==3){ const h = document.createElement("p"); h.className = "ehint"; h.textContent = "理由1で One reason is that … を使ったら、理由2は Another reason is that … にするときれいにつながります。"; st.appendChild(h); }
+      st.appendChild(eBtn(r1 ? "次へ（理由2）" : "次へ（結論）", "btn small", ()=>next(r1 ? 3 : 4)));
+    }
+  }
+  if(E.step===4){
+    st.innerHTML = '<h3>⑤ 結論をえらぼう</h3><p>最初の意見を、つなぎの表現をつけてもう一度言います（語数が多いときは結論を省いてもOK）。</p>';
+    const o = document.createElement("div"); o.className = "eopts"; st.appendChild(o);
+    E_CC.forEach(([en, ja], k)=>{ const b = eOpt('<span class="en"></span><small>' + ja + '</small>', E.cc===k, ()=>{ E.cc = k; speak(eConclText(t, E.st, k)); eRender(); }); b.querySelector(".en").textContent = eConclText(t, E.st, k); o.appendChild(b); });
+    o.appendChild(eOpt('結論を書かない<small>理由までで60語をこえそうなとき</small>', E.cc===-1, ()=>{ E.cc = -1; eRender(); }));
+    if(E.cc!=null) st.appendChild(eBtn("完成！", "btn small", ()=>{ let d = {}; try{ d = JSON.parse(lsGet("jt-essay-done") || "{}"); }catch(e){} d[t.id] = 1; lsSet("jt-essay-done", JSON.stringify(d)); play("finish"); next(5); }));
+  }
+  if(E.step===5){
+    const ss = eSentences(), text = ss.map(x=>x[1]).join(" "), n = eWords(text);
+    st.innerHTML = '<h3>⑥ 完成！</h3><p>語数：<span class="ewc ' + (n>=50 && n<=60 ? "ok" : "ng") + '">' + n + '語</span>（目安 50〜60語）'
+      + (n<50 ? '<br><span class="ehint">少し短いです。下の欄で、裏付けに「For example, …」を1文足してみよう。</span>' : n>60 ? '<br><span class="ehint">少し長いです。結論を短くするか、省いてもOK。</span>' : '') + '</p>';
+    const full = document.createElement("div"); full.className = "edraft"; full.style.marginTop = "0";
+    ss.forEach(([tag, en, ja])=>{ const d = document.createElement("div"); d.style.marginBottom = "4px"; d.innerHTML = '<span class="etag"></span><span class="en"></span>' + (ja ? '<div class="ehint" style="margin:0 0 0 2px"></div>' : ''); d.querySelector(".etag").textContent = tag; d.querySelector(".en").textContent = en; if(ja) d.querySelector(".ehint").textContent = ja; full.appendChild(d); });
+    st.appendChild(full);
+    const rd = eBtn("🔈 作文を聞く", "btn ghost small", ()=>speakChain(ss.flatMap(x=>[{text:x[1], lang:"en"}, {pause:250}]))); rd.style.margin = "8px 8px 0 0"; st.appendChild(rd);
+    const p3 = document.createElement("p"); p3.innerHTML = '<b>自分の言葉で書きかえてみよう</b>（自由に直してOK。語数が自動で数えられます）'; p3.style.marginTop = "14px"; st.appendChild(p3);
+    const ta = document.createElement("textarea"); ta.className = "ememo"; ta.style.minHeight = "150px"; ta.value = E.mine || text; st.appendChild(ta);
+    const wc = document.createElement("p"); wc.className = "ehint"; st.appendChild(wc);
+    const upd = ()=>{ E.mine = ta.value; const m = eWords(ta.value); wc.innerHTML = '語数：<span class="ewc ' + (m>=50 && m<=60 ? "ok" : "ng") + '">' + m + '語</span>'; };
+    ta.oninput = upd; upd();
+    if(t.tip){ const tp = document.createElement("div"); tp.className = "etip"; tp.textContent = "注意：" + t.tip; st.appendChild(tp); }
+    const ck = document.createElement("div"); ck.className = "ehint"; ck.innerHTML = '見直しチェック（合格レッスン p.94）：□意見がはっきりしている □理由が2つある □質問の答えになっている □同じ言い回しをくり返していない □三人称単数の -s・時制 □50〜60語';
+    st.appendChild(ck);
+    st.appendChild(eBtn("別のアイデアでもう一度", "btn small", ()=>{ E = {t, step:1, memo:E.memo}; eRender(); window.scrollTo(0,0); }));
+    const bk = eBtn("ほかのお題", "btn ghost small", ()=>{ stopVoice(); show("startScreen"); setTab("essay"); }); bk.style.marginLeft = "8px"; st.appendChild(bk);
+  }
+  if(E.step>0 && E.step<5){ const bb = eBtn("← もどる", "btn ghost small", ()=>next(E.step-1)); bb.style.marginLeft = "8px"; st.lastChild && st.lastChild.tagName==="BUTTON" ? st.appendChild(bb) : st.appendChild(bb); }
+  eDraft();
+}
+// 音声ファイルを作るための、英作文で読み上げる全部の英文
+function essayAllSentences(){
+  const out = [];
+  ESSAY.forEach(t=>t.st.forEach(([k])=>{
+    E_OPEN[eKind(t,k)].forEach((_,i)=>out.push(eOpenText(t,k,i)));
+    E_CC.forEach((_,i)=>out.push(eConclText(t,k,i)));
+    t.ideas[k].forEach(id=>{ E_C1.concat(E_C2).forEach(c=>out.push(eJoin(c, id[2]))); out.push(id[3]); });
+  }));
+  ESSAY.forEach(t=>out.push(t.q));
+  return out;
+}
+$("tabEssay").onclick = ()=>setTab("essay");
+$("essayBack").onclick = ()=>{ stopVoice(); show("startScreen"); setTab("essay"); };
 $("tabSent").onclick = ()=>setTab("sent");
 $("tabListen").onclick = ()=>setTab("listen");
 $("tabVocab").onclick = ()=>setTab("vocab");
@@ -2835,7 +3021,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004114401";
+const APP_VER = "20261004121714";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
