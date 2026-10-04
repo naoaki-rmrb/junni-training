@@ -232,3 +232,15 @@ t("summer","Do you think schools should have longer summer vacations?","学校�
         ("生活","生活が乱れる","Students may stay up late every night.","Their daily life may become unhealthy.","毎日の生活が不健康になるかもしれない。"),
         ("親","親が困る","Some parents have to work during the day.","It is hard for them to take care of their children.","子どもの世話をするのが大変だ。"),
         ("給食","給食がなくなる","Some children get healthy meals at school.","Long vacations can be difficult for them.","長い休みはその子たちにとって大変なことがある。")]})
+# 英検準二級 本番（2026年10月4日）大問6
+t("tv","Do you think it is necessary for people to have a TV at home?","人々が家にテレビを持つことは必要だと思いますか。","yn",
+ [("yes","賛成（必要）","it is necessary for people to have a TV at home"),("no","反対（必要ない）","it is necessary for people to have a TV at home")],
+ {"yes":[("情報","すぐに情報を得られる","TV is a good way to get information quickly.","For example, people can watch the news about earthquakes and typhoons.","たとえば、地震や台風のニュースを見られる。"),
+         ("家族","家族で一緒に楽しめる","Families can enjoy watching TV together.","They can talk about the programs during dinner.","夕食のときに番組について話せる。"),
+         ("大画面","大きな画面で楽しめる","People can enjoy sports and movies on a big screen.","It is more exciting than watching them on a smartphone.","スマートフォンで見るよりわくわくする。"),
+         ("お年寄り","お年寄りでも使いやすい","TV is easy to use for elderly people.","They do not need to learn how to use the Internet.","インターネットの使い方を覚えなくてよい。")],
+  "no":[("スマホ","スマートフォンで見られる","People can watch the news and videos on their smartphones.","Many TV programs are also available on the Internet.","多くのテレビ番組はインターネットでも見られる。"),
+        ("場所","テレビは場所をとる","TVs are big and take up a lot of space.","Without a TV, people can use their rooms more freely.","テレビがなければ、部屋をもっと自由に使える。"),
+        ("お金","お金がかかる","TVs can be expensive.","People can save money for other things.","ほかのことのためにお金を節約できる。"),
+        ("時間","見すぎてしまう","People may spend too much time watching TV.","They can use that time for studying or hobbies.","その時間を勉強や趣味に使える。")]},
+ "×「It is tell us informations.」→ ○「It tells us information.」（is と tell を重ねない。information は数えられない名詞なので s をつけない）。×「they have smartphone」→ ○「they have smartphones」。×「the TV is very big」は「TVs are big and take up a lot of space（場所をとる）」と書くと理由がはっきりする。")
