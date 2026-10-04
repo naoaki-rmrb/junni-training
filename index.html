@@ -2421,6 +2421,8 @@ function loadV(){
   if(soundOn){ if(e2j) speak(q.en); else speakJa(q.ja); }
 }
 
+// 答えたあと「press　押す」のように、英語のあと0.33秒あけて日本語（speakChain は各ステップのあと0.15秒あけるので、間は0.18秒）
+function sayEnJa(q){ if(soundOn) speakChain([{text:q.en, lang:"en"}, {pause:180}, {text:jaText(q.ja), lang:"ja"}]); }
 function pickV(btn, o, q){
   if(vlocked) return; vlocked = true; clearInterval(vTimer);
   const t = (performance.now()-startT)/1000;
@@ -2435,11 +2437,11 @@ function pickV(btn, o, q){
     play("correct");
     correctBtn.insertAdjacentHTML("beforeend", '<svg class="stamp" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" transform="rotate(-80 50 50)"/></svg>');
     $("vok").textContent = results.filter(r=>r.ok).length;
-    if(vdir==="j2e") setTimeout(()=>speak(q.en), 250);
+    setTimeout(()=>sayEnJa(q), 250);
   }else{
     btn.classList.add("ng");
     play("wrong");
-    setTimeout(()=>speak(q.en), 400);
+    setTimeout(()=>sayEnJa(q), 400);
   }
   // 正解・不正解のどちらでも、解説カードと「次へ」を出す
   const fb = $("vfeedback");
@@ -2833,7 +2835,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004114306";
+const APP_VER = "20261004114401";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
