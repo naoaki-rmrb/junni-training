@@ -110,7 +110,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .blank-in{font-size:22px;width:5.2em;padding:6px 8px;border:2px solid var(--red);border-radius:8px;background:var(--tile);color:var(--ink)}
 .blank-x{font:inherit;font-size:16px;border:0;background:transparent;color:var(--ink-soft);cursor:pointer;padding:4px}
 .answer .tile{box-shadow:none;background:transparent;border-color:transparent;border-bottom:1.5px dashed var(--line);border-radius:4px;padding:8px 6px}
-.tools{display:flex;gap:10px;justify-content:flex-end}
+.tools{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .feedback{min-height:84px;margin-top:20px;font-size:15px;line-height:1.6}
 .feedback .right{font-size:24px;color:var(--ok)}
 .feedback .wrongline{color:var(--red);font-weight:700}
@@ -318,6 +318,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <div class="pool" id="pool"></div>
   <div class="choices hidden" id="schoices"></div>
   <div class="tools" id="stools">
+    <button class="btn ghost small" id="replayBtn">🔈 問題文</button>
     <button class="btn ghost small" id="clearBtn">やり直す</button>
     <button class="btn ghost small" id="hintBtn">ヒント</button>
     <button class="btn small hidden" id="okBtn">こたえる</button>
@@ -2342,6 +2343,8 @@ function drawPick(){
 $("pickBtn").onclick = ()=>openPick("sent");
 $("voiceEn").onchange = ()=>{ lsSet("jt-voice-en", $("voiceEn").value); pickVoice(); speak("Hello. This is my voice for the English test."); };
 $("voiceJa").onchange = ()=>{ lsSet("jt-voice-ja", $("voiceJa").value); pickJaVoice(); speakJa("こんにちは。日本語はこの声で読み上げます。"); };
+// ならべかえ：問題文をもう一度読み上げる
+$("replayBtn").onclick = ()=>{ const q = round[qi]; if(q && !q.choices) speakSeq(splitJaEn(q.ja)); };
 $("voiceEnTest").onclick = ()=>speak("Jenny didn't like Tim's attitude because he was very rude to the waiter.");
 $("voiceJaTest").onclick = ()=>speakJa("ジェニーはティムの態度が気に入らなかった。");
 renderVoicePick();
@@ -2625,7 +2628,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004085230";
+const APP_VER = "20261004090815";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
