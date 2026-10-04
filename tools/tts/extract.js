@@ -19,6 +19,17 @@ const out=await p.evaluate(()=>{
   return [...T].map(t=>({k:cyrb53(t), t}));
 });
 fs.writeFileSync('tools/tts/texts.json', JSON.stringify(out));
+// 日本語：ならべかえの問題文の日本語部分、4択の「選択肢」、単語テスト（日本語→英語）の訳、声の試し
+const outJa=await p.evaluate(()=>{
+  const T=new Set(); const add=t=>{ if(t && /[ぁ-んァ-ン一-龯]/.test(t)) T.add(t); };
+  DATA.forEach(d=>{ if(d.choices || d.listen) return; splitJaEn(d.ja).filter(x=>x.lang==="ja").forEach(x=>add(x.text)); });
+  add("選択肢");
+  VOCAB.forEach(v=>add(jaText(v.ja)));
+  add(jaText("こんにちは。日本語はこの声で読み上げます。")); add(jaText("ジェニーはティムの態度が気に入らなかった。"));
+  return [...T].map(t=>({k:cyrb53(t), t}));
+});
+fs.writeFileSync('tools/tts/texts_ja.json', JSON.stringify(outJa));
+console.log("ja", outJa.length, outJa.reduce((a,x)=>a+x.t.length,0));
 const ks=new Set(out.map(x=>x.k)); console.log(out.length, ks.size, out.reduce((a,x)=>a+x.t.length,0));
 console.log(out.filter(x=>x.t.split(" ").length>1).length, out.slice(0,5), out.filter(x=>/[^\x20-\x7e]/.test(x.t)).slice(0,15));
 await b.close();})();

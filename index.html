@@ -295,7 +295,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <p class="label">英語の声</p><div class="nickrow"><select id="voiceEn"></select><button class="btn small" id="voiceEnTest">試す</button></div>
     <p class="label">日本語の声</p><div class="nickrow"><select id="voiceJa"></select><button class="btn small" id="voiceJaTest">試す</button></div>
     <p class="label" id="voiceDiag" style="font-size:12px"></p>
-    <p class="label">英語は「AI の声（heart）」がおすすめです（前もって作った音声なので、どの端末でも同じ声）。ほかは、この端末に入っている声です。</p>
+    <p class="label">英語は「AI の声（heart）」、日本語は「AI の声（gongitsune）」がおすすめです（前もって作った音声なので、どの端末でも同じ声）。ほかは、この端末に入っている声です。</p>
     <p class="label">iPhone では、「設定」でダウンロードした声（拡張・プレミアム）がブラウザから使えないことがあります。同じ名前が①②③と並んでいても、中身は同じ声のことがあります。</p>
   </details>
 </section>
@@ -2091,7 +2091,9 @@ const VDIR = [["e2j","英語 → 日本語"],["j2e","日本語 → 英語"]];
 
 /* speech: the browser's built-in voice, no network needed */
 let enVoice = null, jaVoice = null, enKey = "", jaKey = "";
-let useAiEn = (lsGet("jt-voice-en") || "ai") === "ai";   // 英語は AI の声（音声ファイル）を使う
+// AI の声（前もって作った音声ファイル）を使うか。最初は使う。端末の声を選ぶと off
+let useAiEn = lsGet("jt-ai-en") !== "off";
+let useAiJa = lsGet("jt-ai-ja") !== "off";
 // 声の良さの点数：プレミアム＞拡張＞よく知られた自然な声＞その他。ふざけた声（Novelty）は除く
 const NOVELTY = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Junior|Ralph|Fred|Kathy|Grandma|Grandpa|Rocko|Shelley|Flo|Eddy|Reed|Sandy|ベル|震え|道化|オルガン|スーパースター|トリノイド|ささやき|バブル|チェロ|良い知らせ|悪い知らせ|アルバート|ザーボックス|ザーヴォックス|ボイン|ジュニア|ラルフ|フレッド|キャシー|おばあちゃん|おじいちゃん|ロッコ|シェリー|フロー|エディ|リード|サンディ/i;
 function voiceScore(v, natives){
@@ -2201,6 +2203,7 @@ function renderVoicePick(){
     vs.forEach(v=>{ const o = document.createElement("option"); o.value = voiceKey(v, vs); const k = voiceLabel(v)+v.lang; seen[k] = (seen[k]||0)+1;
       o.textContent = voiceLabel(v) + (cnt[k]>1 ? " " + "①②③④⑤⑥⑦⑧⑨⑩"[seen[k]-1] : "") + "（" + v.lang + "）"; if(cur && o.value===curKey) o.selected = true; sel.appendChild(o); });
     if(id==="voiceEn"){ const o = document.createElement("option"); o.value = "ai"; o.textContent = "AI の声（heart）おすすめ"; if(useAiEn) o.selected = true; sel.insertBefore(o, sel.firstChild); }
+    else if(id==="voiceJa"){ const o = document.createElement("option"); o.value = "ai"; o.textContent = "AI の声（gongitsune）おすすめ"; if(useAiJa) o.selected = true; sel.insertBefore(o, sel.firstChild); }
     else if(!vs.length){ const o = document.createElement("option"); o.textContent = "この端末に声がありません"; sel.appendChild(o); }
   };
   fill("voiceEn", /^en[-_]/i, /Ava|Zoe|Samantha|Allison|Evan|Nathan|Joelle|Google US|Aria|Jenny|Guy/i, enKey);
@@ -2226,16 +2229,42 @@ function voiceLabel(v){
 }
 // iPhone では声の一覧があとから届くことがあるので、少し待って何回か読み直す
 if("speechSynthesis" in window) [300, 1000, 2500, 5000].forEach(ms=>setTimeout(()=>{ pickVoice(); pickJaVoice(); }, ms));
+function jaText(text){ return String(text).replace(/[〜～]/g,"なになに").replace(/（[^）]*）/g,"").replace(/[()]/g,"").replace(/\s+/g," ").trim(); }
+// 日本語も AI 音声（Kokoro・gongitsune）の音声ファイル（audio/ja/）があればそれを流す。ないときは端末の声
+let JA_FILES = null;
+try{ fetch("audio/ja/list.json").then(r=>r.ok ? r.json() : null).then(a=>{ if(a) JA_FILES = new Set(a); }).catch(()=>{}); }catch(e){}
+function jaFileURL(t){
+  if(!JA_FILES || !useAiJa) return null;
+  const k = cyrb53(t);
+  return JA_FILES.has(k) ? "audio/ja/" + k.slice(0,2) + "/" + k + ".mp3" : null;
+}
+function ttsJa(t, onend){
+  if(!("speechSynthesis" in window)){ if(onend) onend(); return; }
+  try{
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "ja-JP"; u.rate = 1.0; if(!jaVoice) pickJaVoice(); if(jaVoice) u.voice = jaVoice;
+    if(onend){ u.onend = onend; u.onerror = onend; }
+    speechSynthesis.speak(u);
+  }catch(e){ if(onend) onend(); }
+}
+// 日本語を1つ読む（text はそのまま読む形）。終わったら onend
+function sayJa(t, onend){
+  const url = voiceElOK ? jaFileURL(t) : null;
+  if(!url){ ttsJa(t, onend); return; }
+  let done = false;
+  const fin = ()=>{ if(done) return; done = true; VOICE_EL.onended = VOICE_EL.onerror = null; if(onend) onend(); };
+  const fallback = ()=>{ if(done) return; done = true; VOICE_EL.onended = VOICE_EL.onerror = null; ttsJa(t, onend); };
+  try{
+    VOICE_EL.onended = fin; VOICE_EL.onerror = fallback;
+    VOICE_EL.muted = false; VOICE_EL.src = url;
+    const pr = VOICE_EL.play();
+    if(pr) pr.catch(e=>{ if(e && e.name==="NotAllowedError") voiceElOK = false; fallback(); });
+  }catch(e){ fallback(); }
+}
 function speakJa(text){
   chainId++;
   stopVoice();
-  if(!("speechSynthesis" in window)) return;
-  try{
-    const t = text.replace(/[〜～]/g,"なになに").replace(/（[^）]*）/g,"").replace(/[()]/g,"");
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = "ja-JP"; u.rate = 1.0; if(!jaVoice) pickJaVoice(); if(jaVoice) u.voice = jaVoice;
-    speechSynthesis.speak(u);
-  }catch(e){}
+  sayJa(jaText(text));
 }
 
 // 読み上げと効果音を順番に流す。steps：{text, lang} または {tone:"pon"} または {pause:ミリ秒}。全部終わったら onend
@@ -2254,13 +2283,7 @@ function speakChain(steps, onend){
     const fin = ()=>{ if(done) return; done = true; setTimeout(next, 150); };
     setTimeout(fin, 3000 + st.text.length*130);  // 終わりの合図が来ない端末への保険
     if(st.lang==="en"){ sayEn(st.text, fin); return; }
-    if(!("speechSynthesis" in window)){ fin(); return; }
-    try{
-      const u = new SpeechSynthesisUtterance(st.text);
-      u.lang = "ja-JP"; u.rate = 1.0; if(jaVoice) u.voice = jaVoice;
-      u.onend = fin; u.onerror = fin;
-      speechSynthesis.speak(u);
-    }catch(e){ fin(); }
+    sayJa(st.text, fin);
   };
   next();
 }
@@ -2503,8 +2526,8 @@ function drawPick(){
   });
 }
 $("pickBtn").onclick = ()=>openPick("sent");
-$("voiceEn").onchange = ()=>{ lsSet("jt-voice-en", $("voiceEn").value); useAiEn = $("voiceEn").value==="ai"; pickVoice(); speak("Hello. This is my voice for the English test."); };
-$("voiceJa").onchange = ()=>{ lsSet("jt-voice-ja", $("voiceJa").value); pickJaVoice(); speakJa("こんにちは。日本語はこの声で読み上げます。"); };
+$("voiceEn").onchange = ()=>{ lsSet("jt-voice-en", $("voiceEn").value); useAiEn = $("voiceEn").value==="ai"; lsSet("jt-ai-en", useAiEn ? "on" : "off"); pickVoice(); speak("Hello. This is my voice for the English test."); };
+$("voiceJa").onchange = ()=>{ lsSet("jt-voice-ja", $("voiceJa").value); useAiJa = $("voiceJa").value==="ai"; lsSet("jt-ai-ja", useAiJa ? "on" : "off"); pickJaVoice(); speakJa("こんにちは。日本語はこの声で読み上げます。"); };
 // ならべかえ：問題文をもう一度読み上げる
 $("replayBtn").onclick = ()=>{ const q = round[qi]; if(q && !q.choices) speakSeq(splitJaEn(q.ja)); };
 $("voiceEnTest").onclick = ()=>speak("Jenny didn't like Tim's attitude because he was very rude to the waiter.");
@@ -2791,7 +2814,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004111643";
+const APP_VER = "20261004113420";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
