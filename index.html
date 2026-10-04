@@ -83,6 +83,7 @@ h1 .q{color:var(--red)}
 .kopts.en .kopt,.ktiles.en .ktile,.kline.en,.ksofar.en .sf{font-family:Georgia,"Times New Roman",serif}
 .ktiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .ktile{font-size:16px}
+.kpunct{min-width:52px;font-weight:700}
 .kmap{font-size:13px;color:var(--ink-soft);margin-top:8px;line-height:1.8}
 .nextrow{display:flex;align-items:center;gap:8px;margin-top:10px}
 .tagbottom{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
@@ -2001,11 +2002,13 @@ function kText(ks, full){
 function kOrder(){
   const box = $("kbox"), {x} = K, n = x.chunks.length, pl = K.placed;
   const fits = k => K.goal.some(o=>pl.every((v,j)=>o[j]===v) && o[pl.length]===k);
-  const done = pl.length === n;
+  // 英訳は、最後に文末の記号（. ? !）も自分で選んで置く
+  const P = K.en && /[.?!]$/.test(x.en) ? x.en.slice(-1) : "";
+  const done = pl.length === n && (!P || K.pdone);
   box.innerHTML = kSofar() + '<div class="kstep">最後に：選んだ' + (K.en ? "英語を、英語の語順" : "日本語を、日本語らしい順番") + 'にタップして並べよう</div>'
     + '<div class="ktiles' + (K.en ? " en" : "") + '"></div><div class="kline' + (K.en ? " en" : "") + '"></div><div class="kexp hidden"></div><div class="knav"></div>';
   const line = box.querySelector(".kline"), tl = box.querySelector(".ktiles"), msg = box.querySelector(".kexp"), nav = box.querySelector(".knav");
-  line.innerHTML = pl.length ? escHTML(kText(pl, done)) : '<span class="blank">ここに' + (K.en ? "英文" : "日本語の文") + 'ができます</span>';
+  line.innerHTML = pl.length ? escHTML(kText(pl, done) + (P && K.pdone && !done ? P : "")) : '<span class="blank">ここに' + (K.en ? "英文" : "日本語の文") + 'ができます</span>';
   if(!done) K.tiles.filter(k=>!pl.includes(k)).forEach(k=>{
     const b = document.createElement("button"); b.className = "tile ktile"; b.textContent = K.right(k);
     b.onclick = ()=>{
@@ -2020,7 +2023,20 @@ function kOrder(){
     };
     tl.appendChild(b);
   });
-  if(!done && pl.length){ const u = document.createElement("button"); u.className = "btn ghost small"; u.textContent = "1つ戻す"; u.onclick = ()=>{ pl.pop(); kOrder(); }; nav.appendChild(u); }
+  if(!done && P) [".", "?"].concat(P==="!" ? ["!"] : []).forEach(m=>{
+    const b = document.createElement("button"); b.className = "tile ktile kpunct"; b.textContent = m;
+    b.onclick = ()=>{
+      if(locked) return;
+      if(pl.length === n && m === P){ play("tap"); K.pdone = true; kOrder(); return; }
+      K.misses++; play("wrong");
+      b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+      msg.classList.remove("hidden");
+      msg.textContent = pl.length < n ? "× 文の終わりの記号は、ほかのかたまりを全部並べてから最後に置こう。"
+        : P === "?" ? "× この文はたずねる文（疑問文）なので、最後は「?」。" : P === "!" ? "× この文は感嘆文なので、最後は「!」。" : "× この文はたずねる文ではないので、最後は「.」（ピリオド）。";
+    };
+    tl.appendChild(b);
+  });
+  if(!done && pl.length){ const u = document.createElement("button"); u.className = "btn ghost small"; u.textContent = "1つ戻す"; u.onclick = ()=>{ if(K.pdone) K.pdone = false; else pl.pop(); kOrder(); }; nav.appendChild(u); }
   if(!pl.length){ const bk = document.createElement("button"); bk.className = "btn ghost small"; bk.textContent = "← 前のかたまり"; bk.onclick = ()=>{ K.i = n-1; kShow(); }; nav.appendChild(bk); }
   if(done) kDone(kText(pl, true));
 }
@@ -4080,7 +4096,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004201950";
+const APP_VER = "20261004202606";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
