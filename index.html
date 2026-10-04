@@ -1250,7 +1250,9 @@ USAGE_ORDER.forEach(p=>["空所","意味"].forEach(k=>{ const c = "使い方 " +
 // かたまり和訳（data/kata.js）。英文をかたまりごとに4択で日本語にして、最後に日本語の順に並べる
 // 問題（ja）は英文、答え（en）は組み立てた日本語。記録・一覧はそのまま「問題：英文／答え：日本語」になる
 const KATA = "和訳｜";
-const kataJa = x => x.orders[0].map(k=>x.chunks[k].ja + (x.stops.includes(k) ? "。" : "")).join("") + "。";
+// 和文の終わりは、英文が ? なら「？」、ほかは「。」
+const kataEnd = x => /\?$/.test(x.en) ? "？" : "。";
+const kataJa = x => x.orders[0].map(k=>x.chunks[k].ja + (x.stops.includes(k) ? "。" : "")).join("") + kataEnd(x);
 (window.KATA_Q || []).forEach(x=>DATA.push({cat: KATA + x.cat, kata: x, ja: x.en, en: kataJa(x)}));
 // かたまり英訳：問題（ja）は和文、答え（en）は英文。ならべかえと同じ文でも記録が混ざらないよう、見えない印（\u2060）を付ける
 const EIYAKU = "英訳｜";
@@ -1750,7 +1752,7 @@ function kSent(){
   const {x, ans, seq} = K, cur = seq[K.i];
   const cls = k => k===cur ? "now" : ans[k]!==undefined ? (ans[k]===K.right(k) ? "done" : "bad") : "";
   if(K.en){
-    $("prompt").innerHTML = '<span class="ksent ja">' + seq.map((k,j)=>'<span class="ck ' + cls(k) + '">' + escHTML(x.chunks[k].ja) + '</span>' + (x.stops.includes(k) && j<seq.length-1 ? "。" : "")).join("") + "。</span>";
+    $("prompt").innerHTML = '<span class="ksent ja">' + seq.map((k,j)=>'<span class="ck ' + cls(k) + '">' + escHTML(x.chunks[k].ja) + '</span>' + (x.stops.includes(k) && j<seq.length-1 ? "。" : "")).join("") + kataEnd(x) + "</span>";
   }else{
     const p = /[.?!]$/.test(x.en) ? x.en.slice(-1) : "";
     $("prompt").innerHTML = '<span class="en ksent">' + seq.map(k=>'<span class="ck ' + cls(k) + '">' + escHTML(x.chunks[k].en) + '</span>').join(" ") + p + '</span>';
@@ -1804,7 +1806,7 @@ function kText(ks, full){
     const t = ks.map((k,j)=>{ let w = K.right(k); if(j===0 && k!==0 && ks.length>1 && !/[,.?!]$/.test(w)) w += ","; return w; }).join(" ").replace(/^./, m=>m.toUpperCase());
     return full ? t + (/[.?!]$/.test(x.en) ? x.en.slice(-1) : "") : t;
   }
-  return ks.map((k,j)=>x.chunks[k].ja + (x.stops.includes(k) && j<ks.length-1 ? "。" : "")).join("") + (full ? "。" : "");
+  return ks.map((k,j)=>x.chunks[k].ja + (x.stops.includes(k) && j<ks.length-1 ? "。" : "")).join("") + (full ? kataEnd(x) : "");
 }
 // 最後に：選んだ答えを正しい順にタップして並べる（認める並びは K.goal）
 function kOrder(){
@@ -3798,7 +3800,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004163050";
+const APP_VER = "20261004163335";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
