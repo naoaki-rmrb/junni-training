@@ -1,2 +1,3 @@
 tools/tts/texts.json
 tools/tts/texts_ja.json
+*.tmp.mp3

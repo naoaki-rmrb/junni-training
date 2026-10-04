@@ -159,12 +159,12 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .misslist .ja{font-size:14px;color:var(--ink-soft)}
 .misslist .en{font-size:22px}
 .stack{display:grid;gap:10px}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 20px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 20px;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
 .tabs button{font:inherit;font-weight:700;font-size:15px;padding:10px 2px;white-space:nowrap;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .tabs button{border-left:2px solid var(--ink)!important}
-.tabs button:nth-child(3n+1){border-left:0!important}
-.tabs button:nth-child(n+4){border-top:2px solid var(--ink)}
+.tabs button:nth-child(4n+1){border-left:0!important}
+.tabs button:nth-child(n+5){border-top:2px solid var(--ink)}
 .subtabs{border-width:1.5px;border-radius:10px}
 .subtabs button{font-size:14px;padding:8px 6px}
 .subtabs button + button{border-left-width:1.5px}
@@ -261,6 +261,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
     <button id="tabSent" aria-pressed="true">ならべかえ</button>
     <button id="tabListen" aria-pressed="false">リスニング</button>
     <button id="tabVocab" aria-pressed="false">単語テスト</button>
+    <button id="tabUsage" aria-pressed="false">使い方</button>
     <button id="tabEssay" aria-pressed="false">英作文</button>
     <button id="tabLog" aria-pressed="false">きろく</button>
     <button id="tabRank" aria-pressed="false">ランキング</button>
@@ -412,6 +413,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 </section>
 
 </main>
+<script src="data/vocab_ext.js"></script>
+<script src="data/usage.js"></script>
 <script>
 const JR = "Wアカ Jr 文法・作文総合演習";
 const SK = "中2夏期到達度テスト";
@@ -1148,6 +1151,17 @@ LISTEN_Q.forEach(x=>{
   DATA.push({cat:x.cat, ja:LISTEN_INST[x.part], en:"🎧" + x.id + " " + (x.q || last), role:x.id.replace(/^L(\d+)-ex$/,"LESSON $1 例題").replace(/^L(\d+)-(\d)$/,"LESSON $1 ($2)").replace(/^C3[13]-(\d)$/,"チェックテスト ($1)") + " リスニング",
     choices:x.ch, answer:x.a-1, listen:x});
 });
+// 中学の単語の使い方問題（data/usage.js）。t＝"fill"（空所に入る語）／"mean"（太字の語の意味）
+const USAGE_POS = {前:"前置詞", 接:"接続詞", 助:"助動詞", 代:"代名詞", 動:"動詞", 名:"名詞", 形:"形容詞", 副:"副詞", 冠:"冠詞・間投詞", 間:"冠詞・間投詞"};
+const USAGE_ORDER = ["前置詞","接続詞","助動詞","代名詞","動詞","名詞","形容詞","副詞","冠詞・間投詞"];
+const usageCat = u => "使い方 " + (USAGE_POS[u.pc] || "その他") + "：" + (u.t==="fill" ? "空所" : "意味");
+const USAGE_CATS = [];
+USAGE_ORDER.forEach(p=>["空所","意味"].forEach(k=>{ const c = "使い方 " + p + "：" + k; if((window.USAGE_Q||[]).some(u=>usageCat(u)===c)) USAGE_CATS.push(c); }));
+(window.USAGE_Q || []).forEach(u=>{
+  if(!USAGE_POS[u.pc]) return;
+  DATA.push({cat:usageCat(u), usage:u.t, ja:u.q, en: u.en + (u.t==="mean" ? "\u200b" : ""), role: u.t==="fill" ? "（　　）に入る語は？" : "太字の「" + u.form + "」の意味は？",
+    choices:u.ch, answer:u.a, jaT:u.ja, uw:u.w});
+});
 const EMAIL = "メール返信の型";
 
 const $ = id => document.getElementById(id);
@@ -1289,10 +1303,13 @@ const TEST1 = "2026年9月 Wアカ定着度確認テスト 文法・作文総合
 // テストの順番どおりに出題する場面
 const JR_CATS = Array.from({length:10},(_, i)=>JR+(i+1));
 const ORDERED = [EMAIL, TEST1, ...JR_CATS, ...SK_CATS, ...LESSON_CATS, ...LISTEN_CATS, BOOK];
-const CATS = [...new Set(["すべて", ...LESSON_CATS, ...LISTEN_CATS, BOOK, ...SK_CATS, TEST1, ...JR_CATS, EMAIL, "会話表現", "英作文の表現", GRAMMAR, "Would you mind ～?", "make up one's mind", ...DATA.map(d=>d.cat)])];
+const CATS = [...new Set(["すべて", ...LESSON_CATS, ...LISTEN_CATS, ...USAGE_CATS, BOOK, ...SK_CATS, TEST1, ...JR_CATS, EMAIL, "会話表現", "英作文の表現", GRAMMAR, "Would you mind ～?", "make up one's mind", ...DATA.map(d=>d.cat)])];
 // リスニングのタブは、ならべかえと同じ画面で、リスニングの場面だけを出す
-let listenMode = false;
-const inMode = d => !!d.listen === listenMode;
+// ならべかえ・リスニング・使い方 のタブは同じ画面で、場面だけを切りかえる（tabKind）
+let tabKind = "sent";
+const kindOf = d => d.listen ? "listen" : d.usage ? "usage" : "sent";
+const catKind = c => LISTEN_CATS.includes(c) ? "listen" : USAGE_CATS.includes(c) ? "usage" : "sent";
+const inMode = d => kindOf(d) === tabKind;
 let cat = "すべて";
 let round = [], qi = 0, tiles = [], placed = [], words = [];
 let startT = 0, timerId = null, locked = false, hinted = false;
@@ -1301,10 +1318,10 @@ let results = [], deck = [];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 // 場面ボタンの表示名（長いテスト名を短く）
-const shortCat = c => c===BOOK ? "直前BOOK 表現" : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Jr 演習" + c.slice(JR.length) : c===TEST1 ? "9月テスト 演習２" : c;
+const shortCat = c => c===BOOK ? "直前BOOK 表現" : c.startsWith("使い方 ") ? c.slice(4) : LISTEN_CATS.includes(c) ? "準二級合格レッスン " + c.match(/LESSON ([0-9〜]+)/)[1] + (c.includes("チェック") ? " チェック" : "") : c.startsWith("準二級合格レッスン") ? c.replace(/LESSON /,"").replace(/（.*）/,"").replace("チェックテスト","チェック") : c.startsWith(SK) ? "夏期 " + c.slice(SK.length).replace(/[「」]/g,"") : c.startsWith(JR) ? "Jr 演習" + c.slice(JR.length) : c===TEST1 ? "9月テスト 演習２" : c;
 function renderChips(){
   const box = $("chips"); box.innerHTML = "";
-  CATS.filter(c=>c==="すべて" || LISTEN_CATS.includes(c)===listenMode).forEach(c=>{
+  CATS.filter(c=>c==="すべて" || catKind(c)===tabKind).forEach(c=>{
     const b = document.createElement("button");
     b.className = "chip"; b.textContent = shortCat(c);
     b.setAttribute("aria-pressed", c===cat);
@@ -1403,6 +1420,7 @@ function loadChoiceQ(q){
   $("qnum").textContent = qi+1;
   // 会話文は話し手（A: / B:）が変わるところで改行
   if(q.listen) $("prompt").innerHTML = '<span style="font-size:18px;font-weight:700">🎧 ' + escHTML(q.ja) + '</span>';
+  else if(q.usage) $("prompt").innerHTML = '<span class="en" style="font-size:21px;font-weight:500">' + escHTML(q.ja).replace(/（　　）/g,'<span class="blank-sp">（　　）</span>').replace(/\*([^*]+)\*/g,'<b class="hl">$1</b>').replace(/\s+(B:)/g,'<br>$1') + '</span>';
   else $("prompt").innerHTML = '<span class="en" style="font-size:22px;font-weight:500">' + escHTML(q.ja).replace("（　　）",'<span class="blank-sp">（　　）</span>').replace(/\s+(B:)/g,'<br>$1') + '</span>';
   $("cat").textContent = q.cat + "｜" + q.role;
   $("feedback").innerHTML = "";
@@ -1420,6 +1438,8 @@ function loadChoiceQ(q){
   const hb = document.createElement("button"); hb.className = "btn ghost small"; hb.style.cssText = "justify-self:end;margin-top:2px"; hb.textContent = "ヒント（まちがいを1つ消す）";
   hb.onclick = ()=>choiceHint(q, hb);
   box.appendChild(hb);
+  // 使い方の「空所」問題は、答えが1つに決まるように会話の訳を先に見せる
+  if(q.usage==="fill"){ $("trans").textContent = "訳：" + q.jaT; $("trans").classList.remove("hidden"); }
   if(q.listen) playListen(q);
   else if(soundOn) speakChain(choiceSteps(q));
   startT = performance.now();
@@ -1455,11 +1475,14 @@ function listenScript(q, fb){
 }
 // 4択の読み上げ：空所は長めの「ポン」。そのあと「選択肢」と言って番号と語句を別々に読む（ヒントで消した選択肢は読まない）
 function choiceSteps(q){
-  const [before, after] = q.ja.split("（　　）");
   const steps = [];
-  if(before.trim()) steps.push({text:before.trim(), lang:"en"});
-  steps.push({tone:"pon"});
-  if(after && after.trim().replace(/[.?!]/g,"")) steps.push({text:after.trim(), lang:"en"});
+  // 使い方の「意味」問題は会話文だけを読む（選択肢は日本語なので読まない）
+  if(q.usage==="mean") return [{text:q.en, lang:"en"}];
+  // 空所（いくつあっても）は長めの「ポン」
+  q.ja.replace(/\*/g,"").split("（　　）").forEach((part, i)=>{
+    if(i>0) steps.push({tone:"pon"});
+    if(part.trim().replace(/[.?!"]/g,"")) steps.push({text:part.trim(), lang:"en"});
+  });
   steps.push({text:"選択肢", lang:"ja"});
   q.choices.forEach((c,i)=>{ if(choiceGone.includes(i)) return; steps.push({text:String(i+1), lang:"en"}, {pause:350}, {text:c, lang:"en"}, {pause:500}); });
   return steps;
@@ -1489,7 +1512,8 @@ function pickChoice(btn, i, q){
   // すべての選択肢の横に意味を出す
   btns.forEach((b,k)=>{
     const m = q.listen ? q.listen.chJa[k] : CHOICE_MEAN[q.choices[k]]; if(m){ const sp = document.createElement("span"); sp.className = "cmean"; sp.textContent = m; b.appendChild(sp); }
-    // 選択肢ごとの発音ボタン（答えたあとに表示）
+    // 選択肢ごとの発音ボタン（答えたあとに表示）。日本語の選択肢（使い方の意味問題）には付けない
+    if(q.usage==="mean") return;
     const sb = document.createElement("span"); sb.className = "csay"; sb.textContent = "🔈"; sb.setAttribute("role","button"); sb.setAttribute("aria-label", q.choices[k] + " の発音を聞く");
     sb.onclick = e=>{ e.stopPropagation(); speak(q.choices[k]); };
     b.appendChild(sb);
@@ -1511,7 +1535,8 @@ function pickChoice(btn, i, q){
   }
   if(q.listen){ listenScript(q, fb); return; }
   const full = document.createElement("div"); full.className = "en"; full.style.cssText = "font-size:20px;margin-top:6px";
-  full.innerHTML = escHTML(q.en).replace(escHTML(q.choices[q.answer]), m=>'<b class="hl">'+m+'</b>').replace(/\s+(B:)/g,'<br>$1');
+  full.innerHTML = (q.usage ? escHTML(q.en.replace(/\u200b/g,"")).replace(new RegExp("(^|[^A-Za-z'])(" + q.uw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + "[a-z]*)(?![A-Za-z'])", "gi"), (m,a,b)=>a+'<b class="hl">'+b+'</b>')
+    : escHTML(q.en).replace(escHTML(q.choices[q.answer]), m=>'<b class="hl">'+m+'</b>')).replace(/\s+(B:)/g,'<br>$1');
   const ja = document.createElement("div"); ja.style.cssText = "font-size:14px;color:var(--ink-soft);margin-top:4px"; ja.innerHTML = escHTML(q.jaT).replace(/\s*(B：)/g,'<br>$1');
   const say = document.createElement("button"); say.className = "btn ghost small"; say.style.margin = "10px 8px 0 0"; say.textContent = "🔈 もう一度聞く";
   say.onclick = ()=>speakSeq([{text:q.en, lang:"en"}]);
@@ -2107,6 +2132,14 @@ const VOCAB = [
 ["名詞","decoration","飾りつけ"],["名詞","aunt","おば"],["名詞","uncle","おじ"],["名詞","plastic bottle","ペットボトル"],
 ["熟語","lay an egg","卵を産む"],["熟語","make money","お金を稼ぐ"],
 ].map(([pos,en,ja,syn])=>({pos,en,ja,syn}));
+// 級別の語（data/vocab_ext.js）を足す。lv＝いちばん低い段（中学→3級→準2級→2級→準1級→1級）、lvs＝出た英検の級
+const LV_NAME = {"中学":"中学", "3":"3級", "p2":"準2級", "2":"2級", "p1":"準1級", "1":"1級"};
+const LVS_NAME = {"3":"3級", "P":"準2級", "2":"2級", "Q":"準1級", "1":"1級"};
+(function(){
+  const lvOf = window.VOCAB_LV || {};
+  VOCAB.forEach(v=>{ const x = lvOf[v.en.toLowerCase().replace(/\s+/g," ")]; if(x){ v.lv = x[0]; v.lvs = x[1]; } });
+  (window.VOCAB_EXT || []).forEach(([en, ja, pos, lv, lvs])=>VOCAB.push({pos, en, ja, lv, lvs, ext:true}));
+})();
 
 /* 解説用の辞書データ：英語 → [品詞, [意味…], 例文, 例文の和訳, 音節区切り（アクセント付き）, 発音記号]
    例文と和訳の *…* が見出し語（赤字）。音節区切り・発音記号は CMU 発音辞書（米音）と英語の分綴パターンから機械的に作成 */
@@ -2118,15 +2151,21 @@ let vmode = "pos";  // えらび方
 /* 単語テストのえらび方。テーマはサブエージェントが仕分け、接頭辞・接尾辞・ペア・派生語・アクセントは手で選んだもの */
 const GROUPS = {"themes":[{"name":"海・自然・動植物","words":["feed","ant","aquarium","Atlantic","bark","bear","beetle","coast","countryside","desert","diver","earth","fisherman","forest","grass","harvest","horizon","hunt","insect","island","jellyfish","lifeguard","lobster","natural","nature","observe","outdoors","oyster","Pacific","path","planet","plant","puppy","rock","salmon","scenery","seed","shrimp","snake","space","spider","sunlight","surf","wave","wild","wood"]},{"name":"天気・災害","words":["climate","damage","blow","destroy","disaster","earthquake","emergency","fire","firefighter","forecast","freeze","freezing","melt","rainbow","rescue","shelter","storm","sunshine","temperature","thunderstorm"]},{"name":"食べ物・料理","words":["ingredient","avocado","bake","bakery","chef","delicious","dessert","diet","flavor","flour","fresh","frozen","grill","grocery","harvest","herb","honey","ketchup","lime","lobster","meal","nut","oven","oyster","pour","raw","recipe","roast","salmon","salty","sauce","sausage","seafood","serve","shrimp","spice","spicy","taste","vegetable","eat out","live on ～","take a bite"]},{"name":"学校・勉強","words":["graduate","knowledge","research","absent","attend","biology","calculator","campus","chemistry","concentrate","discussion","education","elementary","essay","examination","grade","graduation","homestay","instructor","lecture","memorize","pass","passage","phrase","presentation","principal","professor","semester","spell","spelling","tutor","uniform","by heart","graduate from ～","hand in ～","look up ～"]},{"name":"仕事・職業","words":["apply","career","scientist","actor","agency","application","assistant","astronaut","bonus","boss","branch","business","chef","clerk","co-worker","dentist","designer","director","document","earn","employee","engineer","expert","factory","firefighter","fisherman","form","full-time","guard","guide","hire","instructor","interview","lawyer","lifeguard","manager","mayor","officer","organization","part-time","photographer","police","politician","presentation","professional","project","researcher","retire","soldier","workplace","go out of business","in charge of ～","on business","work for ～"]},{"name":"旅行・交通","words":["arrange","passenger","sightseeing","souvenir","traffic","vehicle","abroad","accident","adventure","airline","aisle","arrive","avenue","boarding","castle","crash","crowded","downtown","engine","Europe","explore","explorer","fare","flight","foreign","gasoline","guide","highway","homestay","horn","ID","journey","license","nonsmoking","pack","park","platform","reservation","reserve","sail","scenery","sign","signal","subway","temple","tour","tourist","track","travel","truck","wheel","check in","check out","get in ～","get lost","get on ～","get out of ～","give A a ride","go on a tour","leave for ～","make a reservation","on board ～","on foot","pick A up","see A off"]},{"name":"体・健康・病院","words":["disease","health","medicine","healthy","breathe","clinic","cough","dental","dentist","die","diet","exercise","fat","fever","fitness","headache","hurt","ill","knee","operation","pain","patient","physically","smoker","stomach","stretch","throat","treatment","yoga","be in the hospital","be injured","be sick in bed","go to the doctor","have a sore throat","in shape"]},{"name":"買い物・お金","words":["borrow","lend","deliver","customer","price","product","souvenir","expensive","bakery","bill","bonus","brand","cart","cash","cheap","clerk","counter","coupon","credit","department","diamond","discount","display","earn","fare","fashion","fee","fit","gift","goods","grocery","mall","market","order","pay","profit","purse","receipt","rent","rental","sale","save","scarf","shopper","suit","wallet","wealthy","be sold out","for free","go out of business","on sale","pay for ～","try on ～"]},{"name":"環境・社会・政治","words":["waste","citizen","community","environment","government","pollution","population","resident","society","tradition","trash","arrest","capital","charity","chemical","crime","custom","debate","energy","fair","flag","freedom","garbage","harmful","international","mayor","nation","national","nationality","official","plastic","policy","politician","president","public","recycle","state","trade","volunteer","vote"]},{"name":"気持ち・性格","words":["complain","respect","worry","nervous","foolish","wise","polite","rude","kind","careless","brave","generous","honest","selfish","cruel","thoughtful","look forward to","be proud of","afraid","amazing","appreciate","boring","calm","comfortable","confident","curious","cute","disappoint","dislike","emotion","fear","friendly","happiness","hate","imagination","impression","laughter","lonely","luck","mad","pride","regret","scare","scared","scary","shy","smart","stressful","surprise","tear","unfriendly","upset","be afraid of ～","be grateful for ～","be impressed with ～","be jealous of ～","be satisfied with ～","be sick of ～","be worried about ～","cheer A up","feel sorry for ～","let ～ down"]},{"name":"家・家事・生活","words":["repair","trash","refrigerator","address","apartment","asleep","awake","backyard","blanket","bookshelf","cleaner","closet","clothes","clothing","decorate","dress","elevator","envelope","furniture","garbage","habit","heater","housework","indoors","laundry","lifestyle","makeup","neighborhood","noise","noisy","oven","rent","residence","restroom","sheet","shelf","stair","upstairs","wake","wallpaper","wipe","clean up (～)","do the laundry","put away ～","sleep well","stay up late"]},{"name":"テクノロジー・メディア","words":["invent","technology","advertise","article","battery","broadcast","channel","commercial","download","electric","electronic","electronics","engine","engineer","file","headphone","Internet","invention","keyboard","laptop","manual","network","online","print","printer","projector","publish","screen","smartphone","tablet","web","call (A) back"]},{"name":"スポーツ・趣味・芸術","words":["audience","actor","amusement","athlete","author","award","ballet","beat","beginner","championship","character","cheer","classical","climb","coach","compete","cycle","design","designer","director","diver","draw","entertainment","event","exercise","exhibit","fan","film","firework","fitness","gallery","instrument","jazz","judge","knit","magic","match","membership","mystery","novel","Olympics","orchestra","paint","perform","performance","photograph","photographer","photography","poem","practice","puzzle","race","rhythm","science fiction","score","sketch","statue","surf","teammate","teamwork","tournament","victory","win","yoga"]},{"name":"人・家族・人間関係","words":["celebrate","invite","neighbor","take care of","get along with","adult","ancestor","anniversary","apologize","argue","babysit","boyfriend","chat","childhood","congratulation","conversation","couple","co-worker","elderly","enemy","female","fight","generation","grandparent","greet","guest","handsome","hero","hug","human","husband","invitation","kid","ma'am","male","marry","neighborhood","nephew","niece","partner","relative","teenager","bring up ～","get married (to A)","have a baby","introduce A to B","keep one's promise","look after ～","make friends with A","shake hands","take after ～"]}],"pre":[{"name":"com-/con-/col-","note":"一緒に・すっかり","words":["combine","communicate","compete","complete","completely","compare","community","connect","contact","contain","collect","concentrate","conversation","convenient","correct"]},{"name":"pro-","note":"前へ","words":["protect","provide","produce","product","promise","promote","project","professional"]},{"name":"re-","note":"再び・元へ・後ろへ","words":["recycle","return","replace","repair","review","refresh","remind","remove","reply","reduce","reaction","remain","release","research","reserve","remember","report","rescue","retire"]},{"name":"dis-","note":"反対・離れて","words":["disappear","dislike","disappoint","discover","discovery"]},{"name":"un- / in-","note":"〜でない（打ち消し）","words":["unfortunately","unfriendly","unusual","unlike","independent"]},{"name":"uni-","note":"1つ","words":["uniform","unique"]},{"name":"in- / im-","note":"中に・中へ","words":["include","inside","indoors","introduce","impression","insect"]},{"name":"ex-","note":"外へ","words":["express","exchange","exhibit","explain","extra","explore","expect"]},{"name":"pre-","note":"前もって・前に","words":["prepare","prevent","presentation"]},{"name":"inter-","note":"〜の間","words":["international","Internet","interview"]},{"name":"de-","note":"下へ・離れて","words":["decrease","destroy","describe","depend","delay"]}],"suf":[{"name":"-tion / -sion","note":"名詞：〜すること","words":["information","pollution","population","tradition","application","attention","conversation","direction","education","examination","generation","graduation","imagination","instruction","invention","invitation","location","operation","organization","presentation","reaction","reservation","discussion","impression","objection"]},{"name":"-ment","note":"名詞：〜すること・もの","words":["environment","equipment","government","amusement","announcement","entertainment","statement","treatment"]},{"name":"-ness / -ity","note":"名詞：〜さ・性質","words":["happiness","fitness","ability","activity","majority","nationality","popularity","reality","quality","community"]},{"name":"-ful / -less","note":"形容詞：〜に満ちた／〜がない","words":["useful","thoughtful","careful","colorful","harmful","helpful","stressful","successful","awful","careless"]},{"name":"-able / -ible","note":"形容詞：〜できる","words":["available","comfortable","suitable","valuable","possible"]},{"name":"-ous","note":"形容詞：〜の多い・〜の性質の","words":["dangerous","nervous","serious","various","generous","curious","delicious"]},{"name":"-al","note":"形容詞：〜の・〜に関する","words":["traditional","additional","central","classical","international","national","natural","personal","professional","typical","official"]},{"name":"-er / -or / -ist / -ian（人）","note":"名詞：〜する人","words":["customer","passenger","beginner","designer","diver","engineer","explorer","firefighter","manager","officer","owner","photographer","researcher","shopper","smoker","teenager","co-worker","actor","director","instructor","professor","visitor","scientist","dentist","tourist","politician","fisherman"]},{"name":"-er / -or（もの）","note":"名詞：〜するもの・道具","words":["cleaner","heater","printer","calculator","elevator","refrigerator","projector"]},{"name":"-ize","note":"動詞：〜にする・〜化する","words":["apologize","memorize","organize","realize","recognize","specialize"]},{"name":"-ly（副詞）","note":"副詞：〜に・〜く","words":["especially","actually","probably","finally","carefully","certainly","clearly","completely","deeply","easily","eventually","exactly","extremely","gradually","heavily","hopefully","immediately","luckily","mostly","naturally","nicely","originally","physically","poorly","quickly","recently","sincerely","suddenly","surprisingly","totally","unfortunately","wrongly"]},{"name":"-ly なのに形容詞","note":"形容詞：名詞＋-ly","words":["friendly","unfriendly","lonely","elderly","likely","daily"]},{"name":"-ly で意味が変わる","note":"hard→hardly（ほとんど〜ない）のように元の語と意味が離れる","words":["hardly","lately","nearly","shortly","rarely"]}],"pairs":[["desert","dessert"],["quiet","quite","quit"],["advice","advise"],["rise","raise"],["lie","lay"],["lend","borrow"],["accept","except"],["though","through","thought"],["later","lately"],["sail","sale"],["weigh","weight"],["row","raw"],["fare","fair"],["price","prize"],["clothes","clothing"]],"fams":[["success","succeed","successful"],["care","careful","carefully","careless"],["nation","national","nationality"],["nature","natural","naturally"],["luck","luckily"],["danger","dangerous"],["health","healthy"],["tradition","traditional"],["invent","invention"],["invite","invitation"],["discover","discovery"],["imagine","imagination"],["important","importance"],["convenient","convenience"],["photograph","photographer","photography"],["research","researcher"],["explore","explorer"],["discuss","discussion"],["announce","announcement"],["reserve","reservation"],["real","reality","realize"],["harm","harmful"],["freeze","freezing","frozen"],["chemistry","chemical"],["electric","electronic","electronics"],["complete","completely"],["exact","exactly"],["certain","certainly"],["clear","clearly"],["usual","unusual"],["friendly","unfriendly"],["relax","relaxing"],["scare","scared","scary"],["design","designer"],["act","active","activity","actor"],["add","additional"],["apply","application"],["direct","direction","director"],["graduate","graduation"],["instruction","instructor"],["organize","organization"],["perform","performance"],["produce","product"],["rent","rental"],["safe","safety"],["special","specialize"],["spell","spelling"],["train","training"],["value","valuable"],["weigh","weight"],["wood","wooden"],["choose","choice"],["die","dead"]],"acc":["event","idea","career","technique","engineer","volunteer","percent","ballet","design","designer","commercial","receipt","avocado","apartment","balance","comment","elevator","energy","image","Internet","orchestra","recipe","service","tournament","manager","damage","average","interview","vegetable","comfortable","diamond","Europe"]};
 const BOOK_V = [["直前BOOK ①自然・環境", ["cause", "collect", "concern", "damage", "desert", "disappear", "effort", "environment", "garbage", "method", "plastic bottle", "protect", "recycle", "solve", "temperature"]], ["直前BOOK ②動物・植物", ["ability", "develop", "distance", "grow", "insect", "inside", "lay an egg", "local", "plant", "nature", "reason", "several", "taste", "type", "unusual"]], ["直前BOOK ③ビジネス", ["actually", "area", "common", "compete", "continue", "create", "decoration", "describe", "design", "expensive", "expert", "invention", "make money", "originally", "produce", "product", "provide", "purpose", "quality", "service", "spread", "successful", "technique", "tool", "tourist", "trade", "traditional", "travel", "value", "wealthy"]], ["直前BOOK ④生活", ["aunt", "chance", "close", "comfortable", "communicate", "community", "invite", "medicine", "nephew", "niece", "recommend", "retire", "share", "uncle", "upset"]]];
-const VMODES = [["pos","品詞"],["theme","テーマ"],["book","直前BOOK"],["pre","語のはじめ"],["suf","語の終わり"],["pair","まぎらわしいペア"],["fam","派生語"],["acc","アクセント注意"],["weak","苦手・未学習"]];
+const VMODES = [["level","級別"],["pos","品詞"],["theme","テーマ"],["book","直前BOOK"],["pre","語のはじめ"],["suf","語の終わり"],["pair","まぎらわしいペア"],["fam","派生語"],["acc","アクセント注意"],["weak","苦手・未学習"]];
 const VMAP = Object.fromEntries(VOCAB.map(v=>[v.en, v]));
+// 中学の語の解説（意味ごとの一覧と会話の例文）を足す
+Object.entries(window.DICT_EXT || {}).forEach(([k, v])=>{ if(!DICT[k]) DICT[k] = v; });
 // ペア・派生語の相手（4択に優先して入れる）
 const PARTNER = {};
 [["pair",GROUPS.pairs],["fam",GROUPS.fams]].forEach(([k,sets])=>sets.forEach(set=>set.forEach(w=>{ (PARTNER[k] = PARTNER[k] || {})[w] = set; })));
 function vGroups(m){
   const pick = ws => ws.map(w=>VMAP[w]).filter(Boolean);
-  if(m==="pos") return VPOS.map(p=>({name:p, words: p==="すべて" ? VOCAB : VOCAB.filter(v=>v.pos===p)}));
+  // 品詞：もともとの準2級向けの語だけ（級別で足した語は「級別」から）
+  if(m==="pos"){ const base = VOCAB.filter(v=>!v.ext); return VPOS.map(p=>({name:p, words: p==="すべて" ? base : base.filter(v=>v.pos===p)})).filter(g=>g.words.length); }
   if(m==="theme") return GROUPS.themes.map(g=>({name:g.name, words:pick(g.words)}));
+  // 級別：出たことがあるいちばん低い段に入れる（例：1級にも出るが3級にも出た語は3級）
+  if(m==="level") return [["中学","中学の教科書の単語。英検に出た級も表示します"],["3","3級で初めて出た語"],["p2","準2級で初めて出た語（3級には出ていない）"],["2","2級で初めて出た語"],["p1","準1級で初めて出た語"],["1","1級だけに出た語"]]
+    .map(([k, note])=>({name: LV_NAME[k] + "レベル", note, words: VOCAB.filter(v=>v.lv===k)}));
   // 準二級合格レッスン 直前対策BOOK「覚えておきたい テーマ別語句」001〜075（本の順）
   if(m==="book") return [{name:"直前BOOK すべて", words:pick(BOOK_V.flatMap(g=>g[1]))}].concat(BOOK_V.map(([name,ws])=>({name, words:pick(ws)})));
   if(m==="pre" || m==="suf") return GROUPS[m].map(g=>({name:g.name, note:g.note, words:pick(g.words)}));
@@ -2180,7 +2219,7 @@ let chainId = 0;  // 読み上げの連続（speakChain）を止めるための�
 
 /* 英語の読み上げ：前もって AI 音声（Kokoro・heart）で作った音声ファイル（audio/en/）があればそれを流す。
    ないとき・流せないときは端末の声で読む。ファイル名は英文を normEn でそろえてから cyrb53 で作る */
-function normEn(t){ return String(t).replace(/[〜～]|\.\.\./g," ").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g," ").trim(); }
+function normEn(t){ return String(t).replace(/\u200b/g,"").replace(/[〜～]|\.\.\./g," ").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/\s+/g," ").trim(); }
 function cyrb53(str){
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for(let i=0;i<str.length;i++){ const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
@@ -2389,17 +2428,19 @@ function renderVChips(){
   $("vStartBtn").innerHTML = g.words.length ? '<span class="vt"><span>10</span><span>問</span><span>ス</span><span>タ</span><span class="rot">ー</span><span>ト</span></span>' : '<span class="vt">' + [..."単語なし"].map(c=>"<span>"+c+"</span>").join("") + '</span>';
 }
 function setTab(t){
-  if(t==="listen"){ listenMode = true; t = "sent"; $("tabListen").setAttribute("aria-pressed", true); }
-  else { if(t==="sent") listenMode = false; $("tabListen").setAttribute("aria-pressed", false); }
+  if(t==="listen" || t==="usage"){ tabKind = t; t = "sent"; }
+  else if(t==="sent") tabKind = "sent";
+  $("tabListen").setAttribute("aria-pressed", t==="sent" && tabKind==="listen");
+  $("tabUsage").setAttribute("aria-pressed", t==="sent" && tabKind==="usage");
   if(t==="sent"){
-    if(listenMode && !LISTEN_CATS.includes(cat) && cat!=="すべて"){ cat = LISTEN_CATS[0]; deck = []; }
-    if(!listenMode && LISTEN_CATS.includes(cat)){ cat = "すべて"; deck = []; }
-    $("sentLead").textContent = listenMode ? "英語を聞いて、質問の答えを選びます。1回10問。答えたあと、放送文と訳が見られます。" : "日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。";
+    if(cat!=="すべて" && catKind(cat)!==tabKind){ cat = tabKind==="sent" ? "すべて" : tabKind==="listen" ? LISTEN_CATS[0] : USAGE_CATS[0]; deck = []; }
+    $("sentLead").textContent = tabKind==="listen" ? "英語を聞いて、質問の答えを選びます。1回10問。答えたあと、放送文と訳が見られます。"
+      : tabKind==="usage" ? "中学で習う単語を、意味ごとの会話の中で練習します。「空所」は（　）に入る語を、「意味」は太字の語がどの意味かを選びます。" : "日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。";
     renderChips();
   }
   if(t==="sent" || t==="vocab") mode = t;
   [["tabSent","sentPanel","sent"],["tabVocab","vocabPanel","vocab"],["tabEssay","essayPanel","essay"],["tabLog","logPanel","log"],["tabRank","rankPanel","rank"]].forEach(([b,pn,k])=>{
-    $(b).setAttribute("aria-pressed", t===k && !(k==="sent" && listenMode));
+    $(b).setAttribute("aria-pressed", t===k && !(k==="sent" && tabKind!=="sent"));
     $(pn).classList.toggle("hidden", t!==k);
   });
   if(t==="rank") renderRanking();
@@ -2437,7 +2478,7 @@ function loadV(){
   $("vnum").textContent = qi+1;
   const g = vmode==="pos" ? null : curGroup();
   const partners = (PARTNER[vmode] || {})[q.en];
-  $("vpos").textContent = q.pos + (q.pos==="性格の形容詞" ? "｜It is ～ of 人 to …（〜するとは…だ）" : q.pos==="独立不定詞" ? "｜文の頭に置いて、文全体にかかる決まった言い方" : "")
+  $("vpos").textContent = (q.lv ? "【" + LV_NAME[q.lv] + "レベル" + (q.lvs ? "・出た級 " + [...q.lvs].map(c=>LVS_NAME[c]).join("／") : "") + "】" : "") + q.pos + (q.pos==="性格の形容詞" ? "｜It is ～ of 人 to …（〜するとは…だ）" : q.pos==="独立不定詞" ? "｜文の頭に置いて、文全体にかかる決まった言い方" : "")
     + (g ? "｜" + (partners ? partners.join(" / ") : g.name + (g.note && (vmode==="pre"||vmode==="suf") ? "（" + g.note + "）" : "")) : "");
   $("vfeedback").innerHTML = "";
   const e2j = vdir==="e2j";
@@ -2447,7 +2488,9 @@ function loadV(){
   $("speakBtn").setAttribute("aria-label", e2j ? "発音を聞く" : "日本語を聞く");
   // 3 distractors: same part of speech first, different meaning and spelling
   const pool = shuffle(VOCAB.filter(v=>v.en!==q.en && v.ja!==q.ja && !(q.syn && v.syn===q.syn) && !similarJa(v.ja, q.ja)));
-  const same = pool.filter(v=>v.pos===q.pos), other = pool.filter(v=>v.pos!==q.pos);
+  // 同じ品詞・同じ級の語を優先する（3級の問題に1級の語ばかり並ばないように）
+  const lvRank = v=> (v.pos===q.pos ? 0 : 2) + (v.lv===q.lv ? 0 : 1);
+  const same = pool.filter(v=>v.pos===q.pos).sort((a,b)=>lvRank(a)-lvRank(b)), other = pool.filter(v=>v.pos!==q.pos).sort((a,b)=>lvRank(a)-lvRank(b));
   // ペア・派生語のときは、相手の語を優先して選択肢に入れる（意味が同じものは除く）
   const mates = (partners || []).map(w=>VMAP[w]).filter(v=>v && v.en!==q.en && v.ja!==q.ja);
   // 選択肢どうしでも訳・つづりが重ならないようにする
@@ -2826,6 +2869,7 @@ $("tabEssay").onclick = ()=>setTab("essay");
 $("essayBack").onclick = ()=>{ stopVoice(); show("startScreen"); setTab("essay"); };
 $("tabSent").onclick = ()=>setTab("sent");
 $("tabListen").onclick = ()=>setTab("listen");
+$("tabUsage").onclick = ()=>setTab("usage");
 $("tabVocab").onclick = ()=>setTab("vocab");
 $("vStartBtn").onclick = ()=>{ ac(); nextVocab(); };
 $("speakBtn").onclick = ()=> vdir==="e2j" ? speak(round[qi].en) : speakJa(round[qi].ja);
@@ -2854,7 +2898,7 @@ function pickItems(){
 function openPick(m){ pickMode = m; pickFilter = "all"; pickNgMin = 1; drawPick(); show("pickScreen"); }
 function drawPick(){
   const st = qStats(), all = pickItems();
-  $("pickTitle").textContent = (pickMode==="sent" ? (listenMode ? "リスニング｜" : "ならべかえ｜") + (cat==="すべて" ? "すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
+  $("pickTitle").textContent = (pickMode==="sent" ? ({listen:"リスニング｜", usage:"使い方｜"}[tabKind] || "ならべかえ｜") + (cat==="すべて" ? "すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
   chipRow("pfilter", PFILTERS, pickFilter, v=>{ pickFilter = v; drawPick(); });
   ngMinRow("pngmin", pickFilter==="ng", all, st, pickNgMin, v=>{ pickNgMin = v; drawPick(); });
   const done = all.filter(x=>st[x.key]);
@@ -3219,7 +3263,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004133830";
+const APP_VER = "20261004140626";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
