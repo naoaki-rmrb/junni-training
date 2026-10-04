@@ -262,6 +262,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
       <p class="label">問題一覧（この端末で解いた結果）</p>
       <div class="chips" id="lchips" style="margin-bottom:10px"></div>
       <div class="chips" id="lfilter" style="margin-bottom:12px"></div>
+      <div class="chips hidden" id="lngmin" style="margin:-4px 0 12px"></div>
       <p class="lsum" id="lsum"></p>
       <ul class="qlist" id="qlist"></ul>
     </div>
@@ -300,6 +301,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   </div>
   <p class="label">問題をタップすると、そこから10問はじめます（並びの順に出題）</p>
   <div class="chips" id="pfilter" style="margin-bottom:10px"></div>
+  <div class="chips hidden" id="pngmin" style="margin:-4px 0 10px"></div>
   <p class="lsum" id="psum"></p>
   <ul class="qlist" id="plist"></ul>
 </section>
@@ -1964,6 +1966,8 @@ function vGroups(m){
   if(m==="weak"){
     const st = qStats(), sk = v => st["vocab:"+v.en];
     return [{name:"まちがえたことがある", words:VOCAB.filter(v=>sk(v) && sk(v).ng>0)},
+            {name:"2回以上まちがえた", words:VOCAB.filter(v=>sk(v) && sk(v).ng>=2)},
+            {name:"3回以上まちがえた", words:VOCAB.filter(v=>sk(v) && sk(v).ng>=3)},
             {name:"最後にまちがえた", words:VOCAB.filter(v=>sk(v) && sk(v).last!=="正解")},
             {name:"まだやっていない", words:VOCAB.filter(v=>!sk(v))}];
   }
@@ -2333,7 +2337,14 @@ $("tabRank").onclick = ()=>setTab("rank");
 $("tabLog").onclick = ()=>setTab("log");
 
 /* ===== 問題一覧から開始地点を選ぶ ===== */
-let pickMode = "sent", pickFilter = "all";
+let pickMode = "sent", pickFilter = "all", pickNgMin = 1;
+// 「まちがえたことがある」を、まちがえた回数で絞る（○回以上）。各ボタンに当てはまる数を出す
+const NG_MINS = [1,2,3,5];
+function ngMinRow(boxId, show, items, st, cur, onPick){
+  const box = $(boxId); box.classList.toggle("hidden", !show);
+  if(!show) return;
+  chipRow(boxId, NG_MINS.map(n=>[n, "×" + n + "回以上（" + items.filter(x=>st[x.key] && st[x.key].ng>=n).length + "）"]), cur, onPick);
+}
 const PFILTERS = [["all","すべて"],["new","未学習"],["done","学習済み"],["ng","まちがえたことがある"],["last","最後にまちがえた"]];
 function pickItems(){
   if(pickMode==="sent"){
@@ -2342,17 +2353,18 @@ function pickItems(){
   }
   return curGroup().words.map(q=>({q, key:"vocab:"+q.en, t1:q.en, t2:q.ja, sub:q.pos}));
 }
-function openPick(m){ pickMode = m; pickFilter = "all"; drawPick(); show("pickScreen"); }
+function openPick(m){ pickMode = m; pickFilter = "all"; pickNgMin = 1; drawPick(); show("pickScreen"); }
 function drawPick(){
   const st = qStats(), all = pickItems();
   $("pickTitle").textContent = (pickMode==="sent" ? "ならべかえ｜" + (cat==="すべて" ? "すべて" : shortCat(cat)) : "単語テスト｜" + curGroup().name);
   chipRow("pfilter", PFILTERS, pickFilter, v=>{ pickFilter = v; drawPick(); });
+  ngMinRow("pngmin", pickFilter==="ng", all, st, pickNgMin, v=>{ pickNgMin = v; drawPick(); });
   const done = all.filter(x=>st[x.key]);
   $("psum").textContent = "全" + all.length + "問　学習済み " + done.length + "　未学習 " + (all.length-done.length)
     + "　まちがえたことがある " + done.filter(x=>st[x.key].ng>0).length;
   const list = all.filter(x=>{
     const s2 = st[x.key];
-    return pickFilter==="all" || (pickFilter==="new" ? !s2 : !!s2 && (pickFilter==="done" || (pickFilter==="ng" ? s2.ng>0 : s2.last!=="正解")));
+    return pickFilter==="all" || (pickFilter==="new" ? !s2 : !!s2 && (pickFilter==="done" || (pickFilter==="ng" ? s2.ng>=pickNgMin : s2.last!=="正解")));
   });
   const ul = $("plist"); ul.innerHTML = "";
   if(!list.length){ const li = document.createElement("li"); li.textContent = "あてはまる問題はありません。"; li.style.padding = "8px 2px"; ul.appendChild(li); return; }
@@ -2552,7 +2564,7 @@ function saveStats(m, at){
   lsSet(QS_KEY, JSON.stringify(st));
 }
 
-let lmode = "sent", lfilter = "all";
+let lmode = "sent", lfilter = "all", lNgMin = 1;
 const LFILTERS = [["all","すべて"],["ng","まちがえたことがある"],["last","最後にまちがえた"],["new","まだやっていない"]];
 // きろくタブの表示切り替え（日付ごと／問題一覧）。最初は日付ごと
 let lview = "day";
@@ -2570,13 +2582,14 @@ function drawLog(){
   const st = qStats();
   const all = lmode==="sent" ? DATA.map(d=>({grp:d.cat, t1:d.ja, t2:d.en, key:"sent:"+d.en}))
                              : VOCAB.map(v=>({grp:v.pos, t1:v.ja, t2:v.en, key:"vocab:"+v.en}));
+  ngMinRow("lngmin", lfilter==="ng", all, st, lNgMin, v=>{ lNgMin = v; drawLog(); });
   const done = all.filter(q=>st[q.key]);
   const lastOk = done.filter(q=>st[q.key].last==="正解").length;
   const everNg = done.filter(q=>st[q.key].ng>0).length;
   $("lsum").textContent = "全" + all.length + "問　やった " + done.length + "問　最後に正解 " + lastOk + "問　まちがえたことがある " + everNg + "問";
   const list = all.filter(q=>{
     const s = st[q.key];
-    return lfilter==="all" || (lfilter==="new" ? !s : s && (lfilter==="ng" ? s.ng>0 : s.last!=="正解"));
+    return lfilter==="all" || (lfilter==="new" ? !s : s && (lfilter==="ng" ? s.ng>=lNgMin : s.last!=="正解"));
   });
   const ul = $("qlist"); ul.innerHTML = "";
   if(!list.length){ const li = document.createElement("li"); li.textContent = "あてはまる問題はありません。"; li.style.padding = "8px 2px"; ul.appendChild(li); }
@@ -2666,7 +2679,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004094028";
+const APP_VER = "20261004094549";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
