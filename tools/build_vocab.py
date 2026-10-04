@@ -31,8 +31,16 @@ def short_ja(m):
     s = re.sub(r"\s+", " ", s).strip(" 　、")
     return s or m
 JHS = {}   # key -> {en, pos(code), senses:[{pos, m, en[], ja[]}]}
-for r in rows:
+# 例文の点検で見つかった誤りの修正（tools/usage_fixes.json：行番号 → 直した英文・和訳）
+FIX = {}
+if os.path.exists(os.path.join(here, "usage_fixes.json")):
+    for f in json.load(open(os.path.join(here, "usage_fixes.json"), encoding="utf-8")): FIX[f["id"]] = f
+for ri, r in enumerate(rows):
     if not r[1]: continue
+    if ri in FIX:
+        f = FIX[ri]; r = list(r)
+        if f.get("fix_en"): r[5] = "\n".join(f["fix_en"])
+        if f.get("fix_ja"): r[7] = "\n".join(f["fix_ja"])
     w = str(r[1]).strip(); pc = str(r[2] or "").strip()[:1]
     k = key(w)
     o = JHS.setdefault(k, {"en": w, "pos": pc, "senses": []})
