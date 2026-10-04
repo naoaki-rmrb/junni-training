@@ -2013,7 +2013,10 @@ function kOrder(){
     const b = document.createElement("button"); b.className = "tile ktile"; b.textContent = K.right(k);
     b.onclick = ()=>{
       if(locked) return;
-      if(fits(k)){ play("tap"); pl.push(k); kOrder(); return; }
+      if(fits(k)){ play("tap"); pl.push(k); kOrder();
+        // 英訳は、置いた英語のかたまりを読み上げる
+        if(K.en && soundOn) speak(x.chunks[k].en.replace(/^[AB]:\s*/,""));
+        return; }
       K.misses++; play("wrong");
       b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
       const nexts = x.chunks.map((c,j)=>j).filter(fits).map(j=>"「" + x.chunks[j].role + "」");
@@ -4096,7 +4099,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004202606";
+const APP_VER = "20261004225407";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
