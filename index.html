@@ -1539,6 +1539,12 @@ function fillTagBar(el, key){
   });
 }
 // 💯 もう大丈夫 を付けた問題は、ふつうの「10問スタート」では出さない（全部付いているときはそのまま出す）。問題一覧から選んだときは出る
+// 出す順番：まだやっていない問題 → 最後にまちがえた問題 → 最後に正解した問題（同じ組の中は元の順番のまま）
+function prio(list, prefix){
+  let st = {}; try{ st = qStats(); }catch(e){}
+  const rank = d => { const o = st[prefix + d.en]; return !o ? 0 : o.last !== "正解" ? 1 : 2; };
+  return list.map((d,i)=>[rank(d), i, d]).sort((a,b)=>a[0]-b[0] || a[1]-b[1]).map(x=>x[2]);
+}
 function skipOk(list, prefix){ const t = allTags(); const r = list.filter(d=>!(t[prefix + d.en] || []).includes("ok")); return r.length ? r : list; }
 const TAG_HELP = {star:"なんとなく引っかかった問題", again:"正解したけど自信がない。あとでもう一度", ask:"先生や家の人に聞きたい", test:"テストの直前に見直したい大事な問題", ok:"完全に覚えた。ふつうの「10問スタート」では出なくなる（問題一覧から選べば出る）"};
 function tagHelp(){
@@ -1818,12 +1824,12 @@ function nextRound(list, keepOrder){
   if(list){ round = keepOrder ? list.slice() : shuffle(list); }
   else if(ORDERED.includes(cat) || CAT_GROUPS[cat]){
     // テストの順番どおりに10問ずつ。最後まで行ったら最初に戻る（Wアカ すべて は中の場面を順に）
-    if(!deck.length) deck = skipOk(CAT_GROUPS[cat] ? groupCats(cat).flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat), "sent:");
+    if(!deck.length) deck = prio(skipOk(CAT_GROUPS[cat] ? groupCats(cat).flatMap(c=>DATA.filter(d=>d.cat===c)) : DATA.filter(d=>d.cat===cat), "sent:"), "sent:");
     round = deck.splice(0, Math.min(10, deck.length));
   }
   else{
     // draw from a deck so questions don't repeat until the category runs out
-    if(deck.length < 10){ deck = deck.concat(shuffle(skipOk(DATA.filter(d=>(cat==="すべて" && inMode(d))||d.cat===cat), "sent:"))); }
+    if(deck.length < 10){ deck = deck.concat(prio(shuffle(skipOk(DATA.filter(d=>(cat==="すべて" && inMode(d))||d.cat===cat), "sent:")), "sent:")); }
     round = deck.splice(0, Math.min(10, deck.length));
   }
   qi = 0; results = [];
@@ -3223,7 +3229,7 @@ function nextVocab(list, keepOrder){
   mode = "vocab";
   if(list){ round = keepOrder ? list.slice() : shuffle(list); }
   else{
-    if(vdeck.length < 10){ vdeck = vdeck.concat(shuffle(skipOk(vWords(curGroup()), "vocab:").filter(v=>!vdeck.includes(v)))); }
+    if(vdeck.length < 10){ vdeck = vdeck.concat(prio(shuffle(skipOk(vWords(curGroup()), "vocab:").filter(v=>!vdeck.includes(v))), "vocab:")); }
     round = vdeck.splice(0, Math.min(10, vdeck.length));
   }
   qi = 0; results = [];
@@ -4074,7 +4080,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004190838";
+const APP_VER = "20261004201950";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
