@@ -2388,7 +2388,7 @@ function finish(){
   saveRecord(okN, results.length, okTimes.length ? okTimes.reduce((a,b)=>a+b,0)/okTimes.length : null);
 }
 
-$("startBtn").onclick = ()=>{ ac(); mode="sent"; nextRound(); };
+$("startBtn").onclick = ()=>{ ac(); srcSel = null; mode="sent"; nextRound(); };
 $("soundBtn2").onclick = ()=>$("soundBtn").onclick();
 $("soundBtn").onclick = ()=>{ soundOn=!soundOn; try{localStorage.setItem("narabekae-sound", soundOn?"on":"off");}catch(e){} renderSoundBtn(); if(soundOn) play("tap"); };
 renderSoundBtn();
@@ -3154,6 +3154,7 @@ function renderVChips(){
 
 /* テキスト・試験から選ぶ：テキストや試験ごとに、ならべかえ・リスニング・和訳・英訳・単語・英作文の問題をまとめる */
 const EXAM_NAME = "2026.10.04 英検準二級 本番試験";
+let srcSel = null;   // 「テキスト・試験」で押したボタン（選びなおしでそこにもどる）
 const EXAM_GROUP = EXAM_NAME + "（筆記 すべて）";
 if(window.EXAM_Q) CAT_GROUPS[EXAM_GROUP] = EXAM_CATS.slice();
 // テキストからまとめて始める用（場面のボタンには出ない）
@@ -3175,7 +3176,10 @@ function renderSrc(){
     const bx = sec.querySelector(".srcbtns");
     items.forEach(([label, fn, keys])=>{
       if(keys && !keys.length) return;
-      const b = document.createElement("button"); b.className = "chip srcbtn"; b.textContent = label; b.onclick = fn;
+      const b = document.createElement("button"); b.className = "chip srcbtn"; b.textContent = label;
+      const id = title + "｜" + label;
+      b.onclick = ()=>{ srcSel = id; fn(); };
+      if(srcSel === id){ b.setAttribute("aria-pressed", "true"); sec.open = true; setTimeout(()=>b.scrollIntoView({block:"center"}), 50); }
       if(keys) paintHeat(b, heatOf(keys, hst));
       bx.appendChild(b);
     });
@@ -3693,10 +3697,14 @@ $("tabKata").onclick = ()=>setTab("kata");
 $("tabEiyaku").onclick = ()=>setTab("eiyaku");
 $("tabSrc").onclick = ()=>setTab("src");
 $("tabVocab").onclick = ()=>setTab("vocab");
-$("vStartBtn").onclick = ()=>{ ac(); nextVocab(); };
+$("vStartBtn").onclick = ()=>{ ac(); srcSel = null; nextVocab(); };
 $("speakBtn").onclick = ()=> vdir==="e2j" ? speak(round[qi].en) : vdir==="fill" ? speakJa(DICT[round[qi].en][3].replace(/\*/g,"")) : speakJa(round[qi].ja);
 const _home = $("homeBtn").onclick;
-$("homeBtn").onclick = ()=>{ renderChips(); renderVChips(); setTab(mode); show("startScreen"); };
+// 選びなおし：「テキスト・試験」から始めたときはそのタブ（選んでいたボタンを選択した状態）に、ほかは同じタブ・同じ場面の画面にもどる
+$("homeBtn").onclick = ()=>{
+  if(srcSel){ show("startScreen"); setTab("src"); return; }
+  renderChips(); renderVChips(); setTab(mode==="vocab" ? "vocab" : tabKind); show("startScreen");
+};
 $("tabRank").onclick = ()=>setTab("rank");
 $("tabLog").onclick = ()=>setTab("log");
 
@@ -4100,7 +4108,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261005005303";
+const APP_VER = "20261005012530";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
