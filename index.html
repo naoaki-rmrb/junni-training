@@ -2533,16 +2533,25 @@ const E_OPEN = {
   no:[["I don't think that {c}.","私は…だとは思いません。"],["I disagree with the idea that {c}.","私は…という考えに反対です。"]],
   pick:[["I think that {c}.","私は…だと思います。"],["In my opinion, {c}.","私の意見では、…です。"]]
 };
-const E_C1 = [["First, ","第一に、"],["To begin with, ","まず、"],["One reason is that ","1つ目の理由は…ということです。"]];
-const E_C2 = [["Second, ","第二に、"],["Also, ","また、"],["In addition, ","さらに、"],["Another reason is that ","もう1つの理由は…ということです。"]];
+const E_C1 = [["First, ","第一に、"],["To begin with, ","まず、"],["One reason is that ","1つ目の理由は…ということです。"],["The first reason is that ","1つ目の理由は…ということです。（語数をふやしたいとき）"]];
+const E_C2 = [["Second, ","第二に、"],["Also, ","また、"],["In addition, ","さらに、"],["Another reason is that ","もう1つの理由は…ということです。"],["The second reason is that ","2つ目の理由は…ということです。（語数をふやしたいとき）"]];
 const E_CC = [["For these reasons, ","これらの理由で、"],["Therefore, ","したがって、"],["That is why ","そういうわけで、"]];
 const E_VIEWS = ["お金","時間","健康","勉強","友達","家族","安全","将来","便利さ","環境","気持ち"];
 let E = null;
 const eKind = (t, st)=> t.type==="yn" ? st : "pick";
 const lc1 = s => /^I\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
-const eJoin = (c, r)=> c[0].startsWith("One reason") || c[0].startsWith("Another reason") ? c[0] + lc1(r) : c[0] + r;
+const eJoin = (c, r)=> / that $/.test(c[0]) ? c[0] + lc1(r) : c[0] + r;
 function eOpenText(t, st, k){ const c = t.st.find(x=>x[0]===st)[2]; return E_OPEN[eKind(t,st)][k][0].replace("{c}", c); }
-function eConclText(t, st, k){ const c = t.st.find(x=>x[0]===st)[2]; return E_CC[k][0] + (eKind(t,st)==="no" ? "I don't think that " : "I think that ") + c + "."; }
+// 結論。k＝0〜2 は意見をくり返す形、3 は短い形（語数が多いとき）
+function eConclText(t, st, k){
+  const c = t.st.find(x=>x[0]===st)[2];
+  if(k===3) return t.type==="yn" ? (st==="no" ? "For these reasons, I disagree with this idea." : "For these reasons, I agree with this idea.")
+                 : t.type==="what" ? "For these reasons, I think " + c.split(" is the best age")[0] + " is the best age." : null;
+  return E_CC[k][0] + (eKind(t,st)==="no" ? "I don't think that " : "I think that ") + c + ".";
+}
+// 選んだら何語になるか（その選択肢を入れたときの合計語数）
+function eCountWith(patch){ const keep = Object.assign({}, E); Object.assign(E, patch); const n = eWords(eSentences().map(x=>x[1]).join(" ")); E = Object.assign(keep); return n; }
+const eWcTag = (n, final)=> '<span class="ewc ' + (n>=50 && n<=60 ? "ok" : final ? "ng" : "") + '" style="font-size:12px;margin-left:6px">→ ' + n + '語</span>';
 function eSentences(){
   // 作文を文のリストで返す：[種類, 英文, 日本語]
   if(!E) return [];
@@ -2614,23 +2623,25 @@ function eRender(){
     const o = document.createElement("div"); o.className = "eopts"; st.appendChild(o);
     ideas.forEach((id, i)=>{
       if(!r1 && i===E.i1) return;
-      const b = eOpt('<span class="eview">' + id[0] + '</span>' + escHTML(id[1]) + (E[key]===i ? '<span class="en" style="display:block;margin-top:4px"></span><small></small>' : ''), E[key]===i, ()=>{ E[key] = i; if(E[ckey]==null) E[ckey] = (!r1 && E.c1===2) ? 3 : 0; speak(eJoin(C[E[ckey]], id[2])); eRender(); });
+      const b = eOpt('<span class="eview">' + id[0] + '</span>' + escHTML(id[1]) + eWcTag(eCountWith({[key]:i, [ckey]: E[ckey]==null ? 0 : E[ckey]}), false) + (E[key]===i ? '<span class="en" style="display:block;margin-top:4px"></span><small></small>' : ''), E[key]===i, ()=>{ E[key] = i; if(E[ckey]==null) E[ckey] = (!r1 && E.c1===2) ? 3 : 0; speak(eJoin(C[E[ckey]], id[2])); eRender(); });
       if(E[key]===i){ b.querySelector(".en").textContent = id[2] + " " + id[3]; b.querySelector("small").textContent = "（裏付け）" + id[4]; }
       o.appendChild(b);
     });
     if(E[key]!=null){
       const p2 = document.createElement("p"); p2.textContent = "理由の前につける「つなぎの表現」をえらぼう"; st.appendChild(p2);
       const o2 = document.createElement("div"); o2.className = "eopts"; st.appendChild(o2);
-      C.forEach(([en, ja], k)=>{ const b = eOpt('<span class="en"></span><small>' + ja + '</small>', E[ckey]===k, ()=>{ E[ckey] = k; speak(eJoin(C[k], ideas[E[key]][2])); eRender(); }); b.querySelector(".en").textContent = en.trim() + " …"; o2.appendChild(b); });
+      C.forEach(([en, ja], k)=>{ const b = eOpt('<span class="en"></span>' + eWcTag(eCountWith({[ckey]:k}), false) + '<small>' + ja + '</small>', E[ckey]===k, ()=>{ E[ckey] = k; speak(eJoin(C[k], ideas[E[key]][2])); eRender(); }); b.querySelector(".en").textContent = en.trim() + " …"; o2.appendChild(b); });
       if(!r1 && E.c1===2 && E.c2!==3){ const h = document.createElement("p"); h.className = "ehint"; h.textContent = "理由1で One reason is that … を使ったら、理由2は Another reason is that … にするときれいにつながります。"; st.appendChild(h); }
       st.appendChild(eBtn(r1 ? "次へ（理由2）" : "次へ（結論）", "btn small", ()=>next(r1 ? 3 : 4)));
     }
   }
   if(E.step===4){
-    st.innerHTML = '<h3>⑤ 結論をえらぼう</h3><p>最初の意見を、つなぎの表現をつけてもう一度言います（語数が多いときは結論を省いてもOK）。</p>';
+    st.innerHTML = '<h3>⑤ 結論をえらぼう</h3><p>最初の意見を、つなぎの表現をつけてもう一度言います。50〜60語におさまるものを選ぼう。</p>';
     const o = document.createElement("div"); o.className = "eopts"; st.appendChild(o);
-    E_CC.forEach(([en, ja], k)=>{ const b = eOpt('<span class="en"></span><small>' + ja + '</small>', E.cc===k, ()=>{ E.cc = k; speak(eConclText(t, E.st, k)); eRender(); }); b.querySelector(".en").textContent = eConclText(t, E.st, k); o.appendChild(b); });
-    o.appendChild(eOpt('結論を書かない<small>理由までで60語をこえそうなとき</small>', E.cc===-1, ()=>{ E.cc = -1; eRender(); }));
+    st.insertAdjacentHTML("beforeend", '<p class="ehint">右の「→ ○語」は、それを選んだときの合計語数です。<b style="color:var(--ok)">緑</b>が50〜60語。</p>');
+    E_CC.concat([["",""]]).forEach(([en, ja], k)=>{ const txt = eConclText(t, E.st, k); if(!txt) return;
+      const b = eOpt('<span class="en"></span>' + eWcTag(eCountWith({cc:k}), true) + '<small>' + (k===3 ? "これらの理由で…（短い形。語数が多いとき）" : ja) + '</small>', E.cc===k, ()=>{ E.cc = k; speak(txt); eRender(); }); b.querySelector(".en").textContent = txt; o.appendChild(b); });
+    o.appendChild(eOpt('結論を書かない' + eWcTag(eCountWith({cc:-1}), true) + '<small>理由までで60語をこえそうなとき</small>', E.cc===-1, ()=>{ E.cc = -1; eRender(); }));
     if(E.cc!=null) st.appendChild(eBtn("完成！", "btn small", ()=>{ let d = {}; try{ d = JSON.parse(lsGet("jt-essay-done") || "{}"); }catch(e){} d[t.id] = 1; lsSet("jt-essay-done", JSON.stringify(d)); play("finish"); next(5); }));
   }
   if(E.step===5){
@@ -2660,7 +2671,7 @@ function essayAllSentences(){
   const out = [];
   ESSAY.forEach(t=>t.st.forEach(([k])=>{
     E_OPEN[eKind(t,k)].forEach((_,i)=>out.push(eOpenText(t,k,i)));
-    E_CC.forEach((_,i)=>out.push(eConclText(t,k,i)));
+    [0,1,2,3].forEach(i=>{ const c = eConclText(t,k,i); if(c) out.push(c); });
     t.ideas[k].forEach(id=>{ E_C1.concat(E_C2).forEach(c=>out.push(eJoin(c, id[2]))); out.push(id[3]); });
   }));
   ESSAY.forEach(t=>out.push(t.q));
@@ -3021,7 +3032,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004121714";
+const APP_VER = "20261004122307";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
