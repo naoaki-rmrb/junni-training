@@ -2940,6 +2940,12 @@ function keepHist(arr){
   for(let i = out.length-1; i >= 0 && JSON.stringify(out).length > 2e6; i--) if(out[i].items) out[i] = Object.assign({}, out[i], {items: undefined});
   return out;
 }
+// 重なりを除いた記録（1問ずつの結果は外さない）
+function keepHistFull(arr){
+  const merged = {};
+  arr.forEach(h=>{ if(h && h.at) merged[h.at] = merged[h.at] && (merged[h.at].items||[]).length ? merged[h.at] : h; });
+  return Object.values(merged);
+}
 function saveHist(arr){ lsSet(LS.hist, JSON.stringify(keepHist(arr))); }
 
 // GET はランキング取得、POST は記録。POST は text/plain で送ると事前確認（CORS preflight）が起きない
@@ -3060,13 +3066,18 @@ function qStats(){
   try{ st = JSON.parse(lsGet(QS_KEY) || "null"); }catch(e){}
   if(!st){
     // 初回は、これまでの学習の記録から作る
-    st = {};
-    myHistory().slice().reverse().forEach(h=>(h.items||[]).forEach(it=>{
-      const en = h.mode==="vocab" ? (VOCAB.find(v=>v.en===it.qs||v.en===it.cor)||{}).en : it.cor;
-      if(en) addStat(st, h.mode + ":" + en, it.res, h.at);
-    }));
+    st = statsFrom(myHistory());
     lsSet(QS_KEY, JSON.stringify(st));
   }
+  return st;
+}
+// 学習の記録（1問ずつの結果）から、問題ごとの成績（○△×の回数・最後の結果）を作る
+function statsFrom(hist){
+  const st = {};
+  hist.slice().sort((a,b)=>a.at < b.at ? -1 : 1).forEach(h=>(h.items||[]).forEach(it=>{
+    const en = h.mode==="vocab" ? (VOCAB.find(v=>v.en===it.qs||v.en===it.cor)||{}).en : it.cor;
+    if(en) addStat(st, h.mode + ":" + en, it.res, h.at);
+  }));
   return st;
 }
 function addStat(st, key, res, at){
@@ -3164,8 +3175,10 @@ async function saveRecord(ok, n, avg){
 // 見つかった記録を引き継ぐ：端末のIDを切りかえ、学習の記録をサーバーの記録とまとめる
 function adoptRecord(c){
   UID = c.uid; lsSet(LS.uid, UID);
-  saveHist((c.history || []).concat(myHistory()));
-  try{ localStorage.removeItem(QS_KEY); }catch(e){}  // 問題ごとの成績は記録から作り直す
+  // 問題ごとの成績（まちがえた回数など）は、端末に保存する前の、1問ずつの結果がそろった記録（過去1年分）から作り直す
+  const all = keepHistFull((c.history || []).concat(myHistory()));
+  lsSet(QS_KEY, JSON.stringify(statsFrom(all)));
+  saveHist(all);
 }
 $("nickSave").onclick = async ()=>{
   const nick = $("nickInput").value.trim().slice(0,16);
@@ -3192,7 +3205,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004133102";
+const APP_VER = "20261004133234";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{

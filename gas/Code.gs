@@ -72,14 +72,13 @@ function ranking_(rows, me){
   return { ranking: shown, myRank: myRank };
 }
 
-// その人の過去1年分の記録を log／answers シートから組み立てる（1問ごとの結果は最近30日分だけ付ける）
+// その人の過去1年分の記録（1問ごとの結果つき）を log／answers シートから組み立てる。端末側では、問題ごとの成績を作ったあと、1問ごとの結果は最近30日分だけ残す
 function history_(uid){
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const log = ss.getSheetByName(LOG), ans = ss.getSheetByName(ANSWERS);
   if(!log || log.getLastRow() < 2) return [];
   const plays = log.getRange(2, 1, log.getLastRow() - 1, LOG_HEAD.length).getValues()
     .filter(r => r[1] === uid && r[0] instanceof Date && r[0].getTime() > Date.now() - 365*86400000);
-  const recent = Date.now() - 30*86400000;
   const items = {};
   if(ans && ans.getLastRow() >= 2){
     ans.getRange(2, 1, ans.getLastRow() - 1, ANS_HEAD.length).getValues().forEach(r => {
@@ -92,7 +91,7 @@ function history_(uid){
     at: r[0] instanceof Date ? r[0].toISOString() : String(r[0]),
     mode: r[3] === "vocab" ? "vocab" : "sent", ok: Number(r[4]) || 0, n: Number(r[5]) || 0,
     avg: r[6] === "" ? null : Number(r[6]),
-    items: r[0] instanceof Date && r[0].getTime() > recent ? (items[r[0].getTime()] || []) : []
+    items: r[0] instanceof Date ? (items[r[0].getTime()] || []) : []
   }));
 }
 
