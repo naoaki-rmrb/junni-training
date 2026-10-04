@@ -258,6 +258,13 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .avg{color:var(--ink-soft);margin-bottom:24px}
 .misslist{list-style:none;padding:0;margin:0 0 26px}
 .misslist li{padding:10px 0;border-bottom:1px solid var(--line)}
+.misslist .endq{display:flex;gap:10px;align-items:flex-start}
+.endchk{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:2px;cursor:pointer}
+.endchk input{width:22px;height:22px;margin:0;accent-color:var(--ink)}
+.endmark{font-size:15px;font-weight:700}
+.isok .endmark{color:var(--ok)}.isng .endmark{color:var(--red)}
+.endbody{flex:1;min-width:0}
+.btn:disabled{opacity:.45;cursor:default}
 .misslist .ja{font-size:14px;color:var(--ink-soft)}
 .misslist .en{font-size:22px}
 .stack{display:grid;gap:10px}
@@ -521,7 +528,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
   <p class="label" id="missLabel">まちがえた問題</p>
   <ul class="misslist" id="misslist"></ul>
   <div class="stack">
-    <button class="btn" id="retryMissBtn">まちがえた問題だけもう一度</button>
+    <button class="btn" id="retrySelBtn">チェックした問題をもう一度</button>
+    <button class="btn ghost" id="retryMissBtn">まちがえた問題だけもう一度</button>
     <button class="btn" id="againBtn">次の10問</button>
     <button class="btn ghost" id="homeBtn">場面をえらびなおす</button>
   </div>
@@ -2302,17 +2310,23 @@ function finish(){
   const okTimes = results.filter(r=>r.ok).map(r=>r.t);
   $("avg").textContent = okTimes.length ? '正解した問題の平均 ' + (okTimes.reduce((a,b)=>a+b,0)/okTimes.length).toFixed(1) + ' 秒' : 'もう一度挑戦しましょう';
   const miss = results.filter(r=>!r.ok);
+  // この10問の一覧。チェックした問題をもう一度できる（まちがえた問題は最初からチェック）
   const ul = $("misslist"); ul.innerHTML = "";
-  miss.forEach(r=>{
-    const li = document.createElement("li");
-    li.innerHTML = '<div class="ja"></div><div><span class="en"></span><button class="say" aria-label="発音を聞く">🔈</button></div>';
+  const sel = results.map(r=>!r.ok);
+  const updSel = ()=>{ const n = sel.filter(Boolean).length; $("retrySelBtn").textContent = "チェックした問題をもう一度（" + n + "問）"; $("retrySelBtn").disabled = !n; };
+  results.forEach((r, k)=>{
+    const li = document.createElement("li"); li.className = "endq " + (r.ok ? "isok" : "isng");
+    li.innerHTML = '<label class="endchk"><input type="checkbox"' + (sel[k] ? " checked" : "") + '><span class="endmark">' + (r.ok ? "○" : "×") + '</span></label><div class="endbody"><div class="ja"></div><div><span class="en"></span><button class="say" aria-label="発音を聞く">🔈</button></div></div>';
+    li.querySelector("input").onchange = e=>{ sel[k] = e.target.checked; updSel(); };
     li.querySelector(".ja").innerHTML = hlQ(r.q.ja);
     li.querySelector(".en").innerHTML = hlA(r.q.ja, r.q.en);
     li.querySelector(".say").onclick = ()=> r.q.listen ? playListen(r.q) : speak(r.q.kata ? r.q.kata.en : r.q.en);
     ul.appendChild(li);
   });
+  updSel();
+  $("retrySelBtn").onclick = ()=>{ const list = results.filter((r,k)=>sel[k]).map(r=>r.q); if(!list.length) return; mode==="vocab" ? nextVocab(list, true) : nextRound(list, true); };
   if(round.length && round.every(q=>q.cat===EMAIL)) $("avg").textContent += "　「感想 → 質問2つ → 意見 → 理由」の型を覚えよう。";
-  $("missLabel").classList.toggle("hidden", !miss.length);
+  $("missLabel").textContent = "この" + results.length + "問（気になる問題にチェックして、もう一度できます）";
   $("retryMissBtn").classList.toggle("hidden", !miss.length);
   $("retryMissBtn").onclick = ()=> mode==="vocab" ? nextVocab(miss.map(r=>r.q)) : nextRound(miss.map(r=>r.q));
   $("homeBtn").textContent = mode==="vocab" ? "出題をえらびなおす" : "場面をえらびなおす";
@@ -3957,7 +3971,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004171814";
+const APP_VER = "20261004172912";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
