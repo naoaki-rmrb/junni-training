@@ -49,6 +49,7 @@ h1 .q{color:var(--red)}
 }
 .chip small{font-size:11px;opacity:.7;margin-left:3px}
 .chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.qalab{font-family:"Zen Maru Gothic",sans-serif;font-size:12px;font-weight:700;color:var(--ink-soft);margin-right:4px}
 mark.ansmk{background:rgba(255,120,100,.35);color:inherit;border-radius:4px;padding:0 2px}
 .chip.heat{background:var(--heat);border-color:var(--heatb)}
 .chip.heat[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 -5px 0 var(--heatb)}
@@ -1353,6 +1354,9 @@ function hlAns(qText, ans){
   if(w){ const k = ans.indexOf(w[1]); if(k >= 0) return escHTML(ans.slice(0,k)) + '<mark class="ansmk">' + escHTML(w[1]) + '</mark>' + escHTML(ans.slice(k + w[1].length)); }
   return escHTML(ans);
 }
+// 問題の文：（　　）と太字の語をハイライトし、先頭に「問題：」
+const hlQ = qText => '<span class="qalab">問題：</span>' + escHTML(String(qText||"").replace(/\u200b/g,"")).replace(/（　　）/g,'<mark class="ansmk">（　　）</mark>').replace(/\*([^*]+)\*/g,'<mark class="ansmk">$1</mark>');
+const hlA = (qText, ans) => '<span class="qalab">答え：</span>' + hlAns(qText, ans);
 function heatOf(keys, st){
   let done = 0, tried = 0;
   keys.forEach(k=>{ const o = st[k]; if(o){ tried++; if(o.last==="正解") done++; } });
@@ -1777,8 +1781,8 @@ function finish(){
   miss.forEach(r=>{
     const li = document.createElement("li");
     li.innerHTML = '<div class="ja"></div><div><span class="en"></span><button class="say" aria-label="発音を聞く">🔈</button></div>';
-    li.querySelector(".ja").textContent = r.q.ja;
-    li.querySelector(".en").innerHTML = hlAns(r.q.ja, r.q.en);
+    li.querySelector(".ja").innerHTML = hlQ(r.q.ja);
+    li.querySelector(".en").innerHTML = hlA(r.q.ja, r.q.en);
     li.querySelector(".say").onclick = ()=> r.q.listen ? playListen(r.q) : speak(r.q.en);
     ul.appendChild(li);
   });
@@ -3043,8 +3047,8 @@ function drawPick(){
     const mk = li.querySelector(".mk");
     if(!s2){ mk.textContent = "・"; mk.classList.add("n"); }
     else{ mk.textContent = s2.last==="正解" ? "○" : s2.last==="ヒントで正解" ? "△" : "×"; mk.classList.add(s2.last==="正解" ? "o" : s2.last==="ヒントで正解" ? "h" : "x"); }
-    li.querySelector(".t1").textContent = (i+1) + ". " + x.t1;
-    li.querySelector(".t2").innerHTML = hlAns(x.t1, x.t2);
+    li.querySelector(".t1").innerHTML = (i+1) + ". " + hlQ(x.t1);
+    li.querySelector(".t2").innerHTML = hlA(x.t1, x.t2);
     li.querySelector(".cat2").textContent = x.sub;
     const cnt = li.querySelector(".cnt"); cnt.style.whiteSpace = "pre";
     cnt.textContent = s2 ? "○" + s2.ok + (s2.hint ? " △" + s2.hint : "") + " ×" + s2.ng + "\n" + fmtDay(s2.at).replace(/（.）/,"") : "未学習";
@@ -3221,8 +3225,8 @@ function drawHistory(){
       const mk = r.querySelector(".mk");
       mk.textContent = it.res==="正解" ? "○" : it.res==="ヒントで正解" ? "△" : "×";
       mk.classList.add(it.res==="正解" ? "o" : it.res==="ヒントで正解" ? "h" : "x");
-      r.querySelector(".iq").textContent = it.qs;
-      r.querySelector(".ia .en").innerHTML = hlAns(it.qs, it.cor);
+      r.querySelector(".iq").innerHTML = hlQ(it.qs);
+      r.querySelector(".ia .en").innerHTML = hlA(it.qs, it.cor);
       if(it.res==="まちがい" && it.ans) r.querySelector(".yours").textContent = "あなたの答え：" + it.ans;
       items.appendChild(r);
     });
@@ -3313,8 +3317,8 @@ function drawLog(){
     const mk = li.querySelector(".mk");
     if(!s){ mk.textContent = "・"; mk.classList.add("n"); }
     else{ mk.textContent = s.last==="正解" ? "○" : s.last==="ヒントで正解" ? "△" : "×"; mk.classList.add(s.last==="正解" ? "o" : s.last==="ヒントで正解" ? "h" : "x"); }
-    li.querySelector(".t1").textContent = q.t1;
-    li.querySelector(".t2").innerHTML = hlAns(q.t1, q.t2);
+    li.querySelector(".t1").innerHTML = hlQ(q.t1);
+    li.querySelector(".t2").innerHTML = hlA(q.t1, q.t2);
     li.querySelector(".cnt").textContent = s ? "○" + s.ok + (s.hint ? " △" + s.hint : "") + " ×" + s.ng + "\n" + fmtDay(s.at).replace(/（.）/,"") : "";
     li.querySelector(".cnt").style.whiteSpace = "pre";
     ul.appendChild(li);
@@ -3389,7 +3393,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004143829";
+const APP_VER = "20261004144216";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
