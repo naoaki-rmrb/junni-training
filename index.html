@@ -2951,7 +2951,8 @@ try{ fetch("audio/en/list.json").then(r=>r.ok ? r.json() : null).then(a=>{ if(a)
 function enFileURL(text){
   if(!EN_FILES) return null;
   const k = cyrb53(normEn(text));
-  return EN_FILES.has(k) ? "audio/en/" + k.slice(0,2) + "/" + k + ".mp3" : null;
+  // 会話文（A: / B:）は話し手のあとに間を入れて作り直したので、古い音声のキャッシュを使わない（?v=2）
+  return EN_FILES.has(k) ? "audio/en/" + k.slice(0,2) + "/" + k + ".mp3" + (/(^|\s)[AB]:/.test(text) ? "?v=2" : "") : null;
 }
 const VOICE_EL = new Audio();
 VOICE_EL.preload = "auto";
@@ -4099,7 +4100,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004225407";
+const APP_VER = "20261005005303";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
