@@ -21,6 +21,7 @@ const out=await p.evaluate(()=>{
   const LVO = {"中学":0,"3":1,"p2":2,"2":3,"p1":4,"1":5};
   VOCAB.slice().sort((a,b)=>(a.ext?1:0)-(b.ext?1:0) || (LVO[a.lv]??9)-(LVO[b.lv]??9)).forEach(v=>{ add(v.en); const d=DICT[v.en]; if(d && d[2]) add(d[2].replace(/\*/g,"")); });
   essayAllSentences().forEach(add);  // 英作文
+  (window.WH_SITES||[]).forEach(w=>add(w.en.s));  // 世界遺産すごろくの「英語でひとこと」
   mailAllSentences().forEach(add);  // Eメール
   add("Hello. This is my voice for the English test."); add("Jenny didn't like Tim's attitude because he was very rude to the waiter.");
   return [...T].map(t=>({k:cyrb53(t), t}));
