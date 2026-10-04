@@ -2062,7 +2062,7 @@ function loadChoiceQ(q){
 // ans＝true なら、正しい選択肢を入れた音声（応答問題は対話の最後に正しい応答、ほかは Answer: …）
 function playListen(q, ans){
   chainId++; stopVoice();
-  try{ VOICE_EL.muted = false; VOICE_EL.src = "audio/listen/" + q.listen.id + (ans ? "_ans" : "") + ".mp3"; const pr = VOICE_EL.play(); if(pr) pr.catch(()=>{}); }catch(e){}
+  try{ VOICE_EL.muted = false; VOICE_EL.src = "audio/listen/" + q.listen.id + (ans ? "_ans" : "") + ".mp3?v=2";  // v＝作り直したら上げる（古い音声のキャッシュを使わない） const pr = VOICE_EL.play(); if(pr) pr.catch(()=>{}); }catch(e){}
 }
 // リスニング：答えたあとに放送文と訳を出す
 function listenScript(q, fb){
@@ -3971,7 +3971,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004172912";
+const APP_VER = "20261004180808";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{

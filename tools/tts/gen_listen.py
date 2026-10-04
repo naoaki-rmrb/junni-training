@@ -39,7 +39,8 @@ for q in Q:
         other = "M" if last == "W" else "W"
         write(*build(q["lines"] + [(other, right)], []), fa)
     else:
-        write(*build(q["lines"], [("Question: " + q["q"], "Q", 0)]), f)
+        # 「Question.」「Answer.」と言ったあとに一息おいてから読む
+        write(*build(q["lines"], [("Question.", "Q", 0.7), (q["q"], "Q", 0)]), f)
         # 正解：放送文・質問のあとに正しい答えを読む
-        write(*build(q["lines"], [("Question: " + q["q"], "Q", 0.8), ("Answer: " + right, "Q", 0)]), fa)
+        write(*build(q["lines"], [("Question.", "Q", 0.7), (q["q"], "Q", 1.0), ("Answer.", "Q", 0.7), (right, "Q", 0)]), fa)
     print(q["id"], flush=True)
