@@ -187,6 +187,10 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .hist li{padding:7px 2px;border-bottom:1px dotted var(--line)}
 .hist .day{font-weight:700;font-size:15px;padding:14px 2px 4px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between}
 .hist .day small{font-weight:500;color:var(--ink-soft)}
+.hist li.dayblock{padding:0;border-bottom:0}
+.hist .day{cursor:pointer;list-style:none}
+.hist .day::-webkit-details-marker{display:none}
+.hist .dayrows{list-style:none;padding:0;margin:0}
 .lsum{font-size:14px;color:var(--ink-soft);margin:0 0 8px}
 .qlist{list-style:none;padding:0;margin:0 0 28px}
 .pickbtn{margin:0 0 14px;font-size:14px}
@@ -296,7 +300,7 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
       <button id="lvList" aria-pressed="false">問題一覧</button>
     </div>
     <div id="logDay">
-      <p class="label" id="histLabel">日付ごとの学習の記録（最近30回。タップで1問ずつの結果）</p>
+      <p class="label" id="histLabel">日付ごとの学習の記録（過去1年分。日付をタップで開く。1問ずつの結果は最近30日分）</p>
       <ul class="hist" id="histList"></ul>
     </div>
     <div id="logList" class="hidden">
@@ -2925,6 +2929,18 @@ let rankRows = [], rankLoaded = false, rankErr = false;
 function setRecStatus(text){ $("recStatus").textContent = text; }
 const fmtDate = iso => { const d = new Date(iso); return (d.getMonth()+1) + "月" + d.getDate() + "日 " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
 function myHistory(){ try{ return JSON.parse(lsGet(LS.hist) || "[]"); }catch(e){ return []; } }
+// 学習の記録は過去1年分を残す。端末の保存容量に限りがあるので、1問ずつの結果（items）は最近30日分だけ
+function keepHist(arr){
+  const now = Date.now(), year = now - 365*86400000, month = now - 30*86400000;
+  const merged = {};
+  arr.forEach(h=>{ if(h && h.at) merged[h.at] = merged[h.at] && (merged[h.at].items||[]).length ? merged[h.at] : h; });
+  let out = Object.values(merged).filter(h=>new Date(h.at).getTime() > year).sort((a,b)=>b.at < a.at ? -1 : 1)
+    .map(h=> new Date(h.at).getTime() < month && h.items ? Object.assign({}, h, {items: undefined}) : h);
+  // それでも大きすぎるとき（約2MB超）は、古い方から1問ずつの結果を外す
+  for(let i = out.length-1; i >= 0 && JSON.stringify(out).length > 2e6; i--) if(out[i].items) out[i] = Object.assign({}, out[i], {items: undefined});
+  return out;
+}
+function saveHist(arr){ lsSet(LS.hist, JSON.stringify(keepHist(arr))); }
 
 // GET はランキング取得、POST は記録。POST は text/plain で送ると事前確認（CORS preflight）が起きない
 // Googleのログイン情報（クッキー）は送らない。複数アカウントでログインしているとApps Scriptが開けないことがあるため
@@ -2988,22 +3004,30 @@ function drawRanking(){
 const fmtDay = iso => { const d = new Date(iso); return (d.getMonth()+1) + "月" + d.getDate() + "日（" + "日月火水木金土"[d.getDay()] + "）"; };
 const fmtTime = iso => { const d = new Date(iso); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
 
+let histFetched = false;
 function drawHistory(){
+  // サーバーに残っている過去1年分の記録も一度だけ取りにいく（Apps Script が新しい版のとき）
+  if(!histFetched && GAS_URL && UID){ histFetched = true;
+    api({action:"history", uid:UID}).then(d=>{ if(d && d.ok && Array.isArray(d.history) && d.history.length){ const before = myHistory().length; saveHist(d.history.concat(myHistory())); if(myHistory().length !== before) drawHistory(); } }).catch(()=>{}); }
   const hist = myHistory();
   const hl = $("histList"); hl.innerHTML = "";
   if(!hist.length){ const li = document.createElement("li"); li.textContent = "まだ記録がありません。"; hl.appendChild(li); return; }
-  // 日付ごとに見出し（その日の回数と正解数の合計）を付ける
-  let day = null;
+  // 日付ごとにまとめる。見出し（その日の回数と正解数の合計）をタップで開く。最近の3日分は最初から開いておく
+  let day = null, box = null, nDay = 0;
   hist.forEach(h=>{
     const dk = fmtDay(h.at);
     if(dk !== day){
-      day = dk;
+      day = dk; nDay++;
       const same = hist.filter(x=>fmtDay(x.at)===dk);
-      const head = document.createElement("li"); head.className = "day";
+      const dli = document.createElement("li"); dli.className = "dayblock";
+      const dd = document.createElement("details"); if(nDay <= 3) dd.open = true;
+      const head = document.createElement("summary"); head.className = "day";
       const l = document.createElement("span"), r = document.createElement("small");
       l.textContent = dk;
       r.textContent = same.length + "回　正解 " + same.reduce((a,x)=>a+x.ok,0) + " / " + same.reduce((a,x)=>a+x.n,0);
-      head.append(l, r); hl.appendChild(head);
+      head.append(l, r); dd.appendChild(head);
+      box = document.createElement("ul"); box.className = "dayrows"; dd.appendChild(box);
+      dli.appendChild(dd); hl.appendChild(dli);
     }
     // 1回分（10問）を1行で表示し、タップで1問ごとの ○×（正解／ヒントで正解／まちがい）を開く
     const li = document.createElement("li");
@@ -3024,8 +3048,8 @@ function drawHistory(){
       if(it.res==="まちがい" && it.ans) r.querySelector(".yours").textContent = "あなたの答え：" + it.ans;
       items.appendChild(r);
     });
-    if(!(h.items||[]).length){ const r = document.createElement("li"); r.textContent = "（この回はくわしい記録がありません）"; r.style.display = "block"; items.appendChild(r); }
-    det.appendChild(items); li.appendChild(det); hl.appendChild(li);
+    if(!(h.items||[]).length){ const r = document.createElement("li"); r.textContent = "（1問ずつの結果は最近30日分だけ残しています）"; r.style.display = "block"; items.appendChild(r); }
+    det.appendChild(items); li.appendChild(det); box.appendChild(li);
   });
 }
 
@@ -3124,7 +3148,7 @@ async function saveRecord(ok, n, avg){
   });
   const at = new Date().toISOString();
   saveStats(m, at);  // 先に：初回は過去の記録から作るので、今回分を二重に数えない
-  lsSet(LS.hist, JSON.stringify([{at, mode:m, ok, n, avg:a, items}].concat(myHistory()).slice(0,30)));
+  saveHist([{at, mode:m, ok, n, avg:a, items}].concat(myHistory()));
   if(!GAS_URL){ msg.textContent = "この端末に記録しました。"; return; }
   msg.textContent = "成績を記録中…";
   try{
@@ -3140,10 +3164,7 @@ async function saveRecord(ok, n, avg){
 // 見つかった記録を引き継ぐ：端末のIDを切りかえ、学習の記録をサーバーの記録とまとめる
 function adoptRecord(c){
   UID = c.uid; lsSet(LS.uid, UID);
-  const merged = {};
-  (c.history || []).concat(myHistory()).forEach(h=>{ if(h && h.at) merged[h.at] = merged[h.at] && (merged[h.at].items||[]).length ? merged[h.at] : h; });
-  const hist = Object.values(merged).sort((a,b)=>b.at < a.at ? -1 : 1).slice(0,30);
-  lsSet(LS.hist, JSON.stringify(hist));
+  saveHist((c.history || []).concat(myHistory()));
   try{ localStorage.removeItem(QS_KEY); }catch(e){}  // 問題ごとの成績は記録から作り直す
 }
 $("nickSave").onclick = async ()=>{
@@ -3171,7 +3192,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004132419";
+const APP_VER = "20261004133102";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
