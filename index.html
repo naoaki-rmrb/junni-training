@@ -1690,9 +1690,9 @@ function kShow(){
 function kText(ks, full){
   const {x} = K;
   if(K.en){
-    const s = ks.map(k=>x.chunks[k].en).join(" ");
-    if(!full) return ks.map((k,j)=>j ? kLow(x.chunks[k].en) : x.chunks[k].en).join(" ");
-    return ks.map((k,j)=>j ? kLow(x.chunks[k].en) : x.chunks[k].en).join(" ").replace(/^./, m=>m.toUpperCase()) + (/[.?!]$/.test(x.en) ? x.en.slice(-1) : "");
+    // 文の後ろのかたまり（時・条件など）を文頭に出したときは、そのあとにコンマを付ける
+    const t = ks.map((k,j)=>{ let w = j ? kLow(x.chunks[k].en) : x.chunks[k].en; if(j===0 && k!==0 && ks.length>1 && !/[,.?!]$/.test(w)) w += ","; return w; }).join(" ");
+    return full ? t.replace(/^./, m=>m.toUpperCase()) + (/[.?!]$/.test(x.en) ? x.en.slice(-1) : "") : t;
   }
   return ks.map((k,j)=>x.chunks[k].ja + (x.stops.includes(k) && j<ks.length-1 ? "。" : "")).join("") + (full ? "。" : "");
 }
@@ -3677,7 +3677,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004152651";
+const APP_VER = "20261004152916";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
