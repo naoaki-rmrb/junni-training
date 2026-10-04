@@ -2511,6 +2511,13 @@ Object.entries(window.DICT_EXT || {}).forEach(([k, v])=>{ if(!DICT[k]) DICT[k] =
 const PARTNER = {};
 [["pair",GROUPS.pairs],["fam",GROUPS.fams]].forEach(([k,sets])=>sets.forEach(set=>set.forEach(w=>{ (PARTNER[k] = PARTNER[k] || {})[w] = set; })));
 function vGroups(m){
+  const g = vGroups0(m);
+  // 中の段が2つ以上ある えらび方 には、先頭に「すべて」を置く（同じ語はまとめて1つ）
+  if(["theme","level","pre","suf"].includes(m) && g.length > 1)
+    return [{name: (VMODES.find(x=>x[0]===m) || [m,m])[1] + " すべて", words: [...new Set(g.flatMap(x=>x.words))]}].concat(g);
+  return g;
+}
+function vGroups0(m){
   const pick = ws => ws.map(w=>VMAP[w]).filter(Boolean);
   // 品詞：もともとの準2級向けの語だけ（級別で足した語は「級別」から）
   if(m==="pos"){ const base = VOCAB.filter(v=>!v.ext); return VPOS.map(p=>({name:p, words: p==="すべて" ? base : base.filter(v=>v.pos===p)})).filter(g=>g.words.length); }
@@ -3688,7 +3695,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004154021";
+const APP_VER = "20261004160503";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
