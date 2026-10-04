@@ -1357,8 +1357,7 @@ function loadChoiceQ(q){
   q.choices.forEach((c,i)=>{
     const b = document.createElement("button");
     b.className = "choice en";
-    // 応答問題（part 1）は選択肢も放送されるので、答えるまで番号だけ
-    b.textContent = q.listen && q.listen.part===1 ? String(i+1) : (i+1) + "  " + c;
+    b.textContent = (i+1) + "  " + c;
     b.onclick = ()=>pickChoice(b, i, q);
     box.appendChild(b);
   });
@@ -1376,20 +1375,27 @@ function loadChoiceQ(q){
   timerId = setInterval(()=>{$("timer").textContent = ((performance.now()-startT)/1000).toFixed(1);},100);
 }
 // リスニング：音声ファイルを流す
-function playListen(q){
+// ans＝true なら、正しい選択肢を入れた音声（応答問題は対話の最後に正しい応答、ほかは Answer: …）
+function playListen(q, ans){
   chainId++; stopVoice();
-  try{ VOICE_EL.muted = false; VOICE_EL.src = "audio/listen/" + q.listen.id + ".mp3"; const pr = VOICE_EL.play(); if(pr) pr.catch(()=>{}); }catch(e){}
+  try{ VOICE_EL.muted = false; VOICE_EL.src = "audio/listen/" + q.listen.id + (ans ? "_ans" : "") + ".mp3"; const pr = VOICE_EL.play(); if(pr) pr.catch(()=>{}); }catch(e){}
 }
 // リスニング：答えたあとに放送文と訳を出す
 function listenScript(q, fb){
   const x = q.listen;
   const box = document.createElement("div"); box.className = "lscript";
   const mark = {W:"☆", M:"★", N:""};
+  const right = x.ch[x.a-1], rightJa = x.chJa[x.a-1];
+  // 正しい選択肢を入れた形で書く（応答問題は相手の応答として対話の最後に、ほかは Answer: …）
+  const other = x.lines[x.lines.length-1][0]==="W" ? "★" : "☆";
   box.innerHTML = '<div class="en">' + x.lines.map(([s,t])=>(mark[s] ? mark[s] + "：" : "") + escHTML(t)).join("<br>")
-    + (x.q ? '<br><b>Question:</b> ' + escHTML(x.q) : "") + '</div>'
-    + '<div class="lja">' + escHTML(x.sJa).replace(/\n/g,"<br>") + (x.qJa ? '<br>質問：' + escHTML(x.qJa) : "") + '</div>';
-  const say = document.createElement("button"); say.className = "btn ghost small"; say.style.margin = "10px 8px 0 0"; say.textContent = "🔈 もう一度聞く";
-  say.onclick = ()=>playListen(q);
+    + (x.part===1 ? '<br><b class="hl">' + other + "：" + escHTML(right) + '</b>'
+                  : '<br><b>Question:</b> ' + escHTML(x.q) + '<br><b class="hl">Answer: ' + escHTML(right) + '</b>') + '</div>'
+    + '<div class="lja">' + escHTML(x.sJa).replace(/\n/g,"<br>")
+    + (x.part===1 ? '<br><b>' + other + "：" + escHTML(rightJa) + '</b>' : '<br>質問：' + escHTML(x.qJa) + '<br><b>答え：' + escHTML(rightJa) + '</b>') + '</div>';
+  const say = document.createElement("button"); say.className = "btn ghost small"; say.style.margin = "10px 8px 0 0"; say.textContent = "🔈 正解入りで聞く";
+  say.onclick = ()=>playListen(q, true);
+  setTimeout(()=>{ if(locked && round[qi]===q) playListen(q, true); }, 900);
   const nb = document.createElement("button"); nb.className = "btn small"; nb.style.marginTop = "10px";
   nb.textContent = qi+1 < round.length ? "次の問題へ" : "結果を見る";
   nb.onclick = ()=>{ stopVoice(); advance(); };
@@ -2814,7 +2820,7 @@ initRecords();
 renderWho();
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261004113420";
+const APP_VER = "20261004114136";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
