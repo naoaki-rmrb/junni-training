@@ -249,6 +249,8 @@ button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .choice.ok .cmean{color:var(--ok);font-weight:700}
 .blank-sp{color:var(--red);font-weight:700;white-space:nowrap}
 #feedback .hl{color:var(--red);font-weight:700}
+/* 問題文の中の「この語」（使い方の意味問題の太字など）は赤い蛍光ペン */
+.prompt .hl{font-weight:inherit;background:linear-gradient(transparent 45%, rgba(255,70,90,.42) 45%);border-radius:2px;padding:0 2px}
 #schoices{margin:6px 0 10px}
 .tile.blanktile{border-style:dashed;color:var(--red);font-family:inherit}
 .blankwrap{display:inline-flex;align-items:center;gap:2px}
@@ -1319,7 +1321,7 @@ const USAGE_CATS = [];
 USAGE_ORDER.forEach(p=>["空所","意味"].forEach(k=>{ const c = "使い方 " + p + "：" + k; if((window.USAGE_Q||[]).some(u=>usageCat(u)===c)) USAGE_CATS.push(c); }));
 (window.USAGE_Q || []).forEach(u=>{
   if(!USAGE_POS[u.pc]) return;
-  DATA.push({cat:usageCat(u), usage:u.t, ja:u.q, en: u.en + (u.t==="mean" ? "\u200b" : ""), role: u.t==="fill" ? "（　　）に入る語は？" : "太字の「" + u.form + "」の意味は？",
+  DATA.push({cat:usageCat(u), usage:u.t, ja:u.q, en: u.en + (u.t==="mean" ? "\u200b" : ""), role: u.t==="fill" ? "（　　）に入る語は？" : "赤い蛍光ペンの「" + u.form + "」の意味は？",
     choices:u.ch, answer:u.a, jaT:u.ja, uw:u.w});
 });
 // かたまり和訳（data/kata.js）。英文をかたまりごとに4択で日本語にして、最後に日本語の順に並べる
@@ -3271,7 +3273,7 @@ function setTab(t){
       : tabKind==="eiyaku" && !DATA.some(d=>d.kdir==="en") ? "英訳の問題は準備中です。もうすぐ使えるようになります。"
       : tabKind==="eiyaku" ? "日本語の文をかたまり（意味のまとまり）ごとに区切り、それぞれの英語を4択で選びます。最後に、選んだ英語を英語の語順に並べて英文を完成させます。1回10問。"
       : tabKind==="kata" ? "英文をかたまり（意味のまとまり）ごとに区切り、それぞれの日本語を4択で選びます。最後に、選んだ日本語を日本語らしい順番に並べて和訳を完成させます。1回10問。"
-      : tabKind==="usage" ? "中学で習う単語を、意味ごとの会話の中で練習します。「空所」は（　）に入る語を、「意味」は太字の語がどの意味かを選びます。" : "日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。";
+      : tabKind==="usage" ? "中学で習う単語を、意味ごとの会話の中で練習します。「空所」は（　）に入る語を、「意味」は赤い蛍光ペンの語がどの意味かを選びます。" : "日本語を見て、単語をタップして英語の文を作ります。1回10問。速さも計ります。";
     renderChips();
     $("startBtn").disabled = !DATA.some(inMode);
   }
@@ -4148,7 +4150,7 @@ renderWho();
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261005013502";
+const APP_VER = "20261005222704";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{
