@@ -1527,12 +1527,33 @@ const TAGS = [["star","⭐","気になる"],["again","🔁","もう一度やる"
 const TAG_KEY = "jt-tags";
 function allTags(){ try{ return JSON.parse(lsGet(TAG_KEY) || "{}"); }catch(e){ return {}; } }
 const tagsOf = key => allTags()[key] || [];
+// タグを変えた時刻（キーごと）。サーバーと合わせるときに新しい方を残すのに使う
+const TAG_T_KEY = "jt-tags-t";
+function tagTimes(){ try{ return JSON.parse(lsGet(TAG_T_KEY) || "{}"); }catch(e){ return {}; } }
 function toggleTag(key, id){
   const a = allTags(), t = new Set(a[key] || []);
   t.has(id) ? t.delete(id) : t.add(id);
   if(t.size) a[key] = [...t]; else delete a[key];
   lsSet(TAG_KEY, JSON.stringify(a));
+  const tt = tagTimes(); tt[key] = Date.now(); lsSet(TAG_T_KEY, JSON.stringify(tt));
+  clearTimeout(tagSyncTimer); tagSyncTimer = setTimeout(syncTags, 1500);
   document.querySelectorAll(".tagbar").forEach(el=>{ if(el.dataset.key===key) fillTagBar(el, key); });
+}
+// サーバー（Apps Script）とタグを合わせる：この端末の分を送り、合わせた結果を受け取って保存する
+let tagSyncTimer = null;
+function applyServerTags(srv){
+  if(!srv || typeof srv !== "object") return;
+  const a = allTags(), tt = tagTimes();
+  Object.keys(srv).forEach(k=>{ const v = srv[k], t = Number(v && v.t) || 0;
+    if(t >= (tt[k] || 0)){ tt[k] = t; if(v.ids && v.ids.length) a[k] = v.ids.slice(); else delete a[k]; } });
+  lsSet(TAG_KEY, JSON.stringify(a)); lsSet(TAG_T_KEY, JSON.stringify(tt));
+  document.querySelectorAll(".tagbar").forEach(el=>{ if(el.dataset.key) fillTagBar(el, el.dataset.key); });
+}
+async function syncTags(){
+  if(typeof GAS_URL === "undefined" || !GAS_URL) return;
+  const a = allTags(), tt = tagTimes(), send = {};
+  new Set([...Object.keys(a), ...Object.keys(tt)]).forEach(k=>{ send[k] = {ids: a[k] || [], t: tt[k] || 0}; });
+  try{ const d = await api({action:"tags", uid:UID, tags:send}); if(d && d.ok) applyServerTags(d.tags); }catch(e){}
 }
 function fillTagBar(el, key){
   el.dataset.key = key; el.innerHTML = "";
@@ -4122,6 +4143,8 @@ function adoptRecord(c){
   const all = keepHistFull((c.history || []).concat(myHistory()));
   lsSet(QS_KEY, JSON.stringify(statsFrom(all)));
   saveHist(all);
+  // タグも引き継ぐ（この端末のタグと合わせてサーバーに保存）
+  try{ applyServerTags(c.tags); syncTags(); }catch(e){}
 }
 $("nickSave").onclick = async ()=>{
   const nick = $("nickInput").value.trim().slice(0,16);
@@ -4146,11 +4169,12 @@ $("nickSave").onclick = async ()=>{
 
 initRecords();
 renderWho();
+setTimeout(syncTags, 2000);
 // 世界遺産すごろく：まだ見ていない到着があれば開く（初めて開いたときは今いる場所を紹介）
 setTimeout(()=>{ try{ whCheckArrival(); }catch(e){} }, 800);
 
 /* 新しい版の確認：公開中のページを取り直して APP_VER を比べ、ちがえば知らせる（スマホが古い版を保存していても気づける） */
-const APP_VER = "20261005222704";
+const APP_VER = "20261005232120";
 async function checkUpdate(){
   if(!/^https?:/.test(location.protocol)) return;
   try{

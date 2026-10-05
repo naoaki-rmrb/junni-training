@@ -4,6 +4,7 @@
  *   シート「scores」…1人（1端末）1行。ランキングの元データ
  *   シート「log」   …10問ごとの記録を1行ずつ追記（確認用）
  *   シート「answers」…1問ごとの記録（日時・名前・問題・正解・自分の答え・結果・秒数）
+ *   シート「tags」  …1人1行。問題につけたタグ（⭐🔁❓📌💯）を JSON で保存。別の端末でも同じタグが見える（action: "tags"）
  * 同じニックネームを入れると、別の端末・別のファイルでも記録を引き継げる（action: "claim"）。
  * 不適切なニックネームは、scores シートでその行の nick を消すか、行ごと削除すればよい。
  */
@@ -15,6 +16,8 @@ const ANSWERS = "answers";
 const ANS_HEAD = ["日時","名前","モード","問題","正解","自分の答え","結果","秒数","uid"];
 const RESULTS = ["正解","ヒントで正解","まちがい"];
 const DATE_FMT = "yyyy/MM/dd HH:mm";
+const TAGS = "tags";
+const TAGS_HEAD = ["uid","json","updatedAt"];
 const TOP = 50;
 
 function sheet_(name, head){
@@ -95,6 +98,39 @@ function history_(uid){
   }));
 }
 
+// タグ：{問題のキー: {ids:[タグ], t:変更した時刻（ミリ秒）}}。キーごとに新しい方を残す（外したタグは ids:[] で残す）
+function tagsRow_(uid){
+  const sh = sheet_(TAGS, TAGS_HEAD), last = sh.getLastRow();
+  const vals = last < 2 ? [] : sh.getRange(2, 1, last - 1, 2).getValues();
+  for(let i = 0; i < vals.length; i++) if(vals[i][0] === uid){
+    let o = {}; try{ o = JSON.parse(vals[i][1] || "{}"); }catch(err){}
+    return { sh: sh, row: i + 2, tags: o };
+  }
+  return { sh: sh, row: 0, tags: {} };
+}
+function tags_(uid, incoming){
+  const r = tagsRow_(uid), cur = r.tags;
+  if(incoming && typeof incoming === "object"){
+    Object.keys(incoming).slice(0, 5000).forEach(k => {
+      const v = incoming[k]; if(!v || typeof v !== "object") return;
+      const t = Number(v.t) || 0, ids = Array.isArray(v.ids) ? v.ids.filter(x => /^[a-z]{1,10}$/.test(String(x))).slice(0, 10) : [];
+      if(String(k).length > 400) return;
+      if(!cur[k] || t > (Number(cur[k].t) || 0)) cur[k] = { ids: ids, t: t };
+    });
+    let json = JSON.stringify(cur);
+    // 1つのセルに入る大きさ（5万字）をこえるときは、外したタグの古いものから消す
+    if(json.length > 45000){
+      Object.keys(cur).filter(k => !cur[k].ids.length).sort((a, b) => cur[a].t - cur[b].t).forEach(k => { if(JSON.stringify(cur).length > 45000) delete cur[k]; });
+      json = JSON.stringify(cur);
+    }
+    if(json.length <= 49000){
+      if(r.row) r.sh.getRange(r.row, 2, 1, 2).setValues([[json, new Date()]]);
+      else r.sh.appendRow([uid, json, new Date()]);
+    }
+  }
+  return cur;
+}
+
 function doGet(e){
   const me = uid_(e && e.parameter && e.parameter.me);
   const r = ranking_(readAll_(sheet_(SCORES, HEAD)), me);
@@ -121,12 +157,17 @@ function doPost(e){
         .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
       if(!hits.length) return out_({ ok: true, found: false });
       const h = hits[0];
-      return out_({ ok: true, found: true, uid: h.uid, nick: String(h.nick), totalOk: Number(h.totalOk) || 0, plays: Number(h.plays) || 0, history: history_(h.uid) });
+      return out_({ ok: true, found: true, uid: h.uid, nick: String(h.nick), totalOk: Number(h.totalOk) || 0, plays: Number(h.plays) || 0, history: history_(h.uid), tags: tags_(h.uid) });
     }
 
     if(p.action === "history"){
       // 自分の全部の記録（この端末の記録が消えたり、30回より前が見たいとき用）
       return out_({ ok: true, history: history_(uid) });
+    }
+
+    if(p.action === "tags"){
+      // この端末のタグとサーバーのタグを合わせて、合わせた結果を返す
+      return out_({ ok: true, tags: tags_(uid, p.tags) });
     }
 
     if(p.action === "nick"){
