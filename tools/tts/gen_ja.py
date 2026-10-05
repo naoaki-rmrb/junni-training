@@ -10,7 +10,7 @@ kd = os.environ.get("KOKORO_DIR", ".")
 k = Kokoro.from_session(ort.InferenceSession(kd + "/kokoro-v1.0.onnx", so, providers=["CPUExecutionProvider"]), kd + "/voices-v1.0.bin")
 g = ja.JAG2P(version="pyopenjtalk", unk="")
 # 辞書で読みが決まらない語の読み
-READ = {"種": "たね"}
+READ = {"種": "たね", "家長、家族の主": "かちょう、かぞくのあるじ", "主）題、トピック、テーマ": "しゅだい、トピック、テーマ", "小部屋": "こべや", "悩みの種、問題点": "なやみのたね、もんだいてん", "後知恵、振り返り": "あとぢえ、ふりかえり"}
 items = json.load(open(os.path.join(here, "texts_ja.json"), encoding="utf-8"))
 out = os.path.join(here, "..", "..", "audio", "ja_alpha")
 for i, it in enumerate(items):
