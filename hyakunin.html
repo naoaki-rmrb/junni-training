@@ -84,13 +84,19 @@ h1 .r{color:var(--red)}
 .result{text-align:center}
 .result .score{font-size:46px;font-weight:700;margin:10px 0}
 .hide{display:none!important}
+.kaki{width:100%;font:inherit;font-size:20px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink)}
+.kaki:focus{outline:none;border-color:var(--ink)}
+.diff{font-size:20px;line-height:1.7;letter-spacing:.04em}
+.diff .bad{color:var(--red);background:rgba(200,16,46,.12);border-radius:3px;font-weight:700}
+.diff .miss{color:var(--red);text-decoration:underline;font-weight:700}
+.mark.tri{color:#B8860B}
 .note{font-size:12px;color:var(--ink-soft);line-height:1.6;margin-top:24px}
 .upd{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:12px;font-size:14px;z-index:9;cursor:pointer}
 </style>
 </head>
 <body>
 <main id="app"></main>
-<script src="data/hyakunin.js?v=20261220000223"></script>
+<script src="data/hyakunin.js?v=20261220001524"></script>
 <script>
 "use strict";
 const $ = (s, el=document) => el.querySelector(s);
@@ -157,7 +163,7 @@ document.addEventListener("click", e => {
 });
 
 /* ---- 設定・範囲 ---- */
-const SET = Object.assign({range:"all", kim:"all", num:"10", rate:0.85}, (()=>{ try{ return JSON.parse(localStorage.getItem("hyaku_set_v1"))||{}; }catch(e){ return {}; } })());
+const SET = Object.assign({range:"all", kim:"all", num:"10", rate:0.85, kaki:"shimo"}, (()=>{ try{ return JSON.parse(localStorage.getItem("hyaku_set_v1"))||{}; }catch(e){ return {}; } })());
 const saveSet = () => { try{ localStorage.setItem("hyaku_set_v1", JSON.stringify(SET)); }catch(e){} };
 const RANGES = [["all","全部"],["1-20","1〜20"],["21-40","21〜40"],["41-60","41〜60"],["61-80","61〜80"],["81-100","81〜100"],["weak","まちがえた歌"],["new","まだの歌"]];
 const KIMS = [["all","全部"],["1","1字"],["2","2字"],["3","3字"],["4","4字"],["5","5字"],["6","6字"]];
@@ -199,8 +205,10 @@ function home(){
       <button class="mode" data-m="ku"><b>上の句 → 下の句</b><span>上の句を見て、下の句を4つから選ぶ</span></button>
       <button class="mode" data-m="kimari"><b>決まり字クイズ</b><span>決まり字だけを見て、取り札（下の句）を選ぶ</span></button>
       <button class="mode" data-m="karuta"><b>かるた取り</b><span>読み上げを聞いて、8枚の札から取る（タイム計測）</span></button>
+      <button class="mode" data-m="kaki"><b>書き取り</b><span>上の句を見て下の句を（または下の句を見て上の句を）ひらがなで書く。歴史的かなづかいで判定</span></button>
       <button class="mode" data-m="list"><b>一覧・意味カード</b><span>100首の本文・作者・意味・決まり字。○×の記録も</span></button>
     </div>
+    <div class="label">書き取りで書く句</div><div class="chips">${chip([["shimo","下の句を書く"],["kami","上の句を書く"]],"kaki")}</div>
     <div class="label">読み上げの速さ</div><div class="chips">${[[0.7,"ゆっくり"],[0.85,"ふつう"],[1,"はやい"]].map(([v,l])=>`<button class="chip" data-rate="${v}" aria-pressed="${SET.rate===v}">${l}</button>`).join("")}</div>
     <p class="note">本文・ふりがなは小倉百人一首の通行の本文（歴史的かなづかい）。読み上げは現代の読み方。記録はこの端末に保存されます。</p>`;
   const upd = () => { const n = pool().length; $("#cnt").textContent = `対象：${n}首`; app.querySelectorAll(".mode").forEach(b => b.disabled = (n === 0 && b.dataset.m !== "list")); };
@@ -211,7 +219,7 @@ function home(){
     const r = e.target.closest("[data-rate]");
     if(r){ SET.rate = +r.dataset.rate; saveSet(); home(); speak(byN[1].y.slice(0,3)); return; }
     const m = e.target.closest("[data-m]");
-    if(m){ ({ku:quizKu, kimari:quizKimari, karuta:karuta, list:list})[m.dataset.m](); }
+    if(m){ ({ku:quizKu, kimari:quizKimari, karuta:karuta, kaki:kaki, list:list})[m.dataset.m](); }
   };
 }
 
@@ -264,9 +272,75 @@ function result(st){
     <div class="list" style="margin-top:14px">${st.log.map(l => rowHTML(byN[l.n], l.ok ? "o" : "x")).join("")}</div>
     <div style="text-align:center;margin-top:16px;display:flex;gap:10px;justify-content:center">
       <button class="btn main" id="again">もう一度</button><button class="btn" id="home">ホーム</button></div>`;
-  $("#again").onclick = () => st.kind === "karuta" ? karuta() : startQuiz(st.kind);
+  $("#again").onclick = () => st.kind === "karuta" ? karuta() : st.kind === "kaki" ? kaki() : startQuiz(st.kind);
   $("#home").onclick = home;
   bindRows(app);
+}
+
+/* ---- 書き取り ---- */
+/* 入力をそろえる：空白・記号を除き、カタカナはひらがなに */
+const normIn = t => t.replace(/[\s　、。，．,.・「」]/g, "").replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+/* 音でそろえる（現代かなづかいで書いた答えを見分けるため） */
+const sound = t => t.replace(/ゐ/g,"い").replace(/ゑ/g,"え").replace(/を/g,"お").replace(/ぢ/g,"じ").replace(/づ/g,"ず")
+  .replace(/は/g,"わ").replace(/へ/g,"え");
+/* 正解のどの字がちがうか（最長共通部分列で、正解側の合っていない字に印） */
+function diffHTML(ans, inp){
+  const a = [...ans], b = [...inp], m = a.length, n = b.length;
+  const L = Array.from({length:m+1}, () => new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--) for(let j=n-1;j>=0;j--) L[i][j] = a[i]===b[j] ? L[i+1][j+1]+1 : Math.max(L[i+1][j], L[i][j+1]);
+  let i=0, j=0, out="";
+  while(i<m){
+    if(j<n && a[i]===b[j]){ out += esc(a[i]); i++; j++; }
+    else if(j<n && L[i][j+1] >= L[i+1][j]) j++;
+    else { out += `<span class="bad">${esc(a[i])}</span>`; i++; }
+  }
+  return out;
+}
+function kaki(){
+  let qs = order(pool()); if(SET.num !== "all") qs = qs.slice(0, +SET.num);
+  kakiStep({kind:"kaki", qs, i:0, ok:0, log:[]});
+}
+function kakiStep(st){
+  const app = $("#app"); app.onclick = null;
+  if(st.i >= st.qs.length) return result(st);
+  const p = st.qs[st.i], shimo = SET.kaki !== "kami";
+  const giv = shimo ? [0,3] : [3,5], ask = shimo ? [3,5] : [0,3];
+  const ansK = p.k.slice(...ask).join(""), ansT = p.t.slice(...ask).join(""), ansY = p.y.slice(...ask).join("");
+  app.innerHTML = `
+    <div class="bar"><button class="btn" id="back">← もどる</button><span class="prog">${st.i+1} / ${st.qs.length}　正解 ${st.ok}</span><button class="btn" id="sayq">🔊</button></div>
+    <div class="q"><div class="no">${p.n}番　${shimo ? "上の句" : "下の句"}</div>
+      <div class="ku mincho">${esc(p.t.slice(...giv).join(" "))}</div><div class="kana">${esc(p.k.slice(...giv).join(" "))}</div></div>
+    <div class="label">${shimo ? "下の句" : "上の句"}を書く（ひらがな・歴史的かなづかい）</div>
+    <input class="kaki" id="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${shimo ? "例：わがころもでは…" : "例：あきのたの…"}">
+    <div style="display:flex;gap:10px;margin-top:10px"><button class="btn main" id="go">答える</button><button class="btn" id="give">わからない</button></div>
+    <div id="after"></div>`;
+  $("#back").onclick = home;
+  $("#sayq").onclick = () => speak(p.y.slice(...giv));
+  const inp = $("#inp"); setTimeout(() => inp.focus(), 50);
+  let done = false;
+  const judge = give => {
+    if(done) return;
+    const v = normIn(inp.value);
+    if(!give && !v){ inp.focus(); return; }
+    done = true; inp.disabled = true; $("#go").disabled = true; $("#give").disabled = true;
+    let res, msg;
+    if(!give && (v === ansK || v === normIn(ansT))){ res = "ok"; msg = "○ 正解"; }
+    else if(!give && sound(v) === sound(ansY)){ res = "tri"; msg = "△ 読みは正解。歴史的かなづかいで書こう"; }
+    else { res = "ng"; msg = give ? "答え" : "× ざんねん"; }
+    const ok = res === "ok"; record(p.n, ok); if(ok) st.ok++; st.log.push({n:p.n, ok});
+    $("#after").innerHTML = `<div class="mark ${res}">${msg}</div>
+      ${res === "ok" ? "" : `<div class="card"><div class="no">正しい${shimo ? "下の句" : "上の句"}（ちがう字を赤で）</div>
+        <div class="diff mincho">${give || !v ? esc(ansK) : diffHTML(ansK, v)}</div>
+        ${v ? `<div class="no" style="margin-top:6px">あなたの答え：${esc(v)}</div>` : ""}</div>`}
+      ${infoCard(p)}
+      <div style="text-align:center;margin-top:14px"><button class="btn main" id="next">次へ →</button></div>`;
+    $("#next").onclick = () => { stopSpeak(); st.i++; kakiStep(st); window.scrollTo(0,0); };
+    $("#next").focus({preventScroll:true});
+    $("#after").scrollIntoView({block:"start", behavior:"smooth"});
+  };
+  $("#go").onclick = () => judge(false);
+  $("#give").onclick = () => judge(true);
+  inp.addEventListener("keydown", e => { if(e.key === "Enter" && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); judge(false); } });
 }
 
 /* ---- かるた取り ---- */
@@ -343,7 +417,7 @@ function list(){
 }
 
 /* ---- 新しい版の確認 ---- */
-const APP_VER = "20261220000223";
+const APP_VER = "20261220001524";
 (async () => {
   try{
     if(location.protocol === "file:") return;
