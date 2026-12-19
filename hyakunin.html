@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>百人一首トレーニング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Zen+Old+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FBF8F1; --grid:#EFE7D6; --ink:#2A2320; --ink-soft:#6E6359;
+  --red:#C8102E; --ok:#1E7A4F; --tile:#FFFFFF; --line:#C9B99A; --card:#FFFDF6; --cardedge:#7A5C3A;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#1A1714; --grid:#26211C; --ink:#F1EADF; --ink-soft:#B3A797; --red:#FF5A6E; --ok:#4CC08A;
+         --tile:#25201B; --line:#5A4D3E; --card:#2B251F; --cardedge:#C9A878; }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;
+  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+.mincho{font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+h1{font-size:28px;margin:14px 0 4px}
+h1 .r{color:var(--red)}
+.lead{color:var(--ink-soft);font-size:14px;line-height:1.7;margin:0 0 18px}
+.label{font-size:14px;color:var(--ink-soft);margin:14px 0 8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:var(--tile);color:var(--ink)}
+.chip small{font-size:11px;opacity:.7;margin-left:3px}
+.chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.modes{display:grid;gap:10px;margin-top:20px}
+.mode{font:inherit;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--ink);background:var(--tile);color:var(--ink);cursor:pointer}
+.mode b{font-size:18px;display:block}
+.mode span{font-size:13px;color:var(--ink-soft)}
+.cnt{font-size:13px;color:var(--ink-soft);margin-top:10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.btn{font:inherit;font-size:14px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);cursor:pointer}
+.btn.main{border:2px solid var(--ink);font-weight:700;font-size:16px;padding:11px 18px}
+.prog{font-size:14px;color:var(--ink-soft)}
+.q{background:var(--tile);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.q .no{font-size:12px;color:var(--ink-soft)}
+.q .ku{font-size:22px;line-height:1.7;margin:4px 0}
+.q .kana{font-size:14px;color:var(--ink-soft);line-height:1.6}
+.kimari{color:var(--red);font-weight:700}
+.big-kimari{font-size:56px;text-align:center;letter-spacing:.08em;margin:10px 0}
+.choices{display:grid;gap:9px}
+.choice{font:inherit;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);cursor:pointer;font-size:18px;line-height:1.5}
+.choice.ok{border-color:var(--ok);background:rgba(30,122,79,.12)}
+.choice.ng{border-color:var(--red);background:rgba(200,16,46,.10)}
+.choice:disabled{cursor:default}
+.mark{font-size:20px;font-weight:700;text-align:center;margin:12px 0 4px}
+.mark.ok{color:var(--ok)} .mark.ng{color:var(--red)}
+/* 札 */
+.fuda-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fuda{aspect-ratio:53/73;min-width:0;overflow:hidden;border-radius:6px;border:2px solid var(--cardedge);background:var(--card);color:var(--ink);cursor:pointer;
+  font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(11px,3.4vw,17px);line-height:1.3;
+  padding:4px 2px;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 2px 0 var(--cardedge)}
+.fuda .fv{writing-mode:vertical-rl;text-orientation:upright}
+.fuda .fv span{display:block}
+.fuda.ok{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+.fuda.ng{opacity:.35}
+.fuda.gone{visibility:hidden}
+/* 解説カード */
+.card{background:var(--tile);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.card .full{font-size:21px;line-height:1.75}
+.card .kana{font-size:14px;color:var(--ink-soft);line-height:1.7;margin-top:4px}
+.card .auth{margin-top:8px;font-size:15px}
+.card .auth small{color:var(--ink-soft)}
+.card .mean{margin-top:10px;font-size:15px;line-height:1.75;border-top:1px dashed var(--line);padding-top:10px}
+.card .mean small{display:block;color:var(--ink-soft);font-size:11px;margin-top:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft)}
+/* 一覧 */
+.list{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:38px 1fr 26px;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:var(--tile);border:1px solid var(--line);cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
+.row .n{font-size:13px;color:var(--ink-soft);text-align:right}
+.row .t{font-size:15px;line-height:1.4}
+.row .t small{display:block;font-size:12px;color:var(--ink-soft)}
+.row .r{font-weight:700;text-align:center}
+.r.o{color:var(--ok)} .r.x{color:var(--red)}
+.result{text-align:center}
+.result .score{font-size:46px;font-weight:700;margin:10px 0}
+.hide{display:none!important}
+.note{font-size:12px;color:var(--ink-soft);line-height:1.6;margin-top:24px}
+.upd{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;background:var(--ink);color:var(--paper);padding:10px 14px;border-radius:12px;font-size:14px;z-index:9;cursor:pointer}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="data/hyakunin.js?v=20261220000223"></script>
+<script>
+"use strict";
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const byN = {}; HYAKU.forEach(p => byN[p.n] = p);
+const upperK = p => p.t.slice(0,3).join(" "), lowerK = p => p.t.slice(3).join(" ");
+const upperKana = p => p.k.slice(0,3).join(" "), lowerKana = p => p.k.slice(3).join(" ");
+
+/* ---- 記録（この端末） ---- */
+const LS = "hyaku_rec_v1";
+let REC = {}; try{ REC = JSON.parse(localStorage.getItem(LS)) || {}; }catch(e){}
+function record(n, ok){
+  const r = REC[n] || {o:0, x:0, last:""};
+  ok ? r.o++ : r.x++; r.last = ok ? "o" : "x"; r.d = Date.now(); REC[n] = r;
+  try{ localStorage.setItem(LS, JSON.stringify(REC)); }catch(e){}
+}
+
+/* ---- 読み上げ ---- */
+let jaVoice = null;
+function pickVoice(){ const vs = speechSynthesis.getVoices().filter(v => /^ja/i.test(v.lang)); jaVoice = vs.find(v => /Kyoko|Google|Nanami|O-ren|Haruka/i.test(v.name)) || vs[0] || null; }
+try{ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
+function speak(parts, onend){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(parts.join("、 "));
+    u.lang = "ja-JP"; if(jaVoice) u.voice = jaVoice; u.rate = SET.rate;
+    if(onend) u.onend = onend;
+    speechSynthesis.speak(u);
+  }catch(e){ if(onend) onend(); }
+}
+const stopSpeak = () => { try{ speechSynthesis.cancel(); }catch(e){} };
+
+/* 決まり字を赤くした歴史的かな（句ごとに区切る） */
+function kanaMarked(p, from=0, to=5){
+  let left = p.kimari.length, out = [];
+  p.k.forEach((ph, i) => {
+    let h = "";
+    if(left > 0){ const c = Math.min(left, ph.length); h = `<span class="kimari">${esc(ph.slice(0,c))}</span>${esc(ph.slice(c))}`; left -= c; }
+    else h = esc(ph);
+    if(i >= from && i < to) out.push(h);
+  });
+  return out.join(" ");
+}
+/* 取り札：下の句のひらがなを3行に */
+function fudaHTML(p){
+  const s = p.k.slice(3).join(""), n = s.length, a = Math.ceil(n/3), b = Math.ceil((n-a)/2);
+  return `<div class="fv">${[s.slice(0,a), s.slice(a,a+b), s.slice(a+b)].map(x => `<span>${esc(x)}</span>`).join("")}</div>`;
+}
+function infoCard(p){
+  const r = REC[p.n];
+  return `<div class="card">
+    <div class="no">${p.n}番　<span class="tag">${p.kimari.length}字決まり</span></div>
+    <div class="full mincho">${esc(upperK(p))}<br>${esc(lowerK(p))}</div>
+    <div class="kana">${kanaMarked(p,0,3)}<br>${kanaMarked(p,3,5)}</div>
+    <div class="auth">${esc(p.a)} <small>（${esc(p.ak)}）</small></div>
+    <div class="tags"><button class="btn" data-say="${p.n}">🔊 読み上げ</button>${r ? `<span class="tag">○${r.o}　×${r.x}</span>` : ""}</div>
+    ${p.m ? `<div class="mean"><b>意味</b>　${esc(p.m)}<small>※意味はこのアプリ用に作った訳です。</small></div>` : ""}
+  </div>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-say]"); if(!b) return;
+  const p = byN[b.dataset.say]; speak(p.y);
+});
+
+/* ---- 設定・範囲 ---- */
+const SET = Object.assign({range:"all", kim:"all", num:"10", rate:0.85}, (()=>{ try{ return JSON.parse(localStorage.getItem("hyaku_set_v1"))||{}; }catch(e){ return {}; } })());
+const saveSet = () => { try{ localStorage.setItem("hyaku_set_v1", JSON.stringify(SET)); }catch(e){} };
+const RANGES = [["all","全部"],["1-20","1〜20"],["21-40","21〜40"],["41-60","41〜60"],["61-80","61〜80"],["81-100","81〜100"],["weak","まちがえた歌"],["new","まだの歌"]];
+const KIMS = [["all","全部"],["1","1字"],["2","2字"],["3","3字"],["4","4字"],["5","5字"],["6","6字"]];
+function pool(){
+  let a = HYAKU;
+  if(/^\d+-\d+$/.test(SET.range)){ const [s,e] = SET.range.split("-").map(Number); a = a.filter(p => p.n >= s && p.n <= e); }
+  else if(SET.range === "weak") a = a.filter(p => REC[p.n] && REC[p.n].last === "x");
+  else if(SET.range === "new") a = a.filter(p => !REC[p.n]);
+  if(SET.kim !== "all") a = a.filter(p => p.kimari.length === +SET.kim);
+  return a;
+}
+/* 出題順：まだ → 最後にまちがえた → 最後に正解（それぞれの中はランダム） */
+function order(a){
+  const g = p => !REC[p.n] ? 0 : REC[p.n].last === "x" ? 1 : 2;
+  return shuffle(a).sort((p,q) => g(p) - g(q));
+}
+/* まぎらわしい札（同じ音で始まる歌）を混ぜて選択肢を作る */
+function distractors(p, k){
+  const head = p.y.join("")[0];
+  const same = shuffle(HYAKU.filter(q => q.n !== p.n && q.y.join("")[0] === head)).slice(0, Math.min(2, k));
+  const rest = shuffle(HYAKU.filter(q => q.n !== p.n && !same.includes(q))).slice(0, k - same.length);
+  return same.concat(rest);
+}
+
+/* ---- ホーム ---- */
+function home(){
+  stopSpeak();
+  const app = $("#app");
+  const done = Object.keys(REC).length, okN = Object.values(REC).filter(r => r.last === "o").length;
+  const chip = (list, key) => list.map(([v,l]) => `<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${SET[key]===v}">${l}</button>`).join("");
+  app.innerHTML = `
+    <h1>百人一首<span class="r">トレーニング</span></h1>
+    <p class="lead">上の句を見て下の句を答える練習と、決まり字・かるた取りの練習。<br>やった歌 ${done}／100首　（最後に正解 ${okN}首）</p>
+    <div class="label">はんい</div><div class="chips">${chip(RANGES,"range")}</div>
+    <div class="label">決まり字の字数</div><div class="chips">${chip(KIMS,"kim")}</div>
+    <div class="label">1回の問題数</div><div class="chips">${chip([["10","10問"],["20","20問"],["all","全部"]],"num")}</div>
+    <div class="cnt" id="cnt"></div>
+    <div class="modes">
+      <button class="mode" data-m="ku"><b>上の句 → 下の句</b><span>上の句を見て、下の句を4つから選ぶ</span></button>
+      <button class="mode" data-m="kimari"><b>決まり字クイズ</b><span>決まり字だけを見て、取り札（下の句）を選ぶ</span></button>
+      <button class="mode" data-m="karuta"><b>かるた取り</b><span>読み上げを聞いて、8枚の札から取る（タイム計測）</span></button>
+      <button class="mode" data-m="list"><b>一覧・意味カード</b><span>100首の本文・作者・意味・決まり字。○×の記録も</span></button>
+    </div>
+    <div class="label">読み上げの速さ</div><div class="chips">${[[0.7,"ゆっくり"],[0.85,"ふつう"],[1,"はやい"]].map(([v,l])=>`<button class="chip" data-rate="${v}" aria-pressed="${SET.rate===v}">${l}</button>`).join("")}</div>
+    <p class="note">本文・ふりがなは小倉百人一首の通行の本文（歴史的かなづかい）。読み上げは現代の読み方。記録はこの端末に保存されます。</p>`;
+  const upd = () => { const n = pool().length; $("#cnt").textContent = `対象：${n}首`; app.querySelectorAll(".mode").forEach(b => b.disabled = (n === 0 && b.dataset.m !== "list")); };
+  upd();
+  app.onclick = e => {
+    const c = e.target.closest("[data-k]");
+    if(c){ SET[c.dataset.k] = c.dataset.v; saveSet(); home(); return; }
+    const r = e.target.closest("[data-rate]");
+    if(r){ SET.rate = +r.dataset.rate; saveSet(); home(); speak(byN[1].y.slice(0,3)); return; }
+    const m = e.target.closest("[data-m]");
+    if(m){ ({ku:quizKu, kimari:quizKimari, karuta:karuta, list:list})[m.dataset.m](); }
+  };
+}
+
+/* ---- 4択クイズ（上の句→下の句／決まり字） ---- */
+function startQuiz(kind){
+  let qs = order(pool()); if(SET.num !== "all") qs = qs.slice(0, +SET.num);
+  const st = {kind, qs, i:0, ok:0, log:[]};
+  quizStep(st);
+}
+const quizKu = () => startQuiz("ku"), quizKimari = () => startQuiz("kimari");
+function quizStep(st){
+  const app = $("#app"); app.onclick = null;
+  if(st.i >= st.qs.length) return result(st);
+  const p = st.qs[st.i];
+  const opts = shuffle([p].concat(distractors(p, 3)));
+  const head = st.kind === "ku"
+    ? `<div class="q"><div class="no">${p.n}番　上の句</div><div class="ku mincho">${esc(upperK(p))}</div><div class="kana">${esc(upperKana(p))}</div></div>`
+    : `<div class="q"><div class="no">決まり字</div><div class="big-kimari mincho kimari">${esc(p.kimari)}</div></div>`;
+  const label = q => st.kind === "ku" ? `<span class="mincho">${esc(lowerK(q))}</span><br><small style="color:var(--ink-soft);font-size:13px">${esc(lowerKana(q))}</small>` : `<span class="mincho">${esc(lowerKana(q))}</span>`;
+  app.innerHTML = `
+    <div class="bar"><button class="btn" id="back">← もどる</button><span class="prog">${st.i+1} / ${st.qs.length}　正解 ${st.ok}</span>
+      <button class="btn" data-say="${p.n}" id="sayq">🔊</button></div>
+    ${head}
+    <div class="choices">${opts.map(q => `<button class="choice" data-n="${q.n}">${label(q)}</button>`).join("")}</div>
+    <div id="after"></div>`;
+  $("#sayq").onclick = e => { e.stopPropagation(); speak(st.kind === "ku" ? p.y.slice(0,3) : [p.y.join("").slice(0, Math.max(p.kimari.length, 2))]); };
+  if(st.kind === "kimari") $("#sayq").classList.add("hide");
+  $("#back").onclick = home;
+  app.querySelectorAll(".choice").forEach(b => b.onclick = () => {
+    const ok = +b.dataset.n === p.n;
+    app.querySelectorAll(".choice").forEach(x => { x.disabled = true; if(+x.dataset.n === p.n) x.classList.add("ok"); });
+    if(!ok) b.classList.add("ng");
+    record(p.n, ok); if(ok) st.ok++; st.log.push({n:p.n, ok});
+    const wrong = ok ? null : byN[b.dataset.n];
+    $("#after").innerHTML = `<div class="mark ${ok?"ok":"ng"}">${ok ? "○ 正解" : "× ざんねん"}</div>
+      ${infoCard(p)}
+      ${wrong ? `<div class="card"><div class="no">選んだ札は ${wrong.n}番（決まり字 <span class="kimari">${esc(wrong.kimari)}</span>）</div><div class="mincho" style="font-size:16px;margin-top:4px">${esc(upperK(wrong))}　${esc(lowerK(wrong))}</div></div>` : ""}
+      <div style="text-align:center;margin-top:14px"><button class="btn main" id="next">次へ →</button></div>`;
+    $("#next").onclick = () => { stopSpeak(); st.i++; quizStep(st); window.scrollTo(0,0); };
+    $("#next").scrollIntoView({block:"nearest", behavior:"smooth"});
+  });
+}
+function result(st){
+  stopSpeak();
+  const app = $("#app"); app.onclick = null;
+  app.innerHTML = `<div class="result">
+    <div class="label">けっか</div><div class="score">${st.ok} / ${st.log.length}</div>
+    ${st.time ? `<div class="prog">タイム ${st.time.toFixed(1)}秒（1枚あたり ${(st.time/st.log.length).toFixed(2)}秒）</div>` : ""}
+    </div>
+    <div class="list" style="margin-top:14px">${st.log.map(l => rowHTML(byN[l.n], l.ok ? "o" : "x")).join("")}</div>
+    <div style="text-align:center;margin-top:16px;display:flex;gap:10px;justify-content:center">
+      <button class="btn main" id="again">もう一度</button><button class="btn" id="home">ホーム</button></div>`;
+  $("#again").onclick = () => st.kind === "karuta" ? karuta() : startQuiz(st.kind);
+  $("#home").onclick = home;
+  bindRows(app);
+}
+
+/* ---- かるた取り ---- */
+function karuta(){
+  let qs = order(pool()); if(SET.num !== "all") qs = qs.slice(0, +SET.num);
+  const st = {kind:"karuta", qs, i:0, ok:0, log:[], time:0};
+  karutaStep(st);
+}
+function karutaStep(st){
+  const app = $("#app"); app.onclick = null;
+  if(st.i >= st.qs.length) return result(st);
+  const p = st.qs[st.i];
+  const cards = shuffle([p].concat(distractors(p, 7)));
+  app.innerHTML = `
+    <div class="bar"><button class="btn" id="back">← もどる</button><span class="prog">${st.i+1} / ${st.qs.length}　正解 ${st.ok}</span><span class="prog" id="clock">0.0秒</span></div>
+    <div class="q" style="text-align:center"><div class="no">読み札</div><div id="yomi" class="ku mincho" style="min-height:2.2em">♪ よみあげ中…</div>
+      <button class="btn" id="again">🔊 もう一度聞く</button></div>
+    <div class="fuda-grid">${cards.map(q => `<button class="fuda" data-n="${q.n}">${fudaHTML(q)}</button>`).join("")}</div>
+    <div id="after"></div>`;
+  $("#back").onclick = home;
+  const t0 = performance.now(); let done = false;
+  const tick = () => { if(done || !document.body.contains($("#clock"))) return; $("#clock").textContent = ((performance.now()-t0)/1000).toFixed(1) + "秒"; requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  speak(p.y.slice(0,3));
+  $("#again").onclick = () => speak(p.y.slice(0,3));
+  let miss = false;
+  app.querySelectorAll(".fuda").forEach(b => b.onclick = () => {
+    if(done) return;
+    if(+b.dataset.n !== p.n){ b.classList.add("ng"); miss = true; return; }   // お手つき：その札は消えて続ける
+    done = true; const sec = (performance.now()-t0)/1000;
+    b.classList.add("ok"); app.querySelectorAll(".fuda").forEach(x => { if(x !== b) x.classList.add("gone"); });
+    const ok = !miss; record(p.n, ok); if(ok) st.ok++; st.log.push({n:p.n, ok}); st.time += sec;
+    $("#yomi").innerHTML = `${esc(upperK(p))}`;
+    $("#after").innerHTML = `<div class="mark ${ok?"ok":"ng"}">${ok ? `○ ${sec.toFixed(1)}秒` : `△ お手つきあり（${sec.toFixed(1)}秒）`}</div>
+      ${infoCard(p)}
+      <div style="text-align:center;margin-top:14px"><button class="btn main" id="next">次へ →</button></div>`;
+    $("#next").onclick = () => { stopSpeak(); st.i++; karutaStep(st); window.scrollTo(0,0); };
+  });
+}
+
+/* ---- 一覧 ---- */
+function rowHTML(p, mark){
+  const r = REC[p.n]; mark = mark || (r ? r.last : "");
+  return `<button class="row" data-row="${p.n}"><span class="n">${p.n}</span>
+    <span class="t mincho">${esc(p.t[0])} ${esc(p.t[1])}…<small>${esc(p.a)}　決まり字 <span class="kimari">${esc(p.kimari)}</span></small></span>
+    <span class="r ${mark}">${mark === "o" ? "○" : mark === "x" ? "×" : "・"}</span></button>`;
+}
+function bindRows(root){
+  root.querySelectorAll("[data-row]").forEach(b => b.onclick = () => {
+    const nx = b.nextElementSibling;
+    if(nx && nx.classList.contains("card")){ nx.remove(); return; }
+    b.insertAdjacentHTML("afterend", infoCard(byN[b.dataset.row]));
+  });
+}
+function list(){
+  stopSpeak();
+  const app = $("#app"); app.onclick = null;
+  let filt = "all";
+  const draw = () => {
+    let a = HYAKU;
+    if(filt === "x") a = a.filter(p => REC[p.n] && REC[p.n].last === "x");
+    if(filt === "new") a = a.filter(p => !REC[p.n]);
+    if(/^k\d$/.test(filt)) a = a.filter(p => p.kimari.length === +filt[1]);
+    $("#rows").innerHTML = a.map(p => rowHTML(p)).join("") || `<p class="lead">該当する歌はありません。</p>`;
+    bindRows(app);
+    app.querySelectorAll("[data-f]").forEach(c => c.setAttribute("aria-pressed", c.dataset.f === filt));
+  };
+  app.innerHTML = `<div class="bar"><button class="btn" id="back">← もどる</button><span class="prog">タップで本文・意味</span></div>
+    <div class="chips" style="margin-bottom:12px">${[["all","全部"],["x","最後にまちがえた"],["new","まだ"],["k1","1字決まり"],["k2","2字"],["k3","3字"],["k4","4字"],["k5","5字"],["k6","6字"]].map(([v,l]) => `<button class="chip" data-f="${v}">${l}</button>`).join("")}</div>
+    <div class="list" id="rows"></div>`;
+  $("#back").onclick = home;
+  app.querySelectorAll("[data-f]").forEach(c => c.onclick = () => { filt = c.dataset.f; draw(); });
+  draw();
+}
+
+/* ---- 新しい版の確認 ---- */
+const APP_VER = "20261220000223";
+(async () => {
+  try{
+    if(location.protocol === "file:") return;
+    const r = await fetch(location.pathname + "?v=" + Date.now(), {cache:"no-store"});
+    const m = (await r.text()).match(/const APP_VER = "([^"]+)"/);
+    if(m && m[1] !== APP_VER){
+      const d = document.createElement("div"); d.className = "upd"; d.textContent = "新しい版があります（タップで読みこみ直し）";
+      d.onclick = () => location.reload(); document.body.appendChild(d);
+    }
+  }catch(e){}
+})();
+
+home();
+</script>
+</body>
+</html>
