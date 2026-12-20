@@ -55,6 +55,18 @@ mf = f"{here}/meaning.json"
 if os.path.exists(mf):
     M = json.load(open(mf, encoding="utf-8"))
     for p in out: p["m"] = M[str(p["n"])]
+# 語呂合わせ（goro.json）：[決まり字の音]{下の句の頭の音}。音が合っているかを確かめる
+import re
+gf = f"{here}/goro.json"
+if os.path.exists(gf):
+    G = json.load(open(gf, encoding="utf-8"))
+    for p in out:
+        g = G[str(p["n"])]; m = re.search(r"\[([^\]]+)\][^{]*\{([^}]+)\}", g)
+        assert m, (p["n"], g)
+        y = "".join(p["y"]); low = "".join(p["y"][3:])
+        assert m.group(1) == y[:len(p["kimari"])], ("語呂の決まり字が合わない", p["n"], m.group(1), y[:len(p["kimari"])])
+        assert low.startswith(m.group(2)), ("語呂の下の句が合わない", p["n"], m.group(2), low)
+        p["g"] = g
 js = "// 百人一首データ（tools/hyakunin/build.py で作成）\nconst HYAKU = " + json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\n"
 open(os.path.join(here, "..", "..", "data", "hyakunin.js"), "w", encoding="utf-8").write(js)
 from collections import Counter

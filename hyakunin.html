@@ -70,6 +70,10 @@ h1 .r{color:var(--red)}
 .card .auth{margin-top:8px;font-size:15px}
 .card .auth small{color:var(--ink-soft)}
 .card .mean{margin-top:10px;font-size:15px;line-height:1.75;border-top:1px dashed var(--line);padding-top:10px}
+.card .goro{margin-top:10px;font-size:16px;line-height:1.7;border-top:1px dashed var(--line);padding-top:10px}
+.card .goro small{display:block;color:var(--ink-soft);font-size:11px;margin-top:2px}
+.gs{color:#1F5FBF;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media (prefers-color-scheme: dark){ .gs{color:#7FB2FF} }
 .card .mean small{display:block;color:var(--ink-soft);font-size:11px;margin-top:4px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft)}
@@ -117,7 +121,7 @@ h1 .r{color:var(--red)}
 </head>
 <body>
 <main id="app"></main>
-<script src="data/hyakunin.js?v=20261220230058"></script>
+<script src="data/hyakunin.js?v=20261220232229"></script>
 <script>
 "use strict";
 const $ = (s, el=document) => el.querySelector(s);
@@ -198,6 +202,7 @@ function othersHTML(p, list, mine, title){
   const sorted = list.filter(q => mine.includes(q.n)).concat(list.filter(q => !mine.includes(q.n)));
   return `<div class="others"><h3>${title}</h3>${sorted.map(one).join("")}</div>`;
 }
+const goroHTML = g => esc(g).replace(/\[([^\]]+)\]/, '<span class="kimari">$1</span>').replace(/\{([^}]+)\}/, '<span class="gs">$1</span>');
 function infoCard(p){
   const r = REC[p.n];
   return `<div class="card">
@@ -206,6 +211,7 @@ function infoCard(p){
     <div class="kana">${kanaMarked(p,0,3)}<br>${kanaMarked(p,3,5)}</div>
     <div class="auth">${esc(p.a)} <small>（${esc(p.ak)}）</small></div>
     <div class="tags"><button class="btn" data-say="${p.n}">🔊 読み上げ</button>${r ? `<span class="tag">○${r.o}　×${r.x}　つづけて正解 ${Math.min(streak(p.n), GOAL)}/${GOAL}${state(p.n) === "done" ? "（覚えた）" : ""}</span>` : ""}</div>
+    ${p.g ? `<div class="goro"><b>語呂合わせ</b>　${goroHTML(p.g)}<small><span class="kimari">赤</span>＝決まり字、<span class="gs">青</span>＝下の句の頭。このアプリ用に作った語呂です。</small></div>` : ""}
     ${p.m ? `<div class="mean"><b>意味</b>　${esc(p.m)}<small>※意味はこのアプリ用に作った訳です。</small></div>` : ""}
   </div>`;
 }
@@ -489,7 +495,7 @@ function list(first){
 }
 
 /* ---- 新しい版の確認 ---- */
-const APP_VER = "20261220230058";
+const APP_VER = "20261220232229";
 (async () => {
   try{
     if(location.protocol === "file:") return;
