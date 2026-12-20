@@ -84,6 +84,18 @@ h1 .r{color:var(--red)}
 .result{text-align:center}
 .result .score{font-size:46px;font-weight:700;margin:10px 0}
 .hide{display:none!important}
+.others{margin-top:14px}
+.others h3{font-size:15px;margin:0 0 6px}
+.oth{background:var(--tile);border:1.5px solid var(--line);border-radius:12px;margin-top:8px}
+.oth.mine{border-color:var(--red)}
+.oth summary{cursor:pointer;padding:10px 12px;font-size:15px;line-height:1.5;list-style:none}
+.oth summary::-webkit-details-marker{display:none}
+.oth summary::before{content:"▸ ";color:var(--ink-soft)}
+.oth[open] summary::before{content:"▾ "}
+.oth summary small{color:var(--ink-soft);font-size:12px}
+.oth .body{padding:0 12px 12px;font-size:14px;line-height:1.7}
+.oth .body .full{font-size:17px}
+.oth .hint{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(200,16,46,.07)}
 .kaki{width:100%;font:inherit;font-size:20px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink)}
 .kaki:focus{outline:none;border-color:var(--ink)}
 .diff{font-size:20px;line-height:1.7;letter-spacing:.04em}
@@ -96,7 +108,7 @@ h1 .r{color:var(--red)}
 </head>
 <body>
 <main id="app"></main>
-<script src="data/hyakunin.js?v=20261220001524"></script>
+<script src="data/hyakunin.js?v=20261220223141"></script>
 <script>
 "use strict";
 const $ = (s, el=document) => el.querySelector(s);
@@ -145,6 +157,31 @@ function kanaMarked(p, from=0, to=5){
 function fudaHTML(p){
   const s = p.k.slice(3).join(""), n = s.length, a = Math.ceil(n/3), b = Math.ceil((n-a)/2);
   return `<div class="fv">${[s.slice(0,a), s.slice(a,a+b), s.slice(a+b)].map(x => `<span>${esc(x)}</span>`).join("")}</div>`;
+}
+/* まちがいの選択肢の解説：その札の歌・作者・決まり字・意味と、正解との見分け方 */
+function othersHTML(p, list, mine, title){
+  if(!list.length) return "";
+  const pk = p.k.join(""), ps = p.y.join("");
+  const one = q => {
+    const qk = q.k.join(""), qs = q.y.join("");
+    let c = 0; while(c < pk.length && c < qk.length && pk[c] === qk[c]) c++;
+    let hint;
+    if(ps[0] === qs[0]) hint = `正解の歌と同じ「${esc(c ? qk.slice(0, c) : qk[0])}」で始まる歌（友札）。正解は「<span class="kimari">${esc(p.kimari)}</span>」、この歌は「<span class="kimari">${esc(q.kimari)}</span>」まで聞くと決まる。`;
+    else hint = `始まりの音がちがう歌。この歌の決まり字は「<span class="kimari">${esc(q.kimari)}</span>」（${q.kimari.length}字決まり）。`;
+    const isMine = mine.includes(q.n);
+    return `<details class="oth${isMine ? " mine" : ""}"${isMine ? " open" : ""}>
+      <summary><span class="mincho">${esc(lowerK(q))}</span><br><small>${isMine ? "あなたが選んだ札・" : ""}${q.n}番　${esc(q.a)}</small></summary>
+      <div class="body">
+        <div class="full mincho">${esc(upperK(q))}<br>${esc(lowerK(q))}</div>
+        <div style="color:var(--ink-soft)">${kanaMarked(q,0,3)}<br>${kanaMarked(q,3,5)}</div>
+        <div>${esc(q.a)}（${esc(q.ak)}）　<button class="btn" data-say="${q.n}" style="padding:3px 10px;font-size:13px">🔊</button></div>
+        <div class="hint">見分け方：${hint}</div>
+        ${q.m ? `<div style="margin-top:6px"><b>意味</b>　${esc(q.m)}</div>` : ""}
+      </div></details>`;
+  };
+  // 選んだ札を先に
+  const sorted = list.filter(q => mine.includes(q.n)).concat(list.filter(q => !mine.includes(q.n)));
+  return `<div class="others"><h3>${title}</h3>${sorted.map(one).join("")}</div>`;
 }
 function infoCard(p){
   const r = REC[p.n];
@@ -253,10 +290,10 @@ function quizStep(st){
     app.querySelectorAll(".choice").forEach(x => { x.disabled = true; if(+x.dataset.n === p.n) x.classList.add("ok"); });
     if(!ok) b.classList.add("ng");
     record(p.n, ok); if(ok) st.ok++; st.log.push({n:p.n, ok});
-    const wrong = ok ? null : byN[b.dataset.n];
+    const others = opts.filter(q => q.n !== p.n), mine = ok ? [] : [+b.dataset.n];
     $("#after").innerHTML = `<div class="mark ${ok?"ok":"ng"}">${ok ? "○ 正解" : "× ざんねん"}</div>
       ${infoCard(p)}
-      ${wrong ? `<div class="card"><div class="no">選んだ札は ${wrong.n}番（決まり字 <span class="kimari">${esc(wrong.kimari)}</span>）</div><div class="mincho" style="font-size:16px;margin-top:4px">${esc(upperK(wrong))}　${esc(lowerK(wrong))}</div></div>` : ""}
+      ${othersHTML(p, others, mine, "ほかの選択肢の解説（タップで開く）")}
       <div style="text-align:center;margin-top:14px"><button class="btn main" id="next">次へ →</button></div>`;
     $("#next").onclick = () => { stopSpeak(); st.i++; quizStep(st); window.scrollTo(0,0); };
     $("#next").scrollIntoView({block:"nearest", behavior:"smooth"});
@@ -366,16 +403,17 @@ function karutaStep(st){
   requestAnimationFrame(tick);
   speak(p.y.slice(0,3));
   $("#again").onclick = () => speak(p.y.slice(0,3));
-  let miss = false;
+  let miss = false; const tapped = [];
   app.querySelectorAll(".fuda").forEach(b => b.onclick = () => {
     if(done) return;
-    if(+b.dataset.n !== p.n){ b.classList.add("ng"); miss = true; return; }   // お手つき：その札は消えて続ける
+    if(+b.dataset.n !== p.n){ if(!b.classList.contains("ng")) tapped.push(+b.dataset.n); b.classList.add("ng"); miss = true; return; }   // お手つき：その札は消えて続ける
     done = true; const sec = (performance.now()-t0)/1000;
     b.classList.add("ok"); app.querySelectorAll(".fuda").forEach(x => { if(x !== b) x.classList.add("gone"); });
     const ok = !miss; record(p.n, ok); if(ok) st.ok++; st.log.push({n:p.n, ok}); st.time += sec;
     $("#yomi").innerHTML = `${esc(upperK(p))}`;
     $("#after").innerHTML = `<div class="mark ${ok?"ok":"ng"}">${ok ? `○ ${sec.toFixed(1)}秒` : `△ お手つきあり（${sec.toFixed(1)}秒）`}</div>
       ${infoCard(p)}
+      ${othersHTML(p, cards.filter(q => q.n !== p.n), tapped, tapped.length ? "お手つきした札とほかの札の解説（タップで開く）" : "ほかの札の解説（タップで開く）")}
       <div style="text-align:center;margin-top:14px"><button class="btn main" id="next">次へ →</button></div>`;
     $("#next").onclick = () => { stopSpeak(); st.i++; karutaStep(st); window.scrollTo(0,0); };
   });
@@ -417,7 +455,7 @@ function list(){
 }
 
 /* ---- 新しい版の確認 ---- */
-const APP_VER = "20261220001524";
+const APP_VER = "20261220223141";
 (async () => {
   try{
     if(location.protocol === "file:") return;
