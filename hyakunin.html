@@ -43,7 +43,7 @@ h1 .r{color:var(--red)}
 .q{background:var(--tile);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .q .no{font-size:12px;color:var(--ink-soft)}
 .q .ku{font-size:22px;line-height:1.7;margin:4px 0}
-.q .kana{font-size:14px;color:var(--ink-soft);line-height:1.6}
+.q .kana{font-size:15px;color:var(--ink-soft);line-height:1.6}
 .kimari{color:var(--red);font-weight:700}
 .big-kimari{font-size:56px;text-align:center;letter-spacing:.08em;margin:10px 0}
 .choices{display:grid;gap:9px}
@@ -121,7 +121,7 @@ h1 .r{color:var(--red)}
 </head>
 <body>
 <main id="app"></main>
-<script src="data/hyakunin.js?v=20261220232229"></script>
+<script src="data/hyakunin.js?v=20261220232951"></script>
 <script>
 "use strict";
 const $ = (s, el=document) => el.querySelector(s);
@@ -305,9 +305,9 @@ function quizStep(st){
   const p = st.qs[st.i];
   const opts = shuffle([p].concat(distractors(p, 3)));
   const head = st.kind === "ku"
-    ? `<div class="q"><div class="no">${p.n}番　上の句</div><div class="ku mincho">${esc(upperK(p))}</div><div class="kana">${esc(upperKana(p))}</div></div>`
+    ? `<div class="q"><div class="no">${p.n}番　上の句</div><div class="ku mincho">${esc(upperKana(p))}</div><div class="kana mincho">${esc(upperK(p))}</div></div>`
     : `<div class="q"><div class="no">決まり字</div><div class="big-kimari mincho kimari">${esc(p.kimari)}</div></div>`;
-  const label = q => st.kind === "ku" ? `<span class="mincho">${esc(lowerK(q))}</span><br><small style="color:var(--ink-soft);font-size:13px">${esc(lowerKana(q))}</small>` : `<span class="mincho">${esc(lowerKana(q))}</span>`;
+  const label = q => st.kind === "ku" ? `<span class="mincho">${esc(lowerKana(q))}</span><br><small class="mincho" style="color:var(--ink-soft);font-size:14px">${esc(lowerK(q))}</small>` : `<span class="mincho">${esc(lowerKana(q))}</span>`;
   app.innerHTML = `
     <div class="bar"><button class="btn" id="back">← もどる</button><span class="prog">${st.i+1} / ${st.qs.length}　正解 ${st.ok}</span>
       <button class="btn" data-say="${p.n}" id="sayq">🔊</button></div>
@@ -378,7 +378,7 @@ function kakiStep(st){
   app.innerHTML = `
     <div class="bar"><button class="btn" id="back">← もどる</button><span class="prog">${st.i+1} / ${st.qs.length}　正解 ${st.ok}</span><button class="btn" id="sayq">🔊</button></div>
     <div class="q"><div class="no">${p.n}番　${shimo ? "上の句" : "下の句"}</div>
-      <div class="ku mincho">${esc(p.t.slice(...giv).join(" "))}</div><div class="kana">${esc(p.k.slice(...giv).join(" "))}</div></div>
+      <div class="ku mincho">${esc(p.k.slice(...giv).join(" "))}</div><div class="kana mincho">${esc(p.t.slice(...giv).join(" "))}</div></div>
     <div class="label">${shimo ? "下の句" : "上の句"}を書く（ひらがな・歴史的かなづかい）</div>
     <input class="kaki" id="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${shimo ? "例：わがころもでは…" : "例：あきのたの…"}">
     <div style="display:flex;gap:10px;margin-top:10px"><button class="btn main" id="go">答える</button><button class="btn" id="give">わからない</button></div>
@@ -495,7 +495,7 @@ function list(first){
 }
 
 /* ---- 新しい版の確認 ---- */
-const APP_VER = "20261220232229";
+const APP_VER = "20261220232951";
 (async () => {
   try{
     if(location.protocol === "file:") return;
