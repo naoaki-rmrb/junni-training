@@ -90,4 +90,5 @@ Source「Deploy from a branch」、Branch「main」「/ (root)」を選んで Sa
 - 決まり字：読みの音（を＝お、「あふ」「おほ」の長音は同じ音）で計算し、hyakunin-isshu の決まり字と全100首一致（一字7・二字42・三字37・四字6・五字2・六字6）
 - 読み上げ用の現代の読み：歴史的かなを規則で直し、1首ずつ見直した直しを `build.py` の `YOMI_FIX` に書いた
 - 意味（`meaning.json`）：このアプリ用に作った訳
+- 語呂合わせ（`goro.json`）：このアプリ用に作った語呂。`[決まり字の音]{下の句の頭の音}` の形で書き、`build.py` が読み（現代の読み）と合っているかを100首すべて確かめる。解説カードに、決まり字を赤・下の句の頭を青で出す
 - データを直したら `python3 tools/hyakunin/build.py` で `data/hyakunin.js` を作り直す。公開前に `./stamp.sh hyakunin.html`
