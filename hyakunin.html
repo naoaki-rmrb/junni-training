@@ -75,11 +75,20 @@ h1 .r{color:var(--red)}
 .tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft)}
 /* 一覧 */
 .list{display:grid;gap:6px}
-.row{display:grid;grid-template-columns:38px 1fr 26px;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:var(--tile);border:1px solid var(--line);cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
+.row{display:grid;grid-template-columns:34px 1fr 50px;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:var(--tile);border:1px solid var(--line);cursor:pointer;text-align:left;font:inherit;color:var(--ink);width:100%}
 .row .n{font-size:13px;color:var(--ink-soft);text-align:right}
 .row .t{font-size:15px;line-height:1.4}
 .row .t small{display:block;font-size:12px;color:var(--ink-soft)}
-.row .r{font-weight:700;text-align:center}
+.row .r{font-weight:700;text-align:center;font-size:12px;line-height:1.2;white-space:nowrap}
+.row .r .dots{color:var(--ok);letter-spacing:-1px}
+.row .r .x{color:var(--red);margin-right:2px}
+.row .r small{display:block;color:var(--ok);font-size:10px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sumb{font:inherit;cursor:pointer;border-radius:12px;padding:8px 4px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);font-size:13px}
+.sumb b{display:block;font-size:24px}
+.sumb.done b{color:var(--ok)} .sumb.weak b{color:#B8860B}
+.pbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--grid);margin:8px 0 2px}
+.pbar i{display:block;height:100%} .pbar i.done{background:var(--ok)} .pbar i.weak{background:#E0B84A}
 .r.o{color:var(--ok)} .r.x{color:var(--red)}
 .result{text-align:center}
 .result .score{font-size:46px;font-weight:700;margin:10px 0}
@@ -108,7 +117,7 @@ h1 .r{color:var(--red)}
 </head>
 <body>
 <main id="app"></main>
-<script src="data/hyakunin.js?v=20261220223141"></script>
+<script src="data/hyakunin.js?v=20261220230058"></script>
 <script>
 "use strict";
 const $ = (s, el=document) => el.querySelector(s);
@@ -121,8 +130,14 @@ const upperKana = p => p.k.slice(0,3).join(" "), lowerKana = p => p.k.slice(3).j
 /* ---- 記録（この端末） ---- */
 const LS = "hyaku_rec_v1";
 let REC = {}; try{ REC = JSON.parse(localStorage.getItem(LS)) || {}; }catch(e){}
+/* 3回つづけて正解で「覚えた」。前の版の記録（つづけた回数がない）は、最後に正解なら1回とみなす */
+const GOAL = 3;
+const streak = n => { const r = REC[n]; return !r ? 0 : r.s != null ? r.s : r.last === "o" ? 1 : 0; };
+const state = n => !REC[n] ? "new" : streak(n) >= GOAL ? "done" : "weak";
+const counts = () => { const c = {done:0, weak:0, new:0}; HYAKU.forEach(p => c[state(p.n)]++); return c; };
 function record(n, ok){
   const r = REC[n] || {o:0, x:0, last:""};
+  r.s = ok ? streak(n) + 1 : 0;   // つづけて正解した回数（まちがえると0にもどる）
   ok ? r.o++ : r.x++; r.last = ok ? "o" : "x"; r.d = Date.now(); REC[n] = r;
   try{ localStorage.setItem(LS, JSON.stringify(REC)); }catch(e){}
 }
@@ -190,7 +205,7 @@ function infoCard(p){
     <div class="full mincho">${esc(upperK(p))}<br>${esc(lowerK(p))}</div>
     <div class="kana">${kanaMarked(p,0,3)}<br>${kanaMarked(p,3,5)}</div>
     <div class="auth">${esc(p.a)} <small>（${esc(p.ak)}）</small></div>
-    <div class="tags"><button class="btn" data-say="${p.n}">🔊 読み上げ</button>${r ? `<span class="tag">○${r.o}　×${r.x}</span>` : ""}</div>
+    <div class="tags"><button class="btn" data-say="${p.n}">🔊 読み上げ</button>${r ? `<span class="tag">○${r.o}　×${r.x}　つづけて正解 ${Math.min(streak(p.n), GOAL)}/${GOAL}${state(p.n) === "done" ? "（覚えた）" : ""}</span>` : ""}</div>
     ${p.m ? `<div class="mean"><b>意味</b>　${esc(p.m)}<small>※意味はこのアプリ用に作った訳です。</small></div>` : ""}
   </div>`;
 }
@@ -202,19 +217,21 @@ document.addEventListener("click", e => {
 /* ---- 設定・範囲 ---- */
 const SET = Object.assign({range:"all", kim:"all", num:"10", rate:0.85, kaki:"shimo"}, (()=>{ try{ return JSON.parse(localStorage.getItem("hyaku_set_v1"))||{}; }catch(e){ return {}; } })());
 const saveSet = () => { try{ localStorage.setItem("hyaku_set_v1", JSON.stringify(SET)); }catch(e){} };
-const RANGES = [["all","全部"],["1-20","1〜20"],["21-40","21〜40"],["41-60","41〜60"],["61-80","61〜80"],["81-100","81〜100"],["weak","まちがえた歌"],["new","まだの歌"]];
+const RANGES = [["all","全部"],["1-20","1〜20"],["21-40","21〜40"],["41-60","41〜60"],["61-80","61〜80"],["81-100","81〜100"],["notyet","覚えていない歌"],["weak","まちがえた歌"],["new","まだの歌"]];
 const KIMS = [["all","全部"],["1","1字"],["2","2字"],["3","3字"],["4","4字"],["5","5字"],["6","6字"]];
 function pool(){
   let a = HYAKU;
   if(/^\d+-\d+$/.test(SET.range)){ const [s,e] = SET.range.split("-").map(Number); a = a.filter(p => p.n >= s && p.n <= e); }
   else if(SET.range === "weak") a = a.filter(p => REC[p.n] && REC[p.n].last === "x");
   else if(SET.range === "new") a = a.filter(p => !REC[p.n]);
+  else if(SET.range === "notyet") a = a.filter(p => state(p.n) !== "done");
   if(SET.kim !== "all") a = a.filter(p => p.kimari.length === +SET.kim);
   return a;
 }
-/* 出題順：まだ → 最後にまちがえた → 最後に正解（それぞれの中はランダム） */
+/* 出題順：まだ → 最後にまちがえた → つづけて正解1回 → 2回 → 覚えた（それぞれの中はランダム）
+   くり返すと、覚えていない歌から順に回ってくる */
 function order(a){
-  const g = p => !REC[p.n] ? 0 : REC[p.n].last === "x" ? 1 : 2;
+  const g = p => !REC[p.n] ? 0 : REC[p.n].last === "x" ? 1 : 1 + Math.min(streak(p.n), GOAL);
   return shuffle(a).sort((p,q) => g(p) - g(q));
 }
 /* まぎらわしい札（同じ音で始まる歌）を混ぜて選択肢を作る */
@@ -229,11 +246,18 @@ function distractors(p, k){
 function home(){
   stopSpeak();
   const app = $("#app");
-  const done = Object.keys(REC).length, okN = Object.values(REC).filter(r => r.last === "o").length;
+  const c = counts();
   const chip = (list, key) => list.map(([v,l]) => `<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${SET[key]===v}">${l}</button>`).join("");
   app.innerHTML = `
     <h1>百人一首<span class="r">トレーニング</span></h1>
-    <p class="lead">上の句を見て下の句を答える練習と、決まり字・かるた取りの練習。<br>やった歌 ${done}／100首　（最後に正解 ${okN}首）</p>
+    <p class="lead">上の句を見て下の句を答える練習と、決まり字・かるた取りの練習。</p>
+    <div class="sum">
+      <button class="sumb done" data-go="done"><b>${c.done}</b>覚えた</button>
+      <button class="sumb weak" data-go="weak"><b>${c.weak}</b>あやしい</button>
+      <button class="sumb new" data-go="new"><b>${c.new}</b>まだ</button>
+    </div>
+    <div class="pbar"><i class="done" style="width:${c.done}%"></i><i class="weak" style="width:${c.weak}%"></i></div>
+    <div class="cnt">3回つづけて正解すると「覚えた」（どのモードでも数える）。まちがえると0回にもどる。数字をタップで一覧</div>
     <div class="label">はんい</div><div class="chips">${chip(RANGES,"range")}</div>
     <div class="label">決まり字の字数</div><div class="chips">${chip(KIMS,"kim")}</div>
     <div class="label">1回の問題数</div><div class="chips">${chip([["10","10問"],["20","20問"],["all","全部"]],"num")}</div>
@@ -243,7 +267,7 @@ function home(){
       <button class="mode" data-m="kimari"><b>決まり字クイズ</b><span>決まり字だけを見て、取り札（下の句）を選ぶ</span></button>
       <button class="mode" data-m="karuta"><b>かるた取り</b><span>読み上げを聞いて、8枚の札から取る（タイム計測）</span></button>
       <button class="mode" data-m="kaki"><b>書き取り</b><span>上の句を見て下の句を（または下の句を見て上の句を）ひらがなで書く。歴史的かなづかいで判定</span></button>
-      <button class="mode" data-m="list"><b>一覧・意味カード</b><span>100首の本文・作者・意味・決まり字。○×の記録も</span></button>
+      <button class="mode" data-m="list"><b>一覧・意味カード</b><span>100首の本文・作者・意味・決まり字。覚えた・あやしい・まだの一覧も</span></button>
     </div>
     <div class="label">書き取りで書く句</div><div class="chips">${chip([["shimo","下の句を書く"],["kami","上の句を書く"]],"kaki")}</div>
     <div class="label">読み上げの速さ</div><div class="chips">${[[0.7,"ゆっくり"],[0.85,"ふつう"],[1,"はやい"]].map(([v,l])=>`<button class="chip" data-rate="${v}" aria-pressed="${SET.rate===v}">${l}</button>`).join("")}</div>
@@ -255,6 +279,8 @@ function home(){
     if(c){ SET[c.dataset.k] = c.dataset.v; saveSet(); home(); return; }
     const r = e.target.closest("[data-rate]");
     if(r){ SET.rate = +r.dataset.rate; saveSet(); home(); speak(byN[1].y.slice(0,3)); return; }
+    const g = e.target.closest("[data-go]");
+    if(g){ list(g.dataset.go); return; }
     const m = e.target.closest("[data-m]");
     if(m){ ({ku:quizKu, kimari:quizKimari, karuta:karuta, kaki:kaki, list:list})[m.dataset.m](); }
   };
@@ -420,11 +446,18 @@ function karutaStep(st){
 }
 
 /* ---- 一覧 ---- */
+/* 右端の印：・まだ　×最後にまちがえた　●●○ つづけて正解した回数（●3つで覚えた） */
+function markHTML(n){
+  const st = state(n), k = Math.min(streak(n), GOAL);
+  if(st === "new") return `<span class="r">・</span>`;
+  const dots = "●".repeat(k) + "○".repeat(GOAL - k);
+  return `<span class="r ${st}">${REC[n].last === "x" ? `<span class="x">×</span>` : ""}<span class="dots">${dots}</span>${st === "done" ? "<small>覚えた</small>" : ""}</span>`;
+}
 function rowHTML(p, mark){
-  const r = REC[p.n]; mark = mark || (r ? r.last : "");
+  const tail = mark ? `<span class="r ${mark}">${mark === "o" ? "○" : "×"}</span>` : markHTML(p.n);
   return `<button class="row" data-row="${p.n}"><span class="n">${p.n}</span>
     <span class="t mincho">${esc(p.t[0])} ${esc(p.t[1])}…<small>${esc(p.a)}　決まり字 <span class="kimari">${esc(p.kimari)}</span></small></span>
-    <span class="r ${mark}">${mark === "o" ? "○" : mark === "x" ? "×" : "・"}</span></button>`;
+    ${tail}</button>`;
 }
 function bindRows(root){
   root.querySelectorAll("[data-row]").forEach(b => b.onclick = () => {
@@ -433,21 +466,22 @@ function bindRows(root){
     b.insertAdjacentHTML("afterend", infoCard(byN[b.dataset.row]));
   });
 }
-function list(){
+function list(first){
   stopSpeak();
   const app = $("#app"); app.onclick = null;
-  let filt = "all";
+  let filt = typeof first === "string" ? first : "all";
   const draw = () => {
     let a = HYAKU;
     if(filt === "x") a = a.filter(p => REC[p.n] && REC[p.n].last === "x");
-    if(filt === "new") a = a.filter(p => !REC[p.n]);
+    if(["done","weak","new"].includes(filt)) a = a.filter(p => state(p.n) === filt);
     if(/^k\d$/.test(filt)) a = a.filter(p => p.kimari.length === +filt[1]);
     $("#rows").innerHTML = a.map(p => rowHTML(p)).join("") || `<p class="lead">該当する歌はありません。</p>`;
     bindRows(app);
     app.querySelectorAll("[data-f]").forEach(c => c.setAttribute("aria-pressed", c.dataset.f === filt));
   };
   app.innerHTML = `<div class="bar"><button class="btn" id="back">← もどる</button><span class="prog">タップで本文・意味</span></div>
-    <div class="chips" style="margin-bottom:12px">${[["all","全部"],["x","最後にまちがえた"],["new","まだ"],["k1","1字決まり"],["k2","2字"],["k3","3字"],["k4","4字"],["k5","5字"],["k6","6字"]].map(([v,l]) => `<button class="chip" data-f="${v}">${l}</button>`).join("")}</div>
+    <p class="cnt" style="margin:0 0 10px">右端：●＝つづけて正解した回数（●●●で覚えた）、×＝最後にまちがえた、・＝まだ</p>
+    <div class="chips" style="margin-bottom:12px">${[["all","全部"],["done",`覚えた ${counts().done}`],["weak",`あやしい ${counts().weak}`],["new",`まだ ${counts().new}`],["x","最後にまちがえた"],["k1","1字決まり"],["k2","2字"],["k3","3字"],["k4","4字"],["k5","5字"],["k6","6字"]].map(([v,l]) => `<button class="chip" data-f="${v}">${l}</button>`).join("")}</div>
     <div class="list" id="rows"></div>`;
   $("#back").onclick = home;
   app.querySelectorAll("[data-f]").forEach(c => c.onclick = () => { filt = c.dataset.f; draw(); });
@@ -455,7 +489,7 @@ function list(){
 }
 
 /* ---- 新しい版の確認 ---- */
-const APP_VER = "20261220223141";
+const APP_VER = "20261220230058";
 (async () => {
   try{
     if(location.protocol === "file:") return;
